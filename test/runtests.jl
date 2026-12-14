@@ -1,8 +1,10 @@
 using MLIR
+using MLIR_jll
 using Test
 
 include("executionengine.jl")
 include("ir.jl")
+include("library.jl")
 
 @testset "MlirStringRef conversion" begin
     s = "mlir 😄 α γ 🍕"

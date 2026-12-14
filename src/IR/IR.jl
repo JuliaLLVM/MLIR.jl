@@ -1,6 +1,6 @@
 module IR
 
-using ..MLIR: MLIR_VERSION
+using ..MLIR: MLIR, Library
 using ..API
 
 mark_donate(x) = (mark_dispose(x); x)

@@ -89,7 +89,10 @@ MLIR.API.mlirRegisterAllLLVMTranslations(ctx)
 
 # TODO add C-API for translateModuleToLLVMIR
 
-jit = if LLVM.version() >= v"16"
+jit = if MLIR.version() >= v"22"
+    # enableObjectDump, enablePIC
+    MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL, false, false)
+elseif MLIR.version() >= v"16"
     MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL, false) #= enableObjectDump =#
 else
     MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL) #=sharedLibPaths=#

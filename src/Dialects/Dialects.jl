@@ -1,6 +1,6 @@
 module Dialects
 
-using ..MLIR: MLIR_VERSION_MIN, MLIR_VERSION_MAX, IR
+using ..MLIR: MLIR, MLIR_VERSION_MIN, DIALECTS_VERSION_MAX, DIALECT_VERSIONS, IR
 using ..MLIR.IR: NamedAttribute
 
 operandsegmentsizes(segments) = NamedAttribute("operand_segment_sizes", Int32.(segments))
@@ -21,7 +21,8 @@ end
 
 begin
     # list dialect operations
-    local dialectops = mapreduce(mergewith!(∪), [v14, v15, v16, v17, v18, v19, v20, v21]) do mod
+    local version_mods = [getglobal(Dialects, Symbol(:v, v)) for v in DIALECT_VERSIONS]
+    local dialectops = mapreduce(mergewith!(∪), version_mods) do mod
         dialects = filter(names(mod; all=true)) do dialect
             dialect ∉ [nameof(mod), :eval, :include] && !startswith(string(dialect), '#')
         end
@@ -36,12 +37,11 @@ begin
     # generate version-less dialect modules
     for (dialect, ops) in dialectops
         mod = @eval module $dialect
-            using ...MLIR: MLIR_VERSION, MLIRException
-            using ..Dialects: v14, v15, v16, v17, v18, v19, v20, v21
+            using ...MLIR: MLIR, MLIRException
         end
 
         for op in ops
-            container_mods = filter([v14, v15, v16, v17, v18, v19, v20, v21]) do mod
+            container_mods = filter(version_mods) do mod
                 dialect in names(mod; all=true) &&
                     op in names(getproperty(mod, dialect); all=true)
             end
@@ -50,8 +50,11 @@ begin
             end
 
             @eval mod function $op(args...; kwargs...)
-                version = MLIR_VERSION[]
-                if !($MLIR_VERSION_MIN <= version <= $MLIR_VERSION_MAX)
+                # the bindings of a newer version of MLIR than MLIR.jl has bindings for
+                # are those of the newest it has: ops are created generically, so these
+                # work as long as the op's operands, results and attributes are the same
+                version = min(MLIR.version(), $DIALECTS_VERSION_MAX)
+                if version < $MLIR_VERSION_MIN
                     error("Unsupported MLIR version $version")
                 end
 

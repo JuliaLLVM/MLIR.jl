@@ -19,10 +19,12 @@ function ExecutionEngine(
     sharedlibs::Vector{String}=String[],
     enableObjectDump::Bool=false,
 )
+    # MLIR 22 added whether to generate position-independent code
+    pic = mod.library.version >= v"22" ? (false,) : ()
     return ExecutionEngine(
         mark_alloc(
             API.mlirExecutionEngineCreate(
-                mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump
+                mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump, pic...
             ),
         ),
     )

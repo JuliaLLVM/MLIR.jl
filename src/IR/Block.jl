@@ -210,7 +210,7 @@ end
 # to simplify the API, we maintain a stack of contexts in task local storage
 # and pass them implicitly to MLIR API's that require them.
 function activate(blk::Block)
-    stack = get!(task_local_storage(), :mlir_block) do
+    stack = get!(task_local_storage(), :MLIR_jl_block_stack) do
         return Block[]
     end::Vector{Block}
     Base.push!(stack, blk)
@@ -219,12 +219,12 @@ end
 
 function deactivate(blk::Block)
     current_block() == blk || error("Deactivating wrong block")
-    return Base.pop!(task_local_storage(:mlir_block))
+    return Base.pop!(task_local_storage(:MLIR_jl_block_stack))
 end
 
 function has_block()
-    return haskey(task_local_storage(), :mlir_block) &&
-           !Base.isempty(task_local_storage(:mlir_block)::Vector{Block})
+    return haskey(task_local_storage(), :MLIR_jl_block_stack) &&
+           !Base.isempty(task_local_storage(:MLIR_jl_block_stack)::Vector{Block})
 end
 
 function current_block(; throw_error::Core.Bool=true)
@@ -232,7 +232,7 @@ function current_block(; throw_error::Core.Bool=true)
         throw_error && error("No MLIR block is active")
         return nothing
     end
-    return last(task_local_storage(:mlir_block)::Vector{Block})
+    return last(task_local_storage(:MLIR_jl_block_stack)::Vector{Block})
 end
 
 macro with_block(blk, body)
