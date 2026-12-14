@@ -15,14 +15,14 @@
     MLIR.Library
 
 An MLIR library that MLIR.jl can use. Libraries are registered under a name with
-[`MLIR.register_library!`](@ref), and looked up by calling `MLIR.Library(name)`. The
-default library, `:jll`, is MLIR_jll's.
+[`MLIR.register_library!`](@ref), and looked up by calling `MLIR.Library(name)`. Loading
+MLIR_jll registers its library, built against Julia's LLVM, as `:jll`.
 
-Contexts remember the library that created them, and API calls with a context argument use
-that library. Other calls use the current library: that of the most recently activated
-context or [`MLIR.library!`](@ref) block, or the default library. Objects other than
-contexts (operations, types, ...) don't remember their library, so they have to be used
-while their library is current, typically inside a `@with_context` block.
+Contexts, modules and operations remember the library that created them, and API calls
+with such an argument use that library. Other calls use the current library (see
+[`MLIR.library`](@ref)). Other objects (types, values, blocks, ...) don't remember their
+library: when several libraries have contexts, they have to be used while their library is
+current, typically inside an `IR.@with_context` block.
 
 # Properties
 
@@ -222,9 +222,9 @@ end
 const libraries = Dict{Symbol,Library}()
 const libraries_lock = ReentrantLock()
 
-# whether a library other than the default one has been registered, to skip looking at the
-# current library in processes that only use one
-const multiple_libraries = Threads.Atomic{Bool}(false)
+# the library, if only one is registered: then there is nothing to choose, which is most
+# processes
+const only_library = Ref{Union{Nothing,Library}}(nothing)
 
 """
     MLIR.register_library!(name, path; version, api=nothing) -> MLIR.Library
@@ -260,31 +260,44 @@ function register_library!(name::Symbol, path::AbstractString;
         lib = Library(name, path, version, api, C_NULL, Ptr{Cvoid}[])
         load!(lib)
         libraries[name] = lib
-        name === :jll || (multiple_libraries[] = true)
+        only_library[] = length(libraries) == 1 ? lib : nothing
         return lib
     end
 end
 
 function Library(name::Symbol)
-    name === :jll && return default_library()
     lock(libraries_lock) do
         get(libraries, name) do
-            error("no MLIR library is registered as :$name")
+            hint = name === :jll ? " (MLIR_jll's library is registered when MLIR_jll is loaded)" : ""
+            error("no MLIR library is registered as :$name$hint")
         end
     end
 end
 
-# the default library: MLIR_jll's. registered lazily, as it is only known at run time.
-const default_library_ref = Ref{Library}()
-function default_library()
-    isassigned(default_library_ref) && return default_library_ref[]
+"""
+    MLIR.registered_libraries() -> Vector{MLIR.Library}
+
+The registered MLIR libraries.
+"""
+registered_libraries() = lock(() -> collect(values(libraries)), libraries_lock)
+
+# the number of live contexts that MLIR.jl created with each library. every MLIR object
+# belongs to a context, so if only one library has contexts, every object belongs to it.
+const live_contexts = Dict{Library,Int}()
+
+function context_created!(lib::Library)
     lock(libraries_lock) do
-        if !isassigned(default_library_ref)
-            default_library_ref[] = register_library!(:jll, MLIR_jll.mlir_c_path;
-                                                      version=MLIR_VERSION[])
-        end
+        live_contexts[lib] = get(live_contexts, lib, 0) + 1
     end
-    return default_library_ref[]
+    return
+end
+
+function context_destroyed!(lib::Library)
+    lock(libraries_lock) do
+        n = live_contexts[lib] - 1
+        n == 0 ? delete!(live_contexts, lib) : (live_contexts[lib] = n)
+    end
+    return
 end
 
 
@@ -309,19 +322,44 @@ end
 """
     MLIR.library() -> MLIR.Library
 
-The current MLIR library: that of the most recently activated context or
-[`MLIR.library!`](@ref) block, or the default library.
+The current MLIR library:
+
+1. the library of the most recently activated context or [`MLIR.library!`](@ref) block;
+2. otherwise, the only library that is registered, or the only one that has contexts (all
+   MLIR objects belong to a context, so they belong to that library);
+3. otherwise, before any contexts exist, MLIR_jll's library (`:jll`), if it is loaded.
+
+When several libraries have contexts, there is no current library outside of a context or
+`MLIR.library!` block, and API calls that can't tell their library from their arguments
+throw.
 """
 @inline function library()
-    multiple_libraries[] || return default_library()
+    lib = only_library[]
+    lib === nothing || return lib
     return current_library()
 end
 
 @noinline function current_library()
     tls = task_local_storage()
     stack = get(tls, :MLIR_jl_library_stack, nothing)
-    (stack === nothing || isempty(stack)) && return default_library()
+    (stack === nothing || isempty(stack)) && return implied_library()
     return last(stack::Vector{Library})
+end
+
+function implied_library()
+    lock(libraries_lock) do
+        isempty(libraries) && throw(MLIRException(
+            "no MLIR library is loaded: load MLIR_jll (`using MLIR_jll`) to use its library, or register one with `MLIR.register_library!`"))
+        length(live_contexts) == 1 && return only(keys(live_contexts))
+        if isempty(live_contexts) && haskey(libraries, :jll)
+            return libraries[:jll]
+        end
+        names = join((":$(l.name)" for l in keys(live_contexts)), ", ", " and ")
+        throw(MLIRException(
+            isempty(live_contexts) ?
+            "several MLIR libraries are loaded ($(join((":$n" for n in keys(libraries)), ", ", " and "))) and none is current: create a context with `IR.Context(...; library)`, or use `MLIR.library!(lib) do ... end`" :
+            "several MLIR libraries have contexts ($names), so the library of this call is ambiguous: make one current with `IR.@with_context ctx` or `MLIR.library!(lib) do ... end`"))
+    end
 end
 
 """
@@ -349,14 +387,26 @@ version() = library().version
 # the library an argument of an API function belongs to, for objects that remember it
 argument_library(@nospecialize(x)) = nothing
 
-# the library to call: that of the arguments, if they remember one, or the current one
+# the library to call: that of the arguments, if they remember one, or the current one.
+# arguments that remember different libraries are an error, which would otherwise crash.
 @inline function route_library(args...)
-    multiple_libraries[] || return default_library()
+    lib = only_library[]
+    lib === nothing || return lib
     lib = tagged_library(args...)
-    return lib === nothing ? current_library() : lib
+    lib === nothing && return current_library()
+    check_library(lib, args...)
+    return lib
 end
 @inline tagged_library() = nothing
 @inline function tagged_library(x, rest...)
     lib = argument_library(x)
     return lib === nothing ? tagged_library(rest...) : lib
 end
+@inline check_library(lib::Library) = nothing
+@inline function check_library(lib::Library, x, rest...)
+    other = argument_library(x)
+    other === nothing || other === lib || throw_library_mismatch(x, other, lib)
+    return check_library(lib, rest...)
+end
+@noinline throw_library_mismatch(@nospecialize(x), other::Library, lib::Library) =
+    throw(ArgumentError("$(typeof(x)) belongs to MLIR library :$(other.name), but is used with :$(lib.name)"))

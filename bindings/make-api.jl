@@ -142,6 +142,6 @@ for llvm_version in llvm_versions
         # generate MLIR API bindings
         mkpath(joinpath(@__DIR__, "..", "src", "API", string(llvm_version.major)))
 
-        generate(include_dir, joinpath(@__DIR__, "..", "src", "API", string(llvm_version.major), options["general"]["output_file_path"]))
+        generate(include_dir, joinpath(@__DIR__, "..", "src", "API", string(llvm_version.major), OPTIONS["general"]["output_file_path"]))
     end
 end

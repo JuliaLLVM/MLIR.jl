@@ -38,6 +38,7 @@ function Context(registry=nothing; threading::Bool=false, library::Library=MLIR.
         lock(context_libraries_lock) do
             context_libraries[ref.ptr] = library
         end
+        MLIR.context_created!(library)
         return Context(ref, library)
     end
 end
@@ -50,10 +51,12 @@ After calling this function, the context must not be used anymore.
 """
 function dispose(ctx::Context)
     # deactivate(ctx)
-    lock(context_libraries_lock) do
-        delete!(context_libraries, ctx.ref.ptr)
+    created = lock(context_libraries_lock) do
+        pop!(context_libraries, ctx.ref.ptr, nothing) !== nothing
     end
-    return mark_dispose(API.mlirContextDestroy, ctx)
+    ret = mark_dispose(API.mlirContextDestroy, ctx)
+    created && MLIR.context_destroyed!(ctx.library)
+    return ret
 end
 
 Base.cconvert(::Core.Type{API.MlirContext}, c::Context) = c

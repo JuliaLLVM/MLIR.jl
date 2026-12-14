@@ -43,11 +43,13 @@ function Base.show(io::IO, operation::Operation)
     buffer = IOBuffer()
     ref = Ref(buffer)
 
-    flags = API.mlirOpPrintingFlagsCreate()
-
-    API.mlirOpPrintingFlagsEnableDebugInfo(flags, get(io, :debug, false), false)
-    API.mlirOperationPrintWithFlags(operation, flags, c_print_callback, ref)
-    API.mlirOpPrintingFlagsDestroy(flags)
+    # the flags have to come from the library of the operation
+    MLIR.library!(operation.library) do
+        flags = API.mlirOpPrintingFlagsCreate()
+        API.mlirOpPrintingFlagsEnableDebugInfo(flags, get(io, :debug, false), false)
+        API.mlirOperationPrintWithFlags(operation, flags, c_print_callback, ref)
+        API.mlirOpPrintingFlagsDestroy(flags)
+    end
 
     return write(io, rstrip(String(take!(buffer))))
 end

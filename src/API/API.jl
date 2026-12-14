@@ -5,11 +5,13 @@ using ..MLIR: MLIR, MLIRException, MLIR_VERSION_MIN, MLIR_VERSION_MAX, Library,
               builtin_returns
 
 include("Types.jl")
+
+# the names that the built-in bindings define
+const builtin_ops = Set{Symbol}()
 using .Types
 
 # generate versioned API modules
-for dir in Base.Filesystem.readdir(joinpath(@__DIR__))
-    isdir(joinpath(@__DIR__, dir)) || continue
+for dir in string.(MLIR.API_VERSIONS)
     @eval module $(Symbol(:v, dir))
         using CEnum: CEnum, @cenum
         using ..API.Types
@@ -22,14 +24,16 @@ end
 
 # generate version-less API functions
 begin
-    local ops = mapreduce(∪, [v14, v15, v16, v17, v18, v19, v20, v21, v22, v23]) do mod
+    local version_mods = [getglobal(API, Symbol(:v, v)) for v in MLIR.API_VERSIONS]
+    local ops = builtin_ops
+    union!(ops, mapreduce(∪, version_mods) do mod
         filter(names(mod; all=true)) do name
             name ∉ [nameof(mod), :eval, :include] && !startswith(string(name), '#')
         end
-    end
+    end)
 
     for op in ops
-        container_mods = filter([v14, v15, v16, v17, v18, v19, v20, v21, v22, v23]) do mod
+        container_mods = filter(version_mods) do mod
             op in names(mod; all=true)
         end
         container_mods = map(container_mods) do mod
@@ -119,7 +123,18 @@ function call(name::Symbol, args...)
     if lib.api !== nothing
         return call_bindings(lib.api, name, lib, args...)
     end
+    name in builtin_ops || throw(MLIRException(
+        "$name is not available in MLIR library :$(lib.name) (MLIR $(lib.version))"))
     return getglobal(API, name)(lib, args...)
+end
+
+# functions that MLIR.jl uses which are not part of upstream's C API, but which some
+# libraries have (e.g., Reactant's), so they can only be called with bindings of those
+for op in (:mlirOperationParse, :mlirIsFunctionOpInterface,
+           :mlirGetFunctionTypeFromOperation, :mlirDenseElementsAttrGetInt16SplatValue,
+           :mlirDenseElementsAttrGetUInt16SplatValue)
+    isdefined(API, op) && continue
+    @eval $op(args...) = call($(QuoteNode(op)), args...)
 end
 
 function print_callback(str::API.MlirStringRef, userdata)

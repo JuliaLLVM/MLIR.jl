@@ -1,4 +1,5 @@
 using MLIR
+using MLIR_jll
 using Test
 
 include("executionengine.jl")

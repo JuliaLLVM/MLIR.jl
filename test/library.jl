@@ -40,8 +40,9 @@ end
     @test ctx_jll.library === jll
     @test ctx_other.library === other
 
-    # outside of a context, the default library is current
-    @test MLIR.library() === jll
+    # outside of a context, with contexts of several libraries, which library a call is for
+    # is ambiguous
+    @test_throws "ambiguous" MLIR.library()
     IR.@with_context ctx_other begin
         @test MLIR.library() === other
         @test MLIR.version() == other.version
@@ -66,7 +67,10 @@ end
     MLIR.library!(other) do
         @test MLIR.library() === other
     end
-    @test MLIR.library() === jll
+
+    # arguments of different libraries
+    @test_throws "belongs to MLIR library :jll, but is used with :other" API.mlirOperationEqual(
+        IR.Operation(mod), IR.@with_context(ctx_jll, IR.Operation(parse(IR.Module, "module {}"))))
 
     # calls with a context use its library, wherever they are made
     @test API.mlirContextGetNumRegisteredDialects(ctx_other) ==
@@ -75,7 +79,10 @@ end
     # functions that the library doesn't have
     @test_throws "is not available in the bindings" API.call(:noSuchFunction, ctx_other)
 
+    # with contexts of only one library, all objects belong to it
     IR.dispose(ctx_other)
+    @test MLIR.library() === jll
+    @test occursin("i32", string(IR.Type(Int32; context=ctx_jll)))
     IR.dispose(ctx_jll)
 end
 
