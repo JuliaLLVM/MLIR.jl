@@ -10,50 +10,54 @@ Base.unsafe_convert(::Core.Type{API.MlirAffineExpr}, expr::AffineExpr) = expr.re
 
 Returns `true` if the two affine expressions are equal.
 """
-Base.:(==)(a::AffineExpr, b::AffineExpr) = API.mlirAffineExprEqual(a, b)
+Base.:(==)(a::AffineExpr, b::AffineExpr; session::Session=default_session()) = API.mlirAffineExprEqual(session, a, b)
 
 """
     context(affineExpr)
 
 Gets the context that owns the affine expression.
 """
-context(expr::AffineExpr) = Context(API.mlirAffineExprGetContext(expr))
+context(expr::AffineExpr; session::Session=default_session()) = Context(API.mlirAffineExprGetContext(session, expr))
 
 """
     is_symbolic_or_constant(affineExpr)
 
 Checks whether the given affine expression is made out of only symbols and constants.
 """
-is_symbolic_or_constant(expr::AffineExpr) = API.mlirAffineExprIsSymbolicOrConstant(expr)
+function is_symbolic_or_constant(expr::AffineExpr; session::Session=default_session())
+    return API.mlirAffineExprIsSymbolicOrConstant(session, expr)
+end
 
 """
     is_pure_affine(affineExpr)
 
 Checks whether the given affine expression is a pure affine expression, i.e. mul, floordiv, ceildic, and mod is only allowed w.r.t constants.
 """
-is_pure_affine(expr::AffineExpr) = API.mlirAffineExprIsPureAffine(expr)
+is_pure_affine(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsPureAffine(session, expr)
 
 """
     gcd(affineExpr)
 
 Returns the greatest known integral divisor of this affine expression. The result is always positive.
 """
-Base.gcd(expr::AffineExpr) = API.mlirAffineExprGetLargestKnownDivisor(expr)
+Base.gcd(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprGetLargestKnownDivisor(session, expr)
 
 """
     ismultipleof(affineExpr, factor)
 
 Checks whether the given affine expression is a multiple of 'factor'.
 """
-ismultipleof(expr::AffineExpr, factor) = API.mlirAffineExprIsMultipleOf(expr, factor)
+function ismultipleof(expr::AffineExpr, factor; session::Session=default_session())
+    return API.mlirAffineExprIsMultipleOf(session, expr, factor)
+end
 
 """
     isfunctionofdimexpr(affineExpr, position)
 
 Checks whether the given affine expression involves AffineDimExpr 'position'.
 """
-function isfunctionofdimexpr(expr::AffineExpr, position)
-    return API.mlirAffineExprIsFunctionOfDim(expr, position)
+function isfunctionofdimexpr(expr::AffineExpr, position; session::Session=default_session())
+    return API.mlirAffineExprIsFunctionOfDim(session, expr, position)
 end
 
 """
@@ -61,15 +65,15 @@ end
 
 Checks whether the given affine expression is a dimension expression.
 """
-isdimexpr(expr::AffineExpr) = API.mlirAffineExprIsADim(expr)
+isdimexpr(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsADim(session, expr)
 
 """
     AffineDimensionExpr(position; context=context)
 
 Creates an affine dimension expression with 'position' in the context.
 """
-function AffineDimensionExpr(position; context::Context=current_context())
-    return AffineExpr(API.mlirAffineDimExprGet(context, position))
+function AffineDimensionExpr(position; session::Session=default_session(), context::Context=current_context())
+    return AffineExpr(API.mlirAffineDimExprGet(session, context, position))
 end
 
 """
@@ -77,15 +81,15 @@ end
 
 Checks whether the given affine expression is a symbol expression.
 """
-issymbolexpr(expr::AffineExpr) = API.mlirAffineExprIsASymbol(expr)
+issymbolexpr(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsASymbol(session, expr)
 
 """
     SymbolExpr(position; context=current_context())
 
 Creates an affine symbol expression with 'position' in the context.
 """
-function SymbolExpr(position; context::Context=current_context())
-    return AffineExpr(API.mlirAffineSymbolExprGet(context, position))
+function SymbolExpr(position; session::Session=default_session(), context::Context=current_context())
+    return AffineExpr(API.mlirAffineSymbolExprGet(session, context, position))
 end
 
 """
@@ -93,11 +97,11 @@ end
 
 Returns the position of the given affine dimension expression, affine symbol expression or ...
 """
-function position(expr::AffineExpr)
-    if isdimexpr(expr)
-        API.mlirAffineDimExprGetPosition(expr)
-    elseif issymbolexpr(expr)
-        API.mlirAffineSymbolExprGetPosition(expr)
+function position(expr::AffineExpr; session::Session=default_session())
+    if isdimexpr(expr; session)
+        API.mlirAffineDimExprGetPosition(session, expr)
+    elseif issymbolexpr(expr; session)
+        API.mlirAffineSymbolExprGetPosition(session, expr)
     else
         throw(
             ArgumentError(
@@ -112,15 +116,15 @@ end
 
 Checks whether the given affine expression is a constant expression.
 """
-isconstantexpr(expr::AffineExpr) = API.mlirAffineExprIsAConstant(expr)
+isconstantexpr(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsAConstant(session, expr)
 
 """
     ConstantExpr(constant::Int; context=current_context())
 
 Creates an affine constant expression with 'constant' in the context.
 """
-function ConstantExpr(constant; context::Context=current_context())
-    return AffineExpr(API.mlirAffineConstantExprGet(context, constant))
+function ConstantExpr(constant; session::Session=default_session(), context::Context=current_context())
+    return AffineExpr(API.mlirAffineConstantExprGet(session, context, constant))
 end
 
 """
@@ -128,9 +132,9 @@ end
 
 Returns the value of the given affine constant expression.
 """
-function value(expr::AffineExpr)
-    @assert isconstantexpr(expr) "The given affine expression is not a constant expression"
-    return API.mlirAffineConstantExprGetValue(expr)
+function value(expr::AffineExpr; session::Session=default_session())
+    @assert isconstantexpr(expr; session) "The given affine expression is not a constant expression"
+    return API.mlirAffineConstantExprGetValue(session, expr)
 end
 
 """
@@ -138,49 +142,55 @@ end
 
 Checks whether the given affine expression is an add expression.
 """
-isadd(expr::AffineExpr) = API.mlirAffineExprIsAAdd(expr)
+isadd(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsAAdd(session, expr)
 
 """
     +(lhs, rhs)
 
 Creates an affine add expression with 'lhs' and 'rhs'.
 """
-Base.:(+)(lhs::AffineExpr, rhs::AffineExpr) = AffineExpr(API.mlirAffineAddExprGet(lhs, rhs))
+function Base.:(+)(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session())
+    return AffineExpr(API.mlirAffineAddExprGet(session, lhs, rhs))
+end
 
 """
     ismul(affineExpr)
 
 Checks whether the given affine expression is an mul expression.
 """
-ismul(expr::AffineExpr) = API.mlirAffineExprIsAMul(expr)
+ismul(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsAMul(session, expr)
 
 """
     *(lhs, rhs)
 
 Creates an affine mul expression with 'lhs' and 'rhs'.
 """
-Base.:(*)(lhs::AffineExpr, rhs::AffineExpr) = AffineExpr(API.mlirAffineMulExprGet(lhs, rhs))
+function Base.:(*)(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session())
+    return AffineExpr(API.mlirAffineMulExprGet(session, lhs, rhs))
+end
 
 """
     ismod(affineExpr)
 
 Checks whether the given affine expression is an mod expression.
 """
-ismod(expr::AffineExpr) = API.mlirAffineExprIsAMod(expr)
+ismod(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsAMod(session, expr)
 
 """
     mod(lhs, rhs)
 
 Creates an affine mod expression with 'lhs' and 'rhs'.
 """
-Base.mod(lhs::AffineExpr, rhs::AffineExpr) = AffineExpr(API.mlirAffineModExprGet(lhs, rhs))
+function Base.mod(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session())
+    return AffineExpr(API.mlirAffineModExprGet(session, lhs, rhs))
+end
 
 """
     isfloordiv(affineExpr)
 
 Checks whether the given affine expression is an floordiv expression.
 """
-isfloordiv(expr::AffineExpr) = API.mlirAffineExprIsAFloorDiv(expr)
+isfloordiv(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsAFloorDiv(session, expr)
 
 """
     div(lhs, rhs)
@@ -189,26 +199,26 @@ isfloordiv(expr::AffineExpr) = API.mlirAffineExprIsAFloorDiv(expr)
 
 Creates an affine floordiv expression with 'lhs' and 'rhs'.
 """
-function Base.div(lhs::AffineExpr, rhs::AffineExpr)
-    return AffineExpr(API.mlirAffineFloorDivExprGet(lhs, rhs))
+function Base.div(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session())
+    return AffineExpr(API.mlirAffineFloorDivExprGet(session, lhs, rhs))
 end
 
-Base.fld(lhs::AffineExpr, rhs::AffineExpr) = div(lhs, rhs)
+Base.fld(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session()) = div(lhs, rhs; session)
 
 """
     isceildiv(affineExpr)
 
 Checks whether the given affine expression is an ceildiv expression.
 """
-isceildiv(expr::AffineExpr) = API.mlirAffineExprIsACeilDiv(expr)
+isceildiv(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsACeilDiv(session, expr)
 
 """
     cld(lhs, rhs)
 
 Creates an affine ceildiv expression with 'lhs' and 'rhs'.
 """
-function Base.cld(lhs::AffineExpr, rhs::AffineExpr)
-    return AffineExpr(API.mlirAffineCeilDivExprGet(lhs, rhs))
+function Base.cld(lhs::AffineExpr, rhs::AffineExpr; session::Session=default_session())
+    return AffineExpr(API.mlirAffineCeilDivExprGet(session, lhs, rhs))
 end
 
 """
@@ -216,26 +226,26 @@ end
 
 Checks whether the given affine expression is binary.
 """
-isbinary(expr::AffineExpr) = API.mlirAffineExprIsABinary(expr)
+isbinary(expr::AffineExpr; session::Session=default_session()) = API.mlirAffineExprIsABinary(session, expr)
 
 """
     lhs(affineExpr)
 
 Returns the left hand side affine expression of the given affine binary operation expression.
 """
-lhs(expr::AffineExpr) = AffineExpr(API.mlirAffineBinaryOpExprGetLHS(expr))
+lhs(expr::AffineExpr; session::Session=default_session()) = AffineExpr(API.mlirAffineBinaryOpExprGetLHS(session, expr))
 
 """
     rhs(affineExpr)
 
 Returns the right hand side affine expression of the given affine binary operation expression.
 """
-rhs(expr::AffineExpr) = AffineExpr(API.mlirAffineBinaryOpExprGetRHS(expr))
+rhs(expr::AffineExpr; session::Session=default_session()) = AffineExpr(API.mlirAffineBinaryOpExprGetRHS(session, expr))
 
-function Base.show(io::IO, affineExpr::AffineExpr)
+function Base.show(io::IO, affineExpr::AffineExpr; session::Session=default_session())
     print(io, "AffineExpr(#= ")
     c_print_callback = @cfunction(API.print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    API.mlirAffineExprPrint(affineExpr, c_print_callback, ref)
+    API.mlirAffineExprPrint(session, affineExpr, c_print_callback, ref)
     return print(io, " =#)")
 end

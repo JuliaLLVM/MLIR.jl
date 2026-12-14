@@ -7,9 +7,14 @@ end
 
 Creates a new, empty module and transfers ownership to the caller.
 """
-Module(loc::Location=Location()) = Module(mark_alloc(API.mlirModuleCreateEmpty(loc)))
+Module(; session::Session=default_session()) = Module(Location(; session); session)
+function Module(loc::Location; session::Session=default_session())
+    return Module(mark_alloc(API.mlirModuleCreateEmpty(session, loc)))
+end
 
-Module(op::Operation) = Module(API.mlirModuleFromOperation(mark_donate(op)))
+function Module(op::Operation; session::Session=default_session())
+    return Module(API.mlirModuleFromOperation(session, mark_donate(op)))
+end
 
 """
     dispose(module)
@@ -17,7 +22,9 @@ Module(op::Operation) = Module(API.mlirModuleFromOperation(mark_donate(op)))
 Disposes the given module and releases its resources.
 After calling this function, the module must not be used anymore.
 """
-dispose(mod_::Module) = mark_dispose(API.mlirModuleDestroy, mod_)
+function dispose(mod_::Module; session::Session=default_session())
+    return mark_dispose(mod_ -> API.mlirModuleDestroy(session, mod_), mod_)
+end
 
 Base.cconvert(::Core.Type{API.MlirModule}, module_::Module) = module_
 Base.unsafe_convert(::Core.Type{API.MlirModule}, module_::Module) = mark_use(module_).ref
@@ -27,8 +34,10 @@ Base.unsafe_convert(::Core.Type{API.MlirModule}, module_::Module) = mark_use(mod
 
 Parses a module from the string and transfers ownership to the caller.
 """
-function Base.parse(::Core.Type{Module}, module_; context::Context=current_context())
-    return Module(API.mlirModuleCreateParse(context, module_))
+function Base.parse(
+    ::Core.Type{Module}, module_; session::Session=default_session(), context::Context=current_context()
+)
+    return Module(API.mlirModuleCreateParse(session, context, module_))
 end
 
 macro mlir_str(code)
@@ -43,27 +52,37 @@ end
 
 Gets the context that a module was created with.
 """
-context(module_::Module) = Context(API.mlirModuleGetContext(module_))
+function context(module_::Module; session::Session=default_session())
+    return Context(API.mlirModuleGetContext(session, module_))
+end
 
 """
     body(module)
 
 Gets the body of the module, i.e. the only block it contains.
 """
-body(module_::Module) = Block(API.mlirModuleGetBody(module_))
+body(module_::Module; session::Session=default_session()) = Block(API.mlirModuleGetBody(session, module_))
 
 """
     Operation(module)
 
 Views the module as a generic operation.
 """
-Operation(module_::Module) = Operation(API.mlirModuleGetOperation(module_))
+function Operation(module_::Module; session::Session=default_session())
+    return Operation(API.mlirModuleGetOperation(session, module_))
+end
 
-Base.copy(mod::Module) = Module(copy(Operation(mod)))
+function Base.copy(mod::Module; session::Session=default_session())
+    return Module(copy(Operation(mod; session); session); session)
+end
 
-Base.show(io::IO, module_::Module) = show(io, Operation(module_))
+function Base.show(io::IO, module_::Module; session::Session=default_session())
+    return show(io, Operation(module_; session); session)
+end
 
-verifyall(mod_::Module; debug=false) = verifyall(Operation(mod_); debug)
+function verifyall(mod_::Module; session::Session=default_session(), debug=false)
+    return verifyall(Operation(mod_; session); session, debug)
+end
 
 # to simplify the API, we maintain a stack of contexts in task local storage
 # and pass them implicitly to MLIR API's that require them.

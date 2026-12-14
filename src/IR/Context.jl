@@ -3,39 +3,45 @@
 end
 
 """
-    Context(registry=DialectRegistry(); threading = false)
+    Context(registry=DialectRegistry(); threading=false, session=default_session())
 
-Creates an MLIR context.
+Creates an MLIR context using the _libMLIR-C_ of the given [`Session`](@ref MLIR.Session).
 """
-function Context(registry=DialectRegistry(); threading::Bool=false)
-    if MLIR_VERSION[] >= v"17"
-        return Context(mark_alloc(API.mlirContextCreateWithRegistry(registry, threading)))
+function Context(registry=nothing; threading::Bool=false, session::Session=default_session())
+    registry = isnothing(registry) ? DialectRegistry(; session) : registry
+    ref = if mlir_version(session) >= v"17"
+        API.mlirContextCreateWithRegistry(session, registry, threading)
     else
-        ctx = mark_alloc(API.mlirContextCreate())
-        API.mlirContextAppendDialectRegistry(ctx, registry)
-        API.mlirContextEnableMultithreading(ctx, threading)
-        return Context(ctx)
+        ref = API.mlirContextCreate(session)
+        API.mlirContextAppendDialectRegistry(session, ref, registry)
+        API.mlirContextEnableMultithreading(session, ref, threading)
+        ref
     end
+    return Context(mark_alloc(ref))
 end
 
 """
-    dispose(ctx::Context)
+    dispose(ctx::Context; session=default_session())
 
 Disposes the given context and releases its resources.
 After calling this function, the context must not be used anymore.
 """
-function dispose(ctx::Context)
+function dispose(ctx::Context; session::Session=default_session())
     # deactivate(ctx)
-    return mark_dispose(API.mlirContextDestroy, ctx)
+    return mark_dispose(ctx -> API.mlirContextDestroy(session, ctx), ctx)
 end
 
 Base.cconvert(::Core.Type{API.MlirContext}, c::Context) = c
 Base.unsafe_convert(::Core.Type{API.MlirContext}, c::Context) = mark_use(c).ref
 
-Base.:(==)(a::Context, b::Context) = API.mlirContextEqual(a, b)
+function Base.:(==)(a::Context, b::Context; session::Session=default_session())
+    return API.mlirContextEqual(session, a, b)
+end
 
-function enable_multithreading!(enable::Bool=true; context::Context=current_context())
-    API.mlirContextEnableMultithreading(context, enable)
+function enable_multithreading!(
+    enable::Bool=true; context::Context=current_context(), session::Session=default_session()
+)
+    API.mlirContextEnableMultithreading(session, context, enable)
     return context
 end
 
@@ -52,7 +58,8 @@ function activate(ctx::Context)
 end
 
 function deactivate(ctx::Context)
-    current_context() == ctx || error("Deactivating wrong context")
+    # compare handles directly, without calling into libMLIR
+    current_context() === ctx || error("Deactivating wrong context")
     return Base.pop!(task_local_storage(:mlir_context_stack)::Vector{Context})
 end
 

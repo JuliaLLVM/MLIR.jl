@@ -121,15 +121,16 @@ namespace {
     if (std::isdigit(name[0])) {
       name = "_" + name;
     }
-    // check if name colides with Julia keywords, generated module name, or
-    // "location": https://docs.julialang.org/en/v1/base/base/#Keywords
+    // check if name colides with Julia keywords, generated module name,
+    // "location" or "session":
+    // https://docs.julialang.org/en/v1/base/base/#Keywords
     std::vector<std::string> reservedKeywords = {
-        "include", "location", "baremodule", "begin",  "break",    "catch",
-        "const",   "continue", "do",         "else",   "elseif",   "end",
-        "export",  "false",    "finally",    "for",    "function", "global",
-        "if",      "import",   "let",        "local",  "macro",    "module",
-        "public",  "quote",    "return",     "struct", "true",     "try",
-        "using",   "while"};
+        "include", "location", "session",  "baremodule", "begin",  "break",
+        "catch",   "const",    "continue", "do",         "else",   "elseif",
+        "end",     "export",   "false",    "finally",    "for",    "function",
+        "global",  "if",       "import",   "let",        "local",  "macro",
+        "module",  "public",   "quote",    "return",     "struct", "true",
+        "try",     "using",    "while"};
     if (modulename.has_value()) {
       reservedKeywords.push_back(modulename.value());
     }
@@ -176,12 +177,13 @@ bool emitOpTableDefs(llvm::raw_ostream &os, const llvm::RecordKeeper &recordKeep
     os << "module " << modulename << "\n";
 
   // emit imports
-  os << "import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType\n";
+  os << "import ...IR: IR, NamedAttribute, Value, Location, Block, Region, "
+        "Attribute, context, IndexType, Session, default_session\n";
   os << "import ..Dialects: operandsegmentsizes, resultsegmentsizes\n";
 
   const char *functiontemplate = R"(
 {3}
-function {0}({1}location=Location())
+function {0}({1}session::Session=default_session(), location=Location(; session))
     {2}
 end
 )";      // 0: functionname, 1: functionarguments, 2: functionbody
@@ -193,7 +195,7 @@ end
     {5}
     IR.create_operation(
         "{6}", location;
-        operands, owned_regions, successors, attributes,
+        operands, owned_regions, successors, attributes, session,
         results={7},
         result_inference={8}
     ))"; // 0: results, 1: operands, 2: owned_regions, 3: successors, 4:
@@ -284,7 +286,7 @@ end
                                    : "1, ";
       }
       optionals +=
-          llvm::formatv(R"(push!(attributes, operandsegmentsizes([{0}]))
+          llvm::formatv(R"(push!(attributes, operandsegmentsizes([{0}]; session))
     )",
                         operandsegmentsizes);
     }
@@ -336,7 +338,7 @@ end
         resultsegmentsizes +=
             named_result.isVariadic() ? "length(" + resultname + "), " : "1, ";
       }
-      optionals += llvm::formatv(R"(push!(attributes, resultsegmentsizes([{0}]))
+      optionals += llvm::formatv(R"(push!(attributes, resultsegmentsizes([{0}]; session))
     )",
                                  resultsegmentsizes);
     }
@@ -368,13 +370,13 @@ end
 
       if (optional) {
         optionals += llvm::formatv(
-            R"(!isnothing({1}) && push!(attributes, NamedAttribute("{0}", {1}))
+            R"(!isnothing({1}) && push!(attributes, NamedAttribute("{0}", {1}; session))
     )",
             attributename, sanitizedname);
         defaultvalue = "=nothing";
       } else {
         attributecontainer += "NamedAttribute(\"" + attributename + "\", " +
-                              sanitizedname + "), ";
+                              sanitizedname + "; session), ";
       }
       attributearguments += sanitizedname + defaultvalue + ", ";
     }

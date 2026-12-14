@@ -8,8 +8,8 @@ end
 Creates a zero result affine map with no dimensions or symbols in the context.
 The affine map is owned by the context.
 """
-function AffineMap(; context::Context=current_context())
-    return AffineMap(API.mlirAffineMapEmptyGet(context))
+function AffineMap(; session::Session=default_session(), context::Context=current_context())
+    return AffineMap(API.mlirAffineMapEmptyGet(session, context))
 end
 
 Base.cconvert(::Core.Type{API.MlirAffineMap}, map::AffineMap) = map
@@ -20,20 +20,20 @@ Base.unsafe_convert(::Core.Type{API.MlirAffineMap}, map::AffineMap) = map.ref
 
 Checks if two affine maps are equal.
 """
-Base.:(==)(a::AffineMap, b::AffineMap) = API.mlirAffineMapEqual(a, b)
+Base.:(==)(a::AffineMap, b::AffineMap; session::Session=default_session()) = API.mlirAffineMapEqual(session, a, b)
 
 """
     context(affineMap)
 
 Gets the context that the given affine map was created with.
 """
-context(map::AffineMap) = Context(API.mlirAffineMapGetContext(map))
+context(map::AffineMap; session::Session=default_session()) = Context(API.mlirAffineMapGetContext(session, map))
 
-function Base.show(io::IO, map::AffineMap)
+function Base.show(io::IO, map::AffineMap; session::Session=default_session())
     print(io, "AffineMap(#= ")
     c_print_callback = @cfunction(print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    API.mlirAffineMapPrint(map, c_print_callback, ref)
+    API.mlirAffineMapPrint(session, map, c_print_callback, ref)
     return print(io, " =#)")
 end
 
@@ -42,7 +42,9 @@ end
 
 Composes the given map with the given expression.
 """
-compose(expr::AffineExpr, map::AffineMap) = AffineExpr(API.mlirAffineExprCompose(expr, map))
+function compose(expr::AffineExpr, map::AffineMap; session::Session=default_session())
+    return AffineExpr(API.mlirAffineExprCompose(session, expr, map))
+end
 
 """
     AffineMap(ndims, nsymbols; context=current_context())
@@ -50,8 +52,8 @@ compose(expr::AffineExpr, map::AffineMap) = AffineExpr(API.mlirAffineExprCompose
 Creates a zero result affine map of the given dimensions and symbols in the context.
 The affine map is owned by the context.
 """
-function AffineMap(ndims, nsymbols; context::Context=current_context())
-    return AffineMap(API.mlirAffineMapZeroResultGet(context, ndims, nsymbols))
+function AffineMap(ndims, nsymbols; session::Session=default_session(), context::Context=current_context())
+    return AffineMap(API.mlirAffineMapZeroResultGet(session, context, ndims, nsymbols))
 end
 
 """
@@ -61,9 +63,9 @@ Creates an affine map with results defined by the given list of affine expressio
 The map resulting map also has the requested number of input dimensions and symbols, regardless of them being used in the results.
 """
 function AffineMap(
-    ndims, nsymbols, exprs::Vector{AffineExpr}; context::Context=current_context()
+    ndims, nsymbols, exprs::Vector{AffineExpr}; session::Session=default_session(), context::Context=current_context()
 )
-    return AffineMap(API.mlirAffineMapGet(context, ndims, nsymbols, length(exprs), exprs))
+    return AffineMap(API.mlirAffineMapGet(session, context, ndims, nsymbols, length(exprs), exprs))
 end
 
 """
@@ -71,8 +73,8 @@ end
 
 Creates a single constant result affine map in the context. The affine map is owned by the context.
 """
-function ConstantAffineMap(val; context::Context=current_context())
-    return AffineMap(API.mlirAffineMapConstantGet(context, val))
+function ConstantAffineMap(val; session::Session=default_session(), context::Context=current_context())
+    return AffineMap(API.mlirAffineMapConstantGet(session, context, val))
 end
 
 """
@@ -80,8 +82,8 @@ end
 
 Creates an affine map with 'ndims' identity in the context. The affine map is owned by the context.
 """
-function IdentityAffineMap(ndims; context::Context=current_context())
-    return AffineMap(API.mlirAffineMapMultiDimIdentityGet(context, ndims))
+function IdentityAffineMap(ndims; session::Session=default_session(), context::Context=current_context())
+    return AffineMap(API.mlirAffineMapMultiDimIdentityGet(session, context, ndims))
 end
 
 """
@@ -90,9 +92,9 @@ end
 Creates an identity affine map on the most minor dimensions in the context. The affine map is owned by the context.
 The function asserts that the number of dimensions is greater or equal to the number of results.
 """
-function MinorIdentityAffineMap(ndims, nresults; context::Context=current_context())
+function MinorIdentityAffineMap(ndims, nresults; session::Session=default_session(), context::Context=current_context())
     @assert ndims >= nresults "number of dimensions must be greater or equal to the number of results"
-    return AffineMap(API.mlirAffineMapMinorIdentityGet(context, ndims, nresults))
+    return AffineMap(API.mlirAffineMapMinorIdentityGet(session, context, ndims, nresults))
 end
 
 """
@@ -103,10 +105,10 @@ The permutation expression is a non-empty vector of integers.
 The elements of the permutation vector must be continuous from 0 and cannot be repeated (i.e. `[1,2,0]` is a valid permutation. `[2,0]` or `[1,1,2]` is an invalid invalid permutation).
 The affine map is owned by the context.
 """
-function PermutationAffineMap(permutation; context::Context=current_context())
+function PermutationAffineMap(permutation; session::Session=default_session(), context::Context=current_context())
     @assert Base.isperm(permutation) "$permutation must be a valid permutation"
     zero_perm = permutation .- 1
-    return AffineMap(API.mlirAffineMapPermutationGet(context, length(zero_perm), zero_perm))
+    return AffineMap(API.mlirAffineMapPermutationGet(session, context, length(zero_perm), zero_perm))
 end
 
 """
@@ -114,37 +116,37 @@ end
 
 Checks whether the given affine map is an identity affine map. The function asserts that the number of dimensions is greater or equal to the number of results.
 """
-isidentity(map::AffineMap) = API.mlirAffineMapIsIdentity(map)
+isidentity(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsIdentity(session, map)
 
 """
     isminoridentity(affineMap)
 
 Checks whether the given affine map is a minor identity affine map.
 """
-isminoridentity(map::AffineMap) = API.mlirAffineMapIsMinorIdentity(map)
+isminoridentity(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsMinorIdentity(session, map)
 
 """
     isempty(affineMap)
 
 Checks whether the given affine map is an empty affine map.
 """
-Base.isempty(map::AffineMap) = API.mlirAffineMapIsEmpty(map)
+Base.isempty(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsEmpty(session, map)
 
 """
     issingleconstant(affineMap)
 
 Checks whether the given affine map is a single result constant affine map.
 """
-issingleconstant(map::AffineMap) = API.mlirAffineMapIsSingleConstant(map)
+issingleconstant(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsSingleConstant(session, map)
 
 """
     result(affineMap)
 
 Returns the constant result of the given affine map. The function asserts that the map has a single constant result.
 """
-function result(map::AffineMap)
-    @assert issingleconstant(map) "affine map must have a single constant result"
-    return API.mlirAffineMapGetSingleConstantResult(map)
+function result(map::AffineMap; session::Session=default_session())
+    @assert issingleconstant(map; session) "affine map must have a single constant result"
+    return API.mlirAffineMapGetSingleConstantResult(session, map)
 end
 
 """
@@ -152,57 +154,59 @@ end
 
 Returns the number of dimensions of the given affine map.
 """
-Base.ndims(map::AffineMap) = API.mlirAffineMapGetNumDims(map)
+Base.ndims(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapGetNumDims(session, map)
 
 """
     nsymbols(affineMap)
 
 Returns the number of symbols of the given affine map.
 """
-nsymbols(map::AffineMap) = API.mlirAffineMapGetNumSymbols(map)
+nsymbols(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapGetNumSymbols(session, map)
 
 """
     nresults(affineMap)
 
 Returns the number of results of the given affine map.
 """
-nresults(map::AffineMap) = API.mlirAffineMapGetNumResults(map)
+nresults(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapGetNumResults(session, map)
 
 """
     result(affineMap, pos)
 
 Returns the result at the given position.
 """
-result(map::AffineMap, pos) = AffineExpr(API.mlirAffineMapGetResult(map, pos))
+function result(map::AffineMap, pos; session::Session=default_session())
+    return AffineExpr(API.mlirAffineMapGetResult(session, map, pos))
+end
 
 """
     ninputs(affineMap)
 
 Returns the number of inputs (dimensions + symbols) of the given affine map.
 """
-ninputs(map::AffineMap) = API.mlirAffineMapGetNumInputs(map)
+ninputs(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapGetNumInputs(session, map)
 
 """
     isprojperm(affineMap)
 
 Checks whether the given affine map represents a subset of a symbol-less permutation map.
 """
-isprojperm(map::AffineMap) = API.mlirAffineMapIsProjectedPermutation(map)
+isprojperm(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsProjectedPermutation(session, map)
 
 """
     isperm(affineMap)
 
 Checks whether the given affine map represents a symbol-less permutation map.
 """
-Base.isperm(map::AffineMap) = API.mlirAffineMapIsPermutation(map)
+Base.isperm(map::AffineMap; session::Session=default_session()) = API.mlirAffineMapIsPermutation(session, map)
 
 """
     submap(affineMap, positions)
 
 Returns the affine map consisting of the `positions` subset.
 """
-function submap(map::AffineMap, pos::Vector{Int})
-    return AffineMap(API.mlirAffineMapGetSubMap(map, length(pos), pos))
+function submap(map::AffineMap, pos::Vector{Int}; session::Session=default_session())
+    return AffineMap(API.mlirAffineMapGetSubMap(session, map, length(pos), pos))
 end
 
 """
@@ -212,8 +216,8 @@ Returns the affine map consisting of the most major `nresults` results.
 Returns the null AffineMap if the `nresults` is equal to zero.
 Returns the `affineMap` if `nresults` is greater or equals to number of results of the given affine map.
 """
-function majorsubmap(map::AffineMap, nresults)
-    return AffineMap(API.mlirAffineMapGetMajorSubMap(map, nresults))
+function majorsubmap(map::AffineMap, nresults; session::Session=default_session())
+    return AffineMap(API.mlirAffineMapGetMajorSubMap(session, map, nresults))
 end
 
 """
@@ -222,8 +226,8 @@ end
 Returns the affine map consisting of the most minor `nresults` results. Returns the null AffineMap if the `nresults` is equal to zero.
 Returns the `affineMap` if `nresults` is greater or equals to number of results of the given affine map.
 """
-function minorsubmap(map::AffineMap, nresults)
-    return AffineMap(API.mlirAffineMapGetMinorSubMap(map, nresults))
+function minorsubmap(map::AffineMap, nresults; session::Session=default_session())
+    return AffineMap(API.mlirAffineMapGetMinorSubMap(session, map, nresults))
 end
 
 """
@@ -232,12 +236,14 @@ end
 Apply `AffineExpr::replace(map)` to each of the results and return a new new AffineMap with the new results and the specified number of dims and symbols.
 """
 function Base.replace(
-    map::AffineMap, old_new::Pair{AffineExpr,AffineExpr}, nresultdims, nresultsyms
+    map::AffineMap,
+    old_new::Pair{AffineExpr,AffineExpr},
+    nresultdims,
+    nresultsyms;
+    session::Session=default_session(),
 )
     return AffineMap(
-        API.mlirAffineMapReplace(
-            map, old_new.first, old_new.second, nresultdims, nresultsyms
-        ),
+        API.mlirAffineMapReplace(session, map, old_new.first, old_new.second, nresultdims, nresultsyms),
     )
 end
 
@@ -249,7 +255,7 @@ Asserts that all maps in `affineMaps` are normalized to the same number of dims 
 Takes a callback `populateResult` to fill the `res` container with value `m` at entry `idx`.
 This allows returning without worrying about ownership considerations.
 """
-# TODO(#2246) simplify(map::AffineMap, ...) = AffineMap(API.mlirAffineMapCompressUnusedSymbols(map, ...))
+# TODO(#2246) simplify(map::AffineMap, ...) = AffineMap(API.mlirAffineMapCompressUnusedSymbols(session, map, ...))
 
 walk(f, other) = f(other)
 function walk(f, expr::Expr)

@@ -1,10 +1,14 @@
 module Dialects
 
-using ..MLIR: MLIR_VERSION_MIN, MLIR_VERSION_MAX, IR
+using ..MLIR: MLIR_VERSION_MIN, MLIR_VERSION_MAX, IR, Session, default_session
 using ..MLIR.IR: NamedAttribute
 
-operandsegmentsizes(segments) = NamedAttribute("operand_segment_sizes", Int32.(segments))
-resultsegmentsizes(segments) = NamedAttribute("result_segment_sizes", Int32.(segments))
+function operandsegmentsizes(segments; session::Session=default_session())
+    return NamedAttribute("operand_segment_sizes", Int32.(segments); session)
+end
+function resultsegmentsizes(segments; session::Session=default_session())
+    return NamedAttribute("result_segment_sizes", Int32.(segments); session)
+end
 
 # generate versioned modules
 for version in Base.Filesystem.readdir(joinpath(@__DIR__))
@@ -36,7 +40,7 @@ begin
     # generate version-less dialect modules
     for (dialect, ops) in dialectops
         mod = @eval module $dialect
-            using ...MLIR: MLIR_VERSION, MLIRException
+            using ...MLIR: MLIRException, Session, default_session, mlir_version
             using ..Dialects: v14, v15, v16, v17, v18, v19, v20, v21
         end
 
@@ -49,8 +53,8 @@ begin
                 mod, VersionNumber(string(nameof(mod)))
             end
 
-            @eval mod function $op(args...; kwargs...)
-                version = MLIR_VERSION[]
+            @eval mod function $op(args...; session::Session=default_session(), kwargs...)
+                version = mlir_version(session)
                 if !($MLIR_VERSION_MIN <= version <= $MLIR_VERSION_MAX)
                     error("Unsupported MLIR version $version")
                 end
@@ -61,7 +65,7 @@ begin
                             if @v_str($(version.major)) <=
                                 version <
                                 @v_str($(version.major + 1))
-                                return $mod.$dialect.$op(args...; kwargs...)
+                                return $mod.$dialect.$op(args...; session, kwargs...)
                             end
                         )
                     end...

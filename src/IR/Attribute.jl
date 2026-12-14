@@ -8,9 +8,9 @@ end
 
 Returns an empty attribute.
 """
-Attribute() = Attribute(API.mlirAttributeGetNull())
+Attribute(; session::Session=default_session()) = Attribute(API.mlirAttributeGetNull(session))
 
-Attribute(attr::Attribute) = attr
+Attribute(attr::Attribute; session::Session=default_session()) = attr
 
 Base.cconvert(::Core.Type{API.MlirAttribute}, attr::Attribute) = attr
 Base.unsafe_convert(::Core.Type{API.MlirAttribute}, attr::Attribute) = attr.ref
@@ -20,8 +20,10 @@ Base.unsafe_convert(::Core.Type{API.MlirAttribute}, attr::Attribute) = attr.ref
 
 Parses an attribute. The attribute is owned by the context.
 """
-function Base.parse(::Core.Type{Attribute}, str; context::Context=current_context())
-    return Attribute(API.mlirAttributeParseGet(context, str))
+function Base.parse(
+    ::Core.Type{Attribute}, str; session::Session=default_session(), context::Context=current_context()
+)
+    return Attribute(API.mlirAttributeParseGet(session, context, str))
 end
 
 """
@@ -29,64 +31,72 @@ end
 
 Checks if two attributes are equal.
 """
-Base.:(==)(a::Attribute, b::Attribute) = API.mlirAttributeEqual(a, b)
+function Base.:(==)(a::Attribute, b::Attribute; session::Session=default_session())
+    return API.mlirAttributeEqual(session, a, b)
+end
 
 """
     context(attribute)
 
 Gets the context that an attribute was created with.
 """
-context(attr::Attribute) = Context(API.mlirAttributeGetContext(attr))
+function context(attr::Attribute; session::Session=default_session())
+    return Context(API.mlirAttributeGetContext(session, attr))
+end
 
 """
     type(attribute)
 
 Gets the type of this attribute.
 """
-type(attr::Attribute) = Type(API.mlirAttributeGetType(attr))
+type(attr::Attribute; session::Session=default_session()) = Type(API.mlirAttributeGetType(session, attr))
 
 """
     typeid(attribute)
 
 Gets the type id of the attribute.
 """
-typeid(attr::Attribute) = TypeID(API.mlirAttributeGetTypeID(attr))
+typeid(attr::Attribute; session::Session=default_session()) = TypeID(API.mlirAttributeGetTypeID(session, attr))
 
 """
     isaffinemap(attr)
 
 Checks whether the given attribute is an affine map attribute.
 """
-isaffinemap(attr::Attribute) = API.mlirAttributeIsAAffineMap(attr)
+isaffinemap(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAAffineMap(session, attr)
 
 """
     Attribute(affineMap)
 
 Creates an affine map attribute wrapping the given map. The attribute belongs to the same context as the affine map.
 """
-Attribute(map::AffineMap) = Attribute(API.mlirAffineMapAttrGet(map))
+Attribute(map::AffineMap; session::Session=default_session()) = Attribute(API.mlirAffineMapAttrGet(session, map))
 
 """
     AffineMap(attr)
 
 Returns the affine map wrapped in the given affine map attribute.
 """
-AffineMap(attr::Attribute) = AffineMap(API.mlirAffineMapAttrGetValue(attr))
+function AffineMap(attr::Attribute; session::Session=default_session())
+    return AffineMap(API.mlirAffineMapAttrGetValue(session, attr))
+end
 
 """
     isarray(attr)
 
 Checks whether the given attribute is an array attribute.
 """
-isarray(attr::Attribute) = API.mlirAttributeIsAArray(attr)
+isarray(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAArray(session, attr)
 
 """
     Attribute(elements; context=current_context())
 
 Creates an array element containing the given list of elements in the given context.
 """
-function Attribute(attrs::Vector{Attribute}; context::Context=current_context())
-    return Attribute(API.mlirArrayAttrGet(context, length(attrs), attrs))
+function Attribute(
+    attrs::Vector{Attribute}; session::Session=default_session(), context::Context=current_context()
+)
+    return Attribute(API.mlirArrayAttrGet(session, context, length(attrs), attrs))
 end
 
 """
@@ -94,16 +104,16 @@ end
 
 Checks whether the given attribute is a dictionary attribute.
 """
-isdict(attr::Attribute) = API.mlirAttributeIsADictionary(attr)
+isdict(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsADictionary(session, attr)
 
 """
     Attribute(elements; context=current_context())
 
 Creates a dictionary attribute containing the given list of elements in the provided context.
 """
-function Attribute(attrs::Dict; context::Context=current_context())
-    attrs = [NamedAttribute(k, Attribute(v); context) for (k, v) in attrs]
-    return Attribute(API.mlirDictionaryAttrGet(context, length(attrs), attrs))
+function Attribute(attrs::Dict; session::Session=default_session(), context::Context=current_context())
+    attrs = [NamedAttribute(k, Attribute(v; session); context, session) for (k, v) in attrs]
+    return Attribute(API.mlirDictionaryAttrGet(session, context, length(attrs), attrs))
 end
 
 """
@@ -111,7 +121,7 @@ end
 
 Checks whether the given attribute is a floating point attribute.
 """
-isfloat(attr::Attribute) = API.mlirAttributeIsAFloat(attr)
+isfloat(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAFloat(session, attr)
 
 """
     Attribute(float; context=current_context(), location=Location(), check=false)
@@ -121,14 +131,15 @@ If `check=true`, emits appropriate diagnostics on illegal arguments.
 """
 function Attribute(
     f::T;
+    session::Session=default_session(),
     context::Context=current_context(),
-    location::Location=Location(),
+    location::Location=Location(; session),
     check::Bool=false,
 ) where {T<:AbstractFloat}
     if check
-        Attribute(API.mlirFloatAttrDoubleGetChecked(location, Type(T), Float64(f)))
+        Attribute(API.mlirFloatAttrDoubleGetChecked(session, location, Type(T; session), Float64(f)))
     else
-        Attribute(API.mlirFloatAttrDoubleGet(context, Type(T), Float64(f)))
+        Attribute(API.mlirFloatAttrDoubleGet(session, context, Type(T; session), Float64(f)))
     end
 end
 
@@ -137,9 +148,9 @@ end
 
 Returns the value stored in the given floating point attribute, interpreting the value as double.
 """
-function Base.Float64(attr::Attribute)
-    @assert isfloat(attr) "attribute $(attr) is not a floating point attribute"
-    return API.mlirFloatAttrGetValueDouble(attr)
+function Base.Float64(attr::Attribute; session::Session=default_session())
+    @assert isfloat(attr; session) "attribute $(attr) is not a floating point attribute"
+    return API.mlirFloatAttrGetValueDouble(session, attr)
 end
 
 """
@@ -149,21 +160,20 @@ Creates a complex attribute in the given context with the given complex value an
 """
 function Attribute(
     c::T;
+    session::Session=default_session(),
     context::Context=current_context(),
-    location::Location=Location(),
+    location::Location=Location(; session),
     check::Bool=false,
 ) where {T<:Complex}
     if check
         Attribute(
-            API.mlirComplexAttrDoubleGetChecked(
-                location, Type(T), Float64(real(c)), Float64(imag(c))
+            API.mlirComplexAttrDoubleGetChecked(session,
+                location, Type(T; session), Float64(real(c)), Float64(imag(c))
             ),
         )
     else
         Attribute(
-            API.mlirComplexAttrDoubleGet(
-                context, Type(T), Float64(real(c)), Float64(imag(c))
-            ),
+            API.mlirComplexAttrDoubleGet(session, context, Type(T; session), Float64(real(c)), Float64(imag(c))),
         )
     end
 end
@@ -173,15 +183,16 @@ end
 
 Checks whether the given attribute is an integer attribute.
 """
-isinteger(attr::Attribute) = API.mlirAttributeIsAInteger(attr)
+isinteger(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAInteger(session, attr)
 
 """
     Attribute(int)
 
 Creates an integer attribute of the given type with the given integer value.
 """
-function Attribute(i::T, type=Type(T)) where {T<:Integer}
-    return Attribute(API.mlirIntegerAttrGet(type, Int64(i)))
+function Attribute(i::T, type=nothing; session::Session=default_session()) where {T<:Integer}
+    type = isnothing(type) ? Type(T; session) : type
+    return Attribute(API.mlirIntegerAttrGet(session, type, Int64(i)))
 end
 
 """
@@ -189,9 +200,9 @@ end
 
 Returns the value stored in the given integer attribute, assuming the value is of signed type and fits into a signed 64-bit integer.
 """
-function Base.Int64(attr::Attribute)
-    @assert isinteger(attr) "attribute $(attr) is not an integer attribute"
-    return API.mlirIntegerAttrGetValueInt(attr)
+function Base.Int64(attr::Attribute; session::Session=default_session())
+    @assert isinteger(attr; session) "attribute $(attr) is not an integer attribute"
+    return API.mlirIntegerAttrGetValueInt(session, attr)
 end
 
 # TODO(#2244) mlirIntegerAttrGetValueSInt
@@ -201,9 +212,9 @@ end
 
 Returns the value stored in the given integer attribute, assuming the value is of unsigned type and fits into an unsigned 64-bit integer.
 """
-function Base.UInt64(attr::Attribute)
-    @assert isinteger(attr) "attribute $(attr) is not an integer attribute"
-    return API.mlirIntegerAttrGetValueUInt(attr)
+function Base.UInt64(attr::Attribute; session::Session=default_session())
+    @assert isinteger(attr; session) "attribute $(attr) is not an integer attribute"
+    return API.mlirIntegerAttrGetValueUInt(session, attr)
 end
 
 """
@@ -211,15 +222,15 @@ end
 
 Checks whether the given attribute is a bool attribute.
 """
-isbool(attr::Attribute) = API.mlirAttributeIsABool(attr)
+isbool(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsABool(session, attr)
 
 """
     Attribute(value; context=current_context())
 
 Creates a bool attribute in the given context with the given value.
 """
-function Attribute(b::Bool; context::Context=current_context())
-    return Attribute(API.mlirBoolAttrGet(context, b))
+function Attribute(b::Bool; session::Session=default_session(), context::Context=current_context())
+    return Attribute(API.mlirBoolAttrGet(session, context, b))
 end
 
 """
@@ -227,9 +238,9 @@ end
 
 Returns the value stored in the given bool attribute.
 """
-function Base.Bool(attr::Attribute)
-    @assert isbool(attr) "attribute $(attr) is not a boolean attribute"
-    return API.mlirBoolAttrGetValue(attr)
+function Base.Bool(attr::Attribute; session::Session=default_session())
+    @assert isbool(attr; session) "attribute $(attr) is not a boolean attribute"
+    return API.mlirBoolAttrGetValue(session, attr)
 end
 
 """
@@ -237,14 +248,14 @@ end
 
 Checks whether the given attribute is an integer set attribute.
 """
-isintegerset(attr::Attribute) = API.mlirAttributeIsAIntegerSet(attr)
+isintegerset(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAIntegerSet(session, attr)
 
 """
     isopaque(attr)
 
 Checks whether the given attribute is an opaque attribute.
 """
-isopaque(attr::Attribute) = API.mlirAttributeIsAOpaque(attr)
+isopaque(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAOpaque(session, attr)
 
 """
     OpaqueAttribute(dialectNamespace, dataLength, data, type; context=current_context())
@@ -252,8 +263,8 @@ isopaque(attr::Attribute) = API.mlirAttributeIsAOpaque(attr)
 Creates an opaque attribute in the given context associated with the dialect identified by its namespace.
 The attribute contains opaque byte data of the specified length (data need not be null-terminated).
 """
-function OpaqueAttribute(namespace, data, type; context::Context=context)
-    return Attribute(API.mlirOpaqueAttrGet(context, namespace, length(data), data, type))
+function OpaqueAttribute(namespace, data, type; session::Session=default_session(), context::Context=context)
+    return Attribute(API.mlirOpaqueAttrGet(session, context, namespace, length(data), data, type))
 end
 
 """
@@ -261,9 +272,9 @@ end
 
 Returns the namespace of the dialect with which the given opaque attribute is associated. The namespace string is owned by the context.
 """
-function namespace(attr::Attribute)
-    @assert isopaque(attr) "attribute $(attr) is not an opaque attribute"
-    return String(API.mlirOpaqueAttrGetDialectNamespace(attr))
+function namespace(attr::Attribute; session::Session=default_session())
+    @assert isopaque(attr; session) "attribute $(attr) is not an opaque attribute"
+    return String(API.mlirOpaqueAttrGetDialectNamespace(session, attr))
 end
 
 """
@@ -271,9 +282,9 @@ end
 
 Returns the raw data as a string reference. The data remains live as long as the context in which the attribute lives.
 """
-function data(attr::Attribute)
-    @assert isopaque(attr) "attribute $(attr) is not an opaque attribute"
-    return String(API.mlirOpaqueAttrGetData(attr)) # TODO(#2244) return as Base.CodeUnits{Int8,String}? or as a Vector{Int8}? or Pointer?
+function data(attr::Attribute; session::Session=default_session())
+    @assert isopaque(attr; session) "attribute $(attr) is not an opaque attribute"
+    return String(API.mlirOpaqueAttrGetData(session, attr)) # TODO(#2244) return as Base.CodeUnits{Int8,String}? or as a Vector{Int8}? or Pointer?
 end
 
 """
@@ -281,15 +292,15 @@ end
 
 Checks whether the given attribute is a string attribute.
 """
-isstring(attr::Attribute) = API.mlirAttributeIsAString(attr)
+isstring(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAString(session, attr)
 
 """
     Attribute(str; context=current_context())
 
 Creates a string attribute in the given context containing the given string.
 """
-function Attribute(str::AbstractString; context::Context=current_context())
-    return Attribute(API.mlirStringAttrGet(context, str))
+function Attribute(str::AbstractString; session::Session=default_session(), context::Context=current_context())
+    return Attribute(API.mlirStringAttrGet(session, context, str))
 end
 
 """
@@ -297,8 +308,8 @@ end
 
 Creates a string attribute in the given context containing the given string. Additionally, the attribute has the given type.
 """
-function Attribute(type::Type, str::AbstractString)
-    return Attribute(API.mlirStringAttrTypedGet(type, str))
+function Attribute(type::Type, str::AbstractString; session::Session=default_session())
+    return Attribute(API.mlirStringAttrTypedGet(session, type, str))
 end
 
 """
@@ -306,9 +317,9 @@ end
 
 Returns the attribute values as a string reference. The data remains live as long as the context in which the attribute lives.
 """
-function Base.String(attr::Attribute)
-    @assert isstring(attr) "attribute $(attr) is not a string attribute"
-    return String(API.mlirStringAttrGetValue(attr))
+function Base.String(attr::Attribute; session::Session=default_session())
+    @assert isstring(attr; session) "attribute $(attr) is not a string attribute"
+    return String(API.mlirStringAttrGetValue(session, attr))
 end
 
 """
@@ -316,7 +327,7 @@ end
 
 Checks whether the given attribute is a symbol reference attribute.
 """
-issymbolref(attr::Attribute) = API.mlirAttributeIsASymbolRef(attr)
+issymbolref(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsASymbolRef(session, attr)
 
 """
     SymbolRefAttribute(symbol, references; context=current_context())
@@ -325,10 +336,13 @@ Creates a symbol reference attribute in the given context referencing a symbol i
 Each of the references in the list must not be nested.
 """
 function SymbolRefAttribute(
-    symbol::String, references::Vector{Attribute}; context::Context=current_context()
+    symbol::String,
+    references::Vector{Attribute};
+    session::Session=default_session(),
+    context::Context=current_context(),
 )
     return Attribute(
-        API.mlirSymbolRefAttrGet(context, symbol, length(references), references)
+        API.mlirSymbolRefAttrGet(session, context, symbol, length(references), references)
     )
 end
 
@@ -337,9 +351,9 @@ end
 
 Returns the string reference to the root referenced symbol. The data remains live as long as the context in which the attribute lives.
 """
-function rootref(attr::Attribute)
-    @assert issymbolref(attr) "attribute $(attr) is not a symbol reference attribute"
-    return String(API.mlirSymbolRefAttrGetRootReference(attr))
+function rootref(attr::Attribute; session::Session=default_session())
+    @assert issymbolref(attr; session) "attribute $(attr) is not a symbol reference attribute"
+    return String(API.mlirSymbolRefAttrGetRootReference(session, attr))
 end
 
 """
@@ -347,9 +361,9 @@ end
 
 Returns the string reference to the leaf referenced symbol. The data remains live as long as the context in which the attribute lives.
 """
-function leafref(attr::Attribute)
-    @assert issymbolref(attr) "attribute $(attr) is not a symbol reference attribute"
-    return String(API.mlirSymbolRefAttrGetLeafReference(attr))
+function leafref(attr::Attribute; session::Session=default_session())
+    @assert issymbolref(attr; session) "attribute $(attr) is not a symbol reference attribute"
+    return String(API.mlirSymbolRefAttrGetLeafReference(session, attr))
 end
 
 """
@@ -357,9 +371,9 @@ end
 
 Returns the number of references nested in the given symbol reference attribute.
 """
-function nnestedrefs(attr::Attribute)
-    @assert issymbolref(attr) "attribute $(attr) is not a symbol reference attribute"
-    return API.mlirSymbolRefAttrGetNumNestedReferences(attr)
+function nnestedrefs(attr::Attribute; session::Session=default_session())
+    @assert issymbolref(attr; session) "attribute $(attr) is not a symbol reference attribute"
+    return API.mlirSymbolRefAttrGetNumNestedReferences(session, attr)
 end
 
 """
@@ -367,15 +381,17 @@ end
 
 Checks whether the given attribute is a flat symbol reference attribute.
 """
-isflatsymbolref(attr::Attribute) = API.mlirAttributeIsAFlatSymbolRef(attr)
+isflatsymbolref(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAFlatSymbolRef(session, attr)
 
 """
     FlatSymbolRefAttribute(ctx, symbol)
 
 Creates a flat symbol reference attribute in the given context referencing a symbol identified by the given string.
 """
-function FlatSymbolRefAttribute(symbol::String; context::Context=current_context())
-    return Attribute(API.mlirFlatSymbolRefAttrGet(context, symbol))
+function FlatSymbolRefAttribute(
+    symbol::String; session::Session=default_session(), context::Context=current_context()
+)
+    return Attribute(API.mlirFlatSymbolRefAttrGet(session, context, symbol))
 end
 
 """
@@ -383,9 +399,9 @@ end
 
 Returns the referenced symbol as a string reference. The data remains live as long as the context in which the attribute lives.
 """
-function flatsymbol(attr::Attribute)
-    @assert isflatsymbolref(attr) "attribute $(attr) is not a flat symbol reference attribute"
-    return String(API.mlirFlatSymbolRefAttrGetValue(attr))
+function flatsymbol(attr::Attribute; session::Session=default_session())
+    @assert isflatsymbolref(attr; session) "attribute $(attr) is not a flat symbol reference attribute"
+    return String(API.mlirFlatSymbolRefAttrGetValue(session, attr))
 end
 
 """
@@ -393,36 +409,36 @@ end
 
 Checks whether the given attribute is a type attribute.
 """
-istype(attr::Attribute) = API.mlirAttributeIsAType(attr)
+istype(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAType(session, attr)
 
 """
     Attribute(type)
 
 Creates a type attribute wrapping the given type in the same context as the type.
 """
-Attribute(type::Type) = Attribute(API.mlirTypeAttrGet(type))
+Attribute(type::Type; session::Session=default_session()) = Attribute(API.mlirTypeAttrGet(session, type))
 
 """
     Type(attr)
 
 Returns the type stored in the given type attribute.
 """
-Type(attr::Attribute) = Type(API.mlirTypeAttrGetValue(attr))
+Type(attr::Attribute; session::Session=default_session()) = Type(API.mlirTypeAttrGetValue(session, attr))
 
 """
     isunit(attr)
 
 Checks whether the given attribute is a unit attribute.
 """
-isunit(attr::Attribute) = API.mlirAttributeIsAUnit(attr)
+isunit(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAUnit(session, attr)
 
 """
     UnitAttribute(; context=current_context())
 
 Creates a unit attribute in the given context.
 """
-function UnitAttribute(; context::Context=current_context())
-    return Attribute(API.mlirUnitAttrGet(context))
+function UnitAttribute(; session::Session=default_session(), context::Context=current_context())
+    return Attribute(API.mlirUnitAttrGet(session, context))
 end
 
 """
@@ -430,7 +446,7 @@ end
 
 Checks whether the given attribute is an elements attribute.
 """
-iselements(attr::Attribute) = API.mlirAttributeIsAElements(attr)
+iselements(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsAElements(session, attr)
 
 # TODO(#2244) mlirElementsAttrGetValue
 # TODO(#2244) mlirElementsAttrIsValidIndex
@@ -440,18 +456,22 @@ iselements(attr::Attribute) = API.mlirAttributeIsAElements(attr)
 
 Checks whether the given attribute is a dense elements attribute.
 """
-isdenseelements(attr::Attribute) = API.mlirAttributeIsADenseElements(attr)
-isdenseintelements(attr::Attribute) = API.mlirAttributeIsADenseIntElements(attr)
-isdensefloatelements(attr::Attribute) = API.mlirAttributeIsADenseFPElements(attr)
+isdenseelements(attr::Attribute; session::Session=default_session()) = API.mlirAttributeIsADenseElements(session, attr)
+function isdenseintelements(attr::Attribute; session::Session=default_session())
+    return API.mlirAttributeIsADenseIntElements(session, attr)
+end
+function isdensefloatelements(attr::Attribute; session::Session=default_session())
+    return API.mlirAttributeIsADenseFPElements(session, attr)
+end
 
 """
     DenseElementsAttribute(shapedType, elements)
 
 Creates a dense elements attribute with the given Shaped type and elements in the same context as the type.
 """
-function DenseElementsAttribute(shaped_type::Type, elements::AbstractArray)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return Attribute(API.mlirDenseElementsAttrGet(shaped_type, length(elements), elements))
+function DenseElementsAttribute(shaped_type::Type, elements::AbstractArray; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return Attribute(API.mlirDenseElementsAttrGet(session, shaped_type, length(elements), elements))
 end
 
 # TODO(#2244) mlirDenseElementsAttrRawBufferGet
@@ -461,59 +481,59 @@ end
 
 Creates a dense elements attribute with the given Shaped type containing a single replicated element (splat).
 """
-function Base.fill(attr::Attribute, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return Attribute(API.mlirDenseElementsAttrSplatGet(shaped_type, attr))
+function Base.fill(attr::Attribute, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return Attribute(API.mlirDenseElementsAttrSplatGet(session, shaped_type, attr))
 end
 
-function Base.fill(value::Bool, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrBoolSplatGet(shaped_type, value)
+function Base.fill(value::Bool, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrBoolSplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::UInt8, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrUInt8SplatGet(shaped_type, value)
+function Base.fill(value::UInt8, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrUInt8SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::Int8, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrInt8SplatGet(shaped_type, value)
+function Base.fill(value::Int8, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrInt8SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::UInt32, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrUInt32SplatGet(shaped_type, value)
+function Base.fill(value::UInt32, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrUInt32SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::Int32, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrInt32SplatGet(shaped_type, value)
+function Base.fill(value::Int32, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrInt32SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::UInt64, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrUInt64SplatGet(shaped_type, value)
+function Base.fill(value::UInt64, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrUInt64SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::Int64, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrInt64SplatGet(shaped_type, value)
+function Base.fill(value::Int64, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrInt64SplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::Float32, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrFloatSplatGet(shaped_type, value)
+function Base.fill(value::Float32, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrFloatSplatGet(session, shaped_type, value)
 end
 
-function Base.fill(value::Float64, shaped_type::Type)
-    @assert isshaped(shaped_type) "type $(shaped_type) is not a shaped type"
-    return API.mlirDenseElementsAttrDoubleSplatGet(shaped_type, value)
+function Base.fill(value::Float64, shaped_type::Type; session::Session=default_session())
+    @assert isshaped(shaped_type; session) "type $(shaped_type) is not a shaped type"
+    return API.mlirDenseElementsAttrDoubleSplatGet(session, shaped_type, value)
 end
 
-function Base.fill(::Core.Type{Attribute}, value, shape::Vector{Int})
-    shaped_type = TensorType(shape, Type(typeof(value)))
-    return Base.fill(value, shaped_type)
+function Base.fill(::Core.Type{Attribute}, value, shape::Vector{Int}; session::Session=default_session())
+    shaped_type = TensorType(shape, Type(typeof(value); session); session)
+    return Base.fill(value, shaped_type; session)
 end
 
 to_row_major(x) = permutedims(x, ndims(x):-1:1)
@@ -525,117 +545,105 @@ to_row_major(x::AbstractArray{T,0}) where {T} = x
 
 Creates a dense elements attribute with the given shaped type from elements of a specific type. Expects the element type of the shaped type to match the data element type.
 """
-function DenseElementsAttribute(values::AbstractArray{Bool})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Bool))
+function DenseElementsAttribute(values::AbstractArray{Bool}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Bool; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrBoolGet(
+        API.mlirDenseElementsAttrBoolGet(session,
             shaped_type, length(values), AbstractArray{Cint}(to_row_major(values))
         ),
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{UInt8})
-    shaped_type = TensorType(collect(Int, size(values)), Type(UInt8))
+function DenseElementsAttribute(values::AbstractArray{UInt8}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(UInt8; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrUInt8Get(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrUInt8Get(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Int8})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Int8))
+function DenseElementsAttribute(values::AbstractArray{Int8}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Int8; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrInt8Get(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrInt8Get(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{UInt16})
-    shaped_type = TensorType(collect(Int, size(values)), Type(UInt16))
+function DenseElementsAttribute(values::AbstractArray{UInt16}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(UInt16; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrUInt16Get(
-            shaped_type, length(values), to_row_major(values)
-        ),
+        API.mlirDenseElementsAttrUInt16Get(session, shaped_type, length(values), to_row_major(values)),
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Int16})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Int16))
+function DenseElementsAttribute(values::AbstractArray{Int16}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Int16; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrInt16Get(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrInt16Get(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{UInt32})
-    shaped_type = TensorType(collect(Int, size(values)), Type(UInt32))
+function DenseElementsAttribute(values::AbstractArray{UInt32}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(UInt32; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrUInt32Get(
-            shaped_type, length(values), to_row_major(values)
-        ),
+        API.mlirDenseElementsAttrUInt32Get(session, shaped_type, length(values), to_row_major(values)),
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Int32})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Int32))
+function DenseElementsAttribute(values::AbstractArray{Int32}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Int32; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrInt32Get(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrInt32Get(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{UInt64})
-    shaped_type = TensorType(collect(Int, size(values)), Type(UInt64))
+function DenseElementsAttribute(values::AbstractArray{UInt64}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(UInt64; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrUInt64Get(
-            shaped_type, length(values), to_row_major(values)
-        ),
+        API.mlirDenseElementsAttrUInt64Get(session, shaped_type, length(values), to_row_major(values)),
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Int64})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Int64))
+function DenseElementsAttribute(values::AbstractArray{Int64}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Int64; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrInt64Get(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrInt64Get(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Float32})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Float32))
+function DenseElementsAttribute(values::AbstractArray{Float32}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Float32; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrFloatGet(shaped_type, length(values), to_row_major(values))
+        API.mlirDenseElementsAttrFloatGet(session, shaped_type, length(values), to_row_major(values))
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray{Float64})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Float64))
+function DenseElementsAttribute(values::AbstractArray{Float64}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Float64; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrDoubleGet(
-            shaped_type, length(values), to_row_major(values)
-        ),
+        API.mlirDenseElementsAttrDoubleGet(session, shaped_type, length(values), to_row_major(values)),
     )
 end
 
 if isdefined(Core, :BFloat16)
-    function DenseElementsAttribute(values::AbstractArray{Core.BFloat16})
-        shaped_type = TensorType(collect(Int, size(values)), Type(Core.BFloat16))
+    function DenseElementsAttribute(values::AbstractArray{Core.BFloat16}; session::Session=default_session())
+        shaped_type = TensorType(collect(Int, size(values)), Type(Core.BFloat16; session); session)
         return Attribute(
-            API.mlirDenseElementsAttrBFloat16Get(
-                shaped_type, length(values), to_row_major(values)
-            ),
+            API.mlirDenseElementsAttrBFloat16Get(session, shaped_type, length(values), to_row_major(values)),
         )
     end
 end
 
-function DenseElementsAttribute(values::AbstractArray{Float16})
-    shaped_type = TensorType(collect(Int, size(values)), Type(Float16))
+function DenseElementsAttribute(values::AbstractArray{Float16}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(Float16; session); session)
     return Attribute(
-        API.mlirDenseElementsAttrFloat16Get(
-            shaped_type, length(values), to_row_major(values)
-        ),
+        API.mlirDenseElementsAttrFloat16Get(session, shaped_type, length(values), to_row_major(values)),
     )
 end
 
-function DenseElementsAttribute(values::AbstractArray)
-    shaped_type = TensorType(collect(Int, size(values)), Type(eltype(values)))
+function DenseElementsAttribute(values::AbstractArray; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), Type(eltype(values); session); session)
     return Attribute(
-        API.mlirDenseElementsAttrRawBufferGet(
+        API.mlirDenseElementsAttrRawBufferGet(session,
             shaped_type, length(values) * Base.elsize(values), to_row_major(values)
         ),
     )
@@ -646,22 +654,22 @@ end
 
 Creates a dense elements attribute with the given shaped type from string elements.
 """
-function DenseElementsAttribute(values::AbstractArray{String})
+function DenseElementsAttribute(values::AbstractArray{String}; session::Session=default_session())
     # Builtin dialect doesn't have string type. If we want to support this,
     # we need to add this in our dialect.
     throw(MethodError(DenseElementsAttribute, (values,)))
-    # shaped_type = TensorType(collect(Int, size(values)), Type(String))
+    # shaped_type = TensorType(collect(Int, size(values)), Type(String; session); session)
     # return Attribute(
-    #     API.mlirDenseElementsAttrStringGet(
+    #     API.mlirDenseElementsAttrStringGet(session,
     #         shaped_type, length(values), to_row_major(values)
     #     ),
     # )
 end
 
-function DenseIndexElementsAttribute(values::AbstractArray{Int64})
-    shaped_type = TensorType(collect(Int, size(values)), IndexType())
-    values = Attribute.(to_row_major(values), (IndexType(),))
-    return Attribute(API.mlirDenseElementsAttrGet(shaped_type, length(values), values))
+function DenseIndexElementsAttribute(values::AbstractArray{Int64}; session::Session=default_session())
+    shaped_type = TensorType(collect(Int, size(values)), IndexType(; session); session)
+    values = Attribute.(to_row_major(values), (IndexType(; session),); session)
+    return Attribute(API.mlirDenseElementsAttrGet(session, shaped_type, length(values), values))
 end
 
 """
@@ -669,12 +677,12 @@ end
 
 Creates a dense elements attribute that has the same data as the given dense elements attribute and a different shaped type. The new type must have the same total number of elements.
 """
-function Base.reshape(attr::Attribute, shape::Vector{Int})
-    @assert isdenseelements(attr) "attribute $(attr) is not a dense elements attribute"
-    @assert length(attr) == prod(shape) "new shape $(shape) has a different number of elements than the original attribute"
-    element_type = eltype(type(attr))
-    shaped_type = TensorType(shape, element_type)
-    return Attribute(API.mlirDenseElementsAttrReshapeGet(attr, shaped_type))
+function Base.reshape(attr::Attribute, shape::Vector{Int}; session::Session=default_session())
+    @assert isdenseelements(attr; session) "attribute $(attr) is not a dense elements attribute"
+    @assert length(attr; session) == prod(shape) "new shape $(shape) has a different number of elements than the original attribute"
+    element_type = eltype(type(attr; session); session)
+    shaped_type = TensorType(shape, element_type; session)
+    return Attribute(API.mlirDenseElementsAttrReshapeGet(session, attr, shaped_type))
 end
 
 """
@@ -682,9 +690,9 @@ end
 
 Checks whether the given dense elements attribute contains a single replicated value (splat).
 """
-function issplat(attr::Attribute)
-    @assert isdenseelements(attr) "attribute $(attr) is not a dense elements attribute"
-    return API.mlirDenseElementsAttrIsSplat(attr) # TODO(#2244) Base.allequal?
+function issplat(attr::Attribute; session::Session=default_session())
+    @assert isdenseelements(attr; session) "attribute $(attr) is not a dense elements attribute"
+    return API.mlirDenseElementsAttrIsSplat(session, attr) # TODO(#2244) Base.allequal?
 end
 
 # TODO(#2244) mlirDenseElementsAttrGetRawData
@@ -694,7 +702,9 @@ end
 
 Checks whether the given attribute is a sparse elements attribute.
 """
-issparseelements(attr::Attribute) = API.mlirAttributeIsASparseElements(attr)
+function issparseelements(attr::Attribute; session::Session=default_session())
+    return API.mlirAttributeIsASparseElements(session, attr)
+end
 
 # TODO(#2244) mlirSparseElementsAttribute
 # TODO(#2244) mlirSparseElementsAttrGetIndices
@@ -707,18 +717,28 @@ issparseelements(attr::Attribute) = API.mlirAttributeIsASparseElements(attr)
   """
 function isdensearray end
 
-isdensearray(attr::Attribute, ::Core.Type{Bool}) = API.mlirAttributeIsADenseBoolArray(attr)
-isdensearray(attr::Attribute, ::Core.Type{Int8}) = API.mlirAttributeIsADenseI8Array(attr)
-isdensearray(attr::Attribute, ::Core.Type{Int16}) = API.mlirAttributeIsADenseI16Array(attr)
-isdensearray(attr::Attribute, ::Core.Type{Int32}) = API.mlirAttributeIsADenseI32Array(attr)
-isdensearray(attr::Attribute, ::Core.Type{Int64}) = API.mlirAttributeIsADenseI64Array(attr)
-
-function isdensearray(attr::Attribute, ::Core.Type{Float32})
-    return API.mlirAttributeIsADenseF32Array(attr)
+function isdensearray(attr::Attribute, ::Core.Type{Bool}; session::Session=default_session())
+    return API.mlirAttributeIsADenseBoolArray(session, attr)
+end
+function isdensearray(attr::Attribute, ::Core.Type{Int8}; session::Session=default_session())
+    return API.mlirAttributeIsADenseI8Array(session, attr)
+end
+function isdensearray(attr::Attribute, ::Core.Type{Int16}; session::Session=default_session())
+    return API.mlirAttributeIsADenseI16Array(session, attr)
+end
+function isdensearray(attr::Attribute, ::Core.Type{Int32}; session::Session=default_session())
+    return API.mlirAttributeIsADenseI32Array(session, attr)
+end
+function isdensearray(attr::Attribute, ::Core.Type{Int64}; session::Session=default_session())
+    return API.mlirAttributeIsADenseI64Array(session, attr)
 end
 
-function isdensearray(attr::Attribute, ::Core.Type{Float64})
-    return API.mlirAttributeIsADenseF64Array(attr)
+function isdensearray(attr::Attribute, ::Core.Type{Float32}; session::Session=default_session())
+    return API.mlirAttributeIsADenseF32Array(session, attr)
+end
+
+function isdensearray(attr::Attribute, ::Core.Type{Float64}; session::Session=default_session())
+    return API.mlirAttributeIsADenseF64Array(session, attr)
 end
 
 """
@@ -729,177 +749,175 @@ end
 function DenseArrayAttribute end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Bool}; context::Context=current_context()
+    values::AbstractArray{Bool}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseBoolArrayGet(
-            context, length(values), AbstractArray{Cint}(to_row_major(values))
-        ),
+        API.mlirDenseBoolArrayGet(session, context, length(values), AbstractArray{Cint}(to_row_major(values))),
     )
 end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Int8}; context::Context=current_context()
+    values::AbstractArray{Int8}; session::Session=default_session(), context::Context=current_context()
 )
-    return Attribute(API.mlirDenseI8ArrayGet(context, length(values), to_row_major(values)))
+    return Attribute(API.mlirDenseI8ArrayGet(session, context, length(values), to_row_major(values)))
 end
 
 # function DenseArrayAttribute(values::AbstractArray{UInt8}; context::Context=current_context())
-#     return Attribute(API.mlirDenseI8ArrayGet(context, length(values), to_row_major(values)))
+#     return Attribute(API.mlirDenseI8ArrayGet(session, context, length(values), to_row_major(values)))
 # end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Int16}; context::Context=current_context()
+    values::AbstractArray{Int16}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseI16ArrayGet(context, length(values), to_row_major(values))
+        API.mlirDenseI16ArrayGet(session, context, length(values), to_row_major(values))
     )
 end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Int32}; context::Context=current_context()
+    values::AbstractArray{Int32}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseI32ArrayGet(context, length(values), to_row_major(values))
+        API.mlirDenseI32ArrayGet(session, context, length(values), to_row_major(values))
     )
 end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Int64}; context::Context=current_context()
+    values::AbstractArray{Int64}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseI64ArrayGet(context, length(values), to_row_major(values))
+        API.mlirDenseI64ArrayGet(session, context, length(values), to_row_major(values))
     )
 end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Float32}; context::Context=current_context()
+    values::AbstractArray{Float32}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseF32ArrayGet(context, length(values), to_row_major(values))
+        API.mlirDenseF32ArrayGet(session, context, length(values), to_row_major(values))
     )
 end
 
 function DenseArrayAttribute(
-    values::AbstractArray{Float64}; context::Context=current_context()
+    values::AbstractArray{Float64}; session::Session=default_session(), context::Context=current_context()
 )
     return Attribute(
-        API.mlirDenseF64ArrayGet(context, length(values), to_row_major(values))
+        API.mlirDenseF64ArrayGet(session, context, length(values), to_row_major(values))
     )
 end
 
-Attribute(values::AbstractArray) = DenseArrayAttribute(values)
+Attribute(values::AbstractArray; session::Session=default_session()) = DenseArrayAttribute(values; session)
 
-function Base.length(attr::Attribute)
-    if isarray(attr)
-        API.mlirArrayAttrGetNumElements(attr)
-    elseif isdict(attr)
-        API.mlirDictionaryAttrGetNumElements(attr)
-    elseif iselements(attr)
-        API.mlirElementsAttrGetNumElements(attr)
+function Base.length(attr::Attribute; session::Session=default_session())
+    if isarray(attr; session)
+        API.mlirArrayAttrGetNumElements(session, attr)
+    elseif isdict(attr; session)
+        API.mlirDictionaryAttrGetNumElements(session, attr)
+    elseif iselements(attr; session)
+        API.mlirElementsAttrGetNumElements(session, attr)
     else
         _isdensearray = any(
-            T -> isdensearray(attr, T), [Bool, Int8, Int16, Int32, Int64, Float32, Float64]
+            T -> isdensearray(attr, T; session), [Bool, Int8, Int16, Int32, Int64, Float32, Float64]
         )
         if _isdensearray
-            API.mlirDenseArrayGetNumElements(attr)
+            API.mlirDenseArrayGetNumElements(session, attr)
         end
     end
 end
 
-function Base.getindex(attr::Attribute, i)
-    if isarray(attr)
-        Attribute(API.mlirArrayAttrGetElement(attr, i))
-    elseif isdict(attr)
+function Base.getindex(attr::Attribute, i; session::Session=default_session())
+    if isarray(attr; session)
+        Attribute(API.mlirArrayAttrGetElement(session, attr, i))
+    elseif isdict(attr; session)
         if i isa String
-            Attribute(API.mlirDictionaryAttrGetElementByName(attr, i))
+            Attribute(API.mlirDictionaryAttrGetElementByName(session, attr, i))
         else
-            NamedAttribute(API.mlirDictionaryAttrGetElement(attr, i))
+            NamedAttribute(API.mlirDictionaryAttrGetElement(session, attr, i))
         end
-    elseif isdenseelements(attr)
-        elem_type = julia_type(eltype(type(attr)))
+    elseif isdenseelements(attr; session)
+        elem_type = julia_type(eltype(type(attr; session); session); session)
         if elem_type isa Bool
-            API.mlirDenseElementsAttrGetBoolValue(attr, i)
+            API.mlirDenseElementsAttrGetBoolValue(session, attr, i)
         elseif elem_type isa Int8
-            API.mlirDenseElementsAttrGetInt8Value(attr, i)
+            API.mlirDenseElementsAttrGetInt8Value(session, attr, i)
         elseif elem_type isa UInt8
-            API.mlirDenseElementsAttrGetUInt8Value(attr, i)
+            API.mlirDenseElementsAttrGetUInt8Value(session, attr, i)
         elseif elem_type isa Int16
-            API.mlirDenseElementsAttrGetInt16Value(attr, i)
+            API.mlirDenseElementsAttrGetInt16Value(session, attr, i)
         elseif elem_type isa UInt16
-            API.mlirDenseElementsAttrGetUInt16Value(attr, i)
+            API.mlirDenseElementsAttrGetUInt16Value(session, attr, i)
         elseif elem_type isa Int32
-            API.mlirDenseElementsAttrGetInt32Value(attr, i)
+            API.mlirDenseElementsAttrGetInt32Value(session, attr, i)
         elseif elem_type isa UInt32
-            API.mlirDenseElementsAttrGetUInt32Value(attr, i)
+            API.mlirDenseElementsAttrGetUInt32Value(session, attr, i)
         elseif elem_type isa Int64
-            API.mlirDenseElementsAttrGetInt64Value(attr, i)
+            API.mlirDenseElementsAttrGetInt64Value(session, attr, i)
         elseif elem_type isa UInt64
-            API.mlirDenseElementsAttrGetUInt64Value(attr, i)
+            API.mlirDenseElementsAttrGetUInt64Value(session, attr, i)
         elseif elem_type isa Float32
-            API.mlirDenseElementsAttrGetFloatValue(attr, i)
+            API.mlirDenseElementsAttrGetFloatValue(session, attr, i)
         elseif elem_type isa Float64
-            API.mlirDenseElementsAttrGetDoubleValue(attr, i)
+            API.mlirDenseElementsAttrGetDoubleValue(session, attr, i)
         elseif elem_type isa String # TODO(#2244) does this case work?
-            String(API.mlirDenseElementsAttrGetStringValue(attr, i))
+            String(API.mlirDenseElementsAttrGetStringValue(session, attr, i))
         else
             throw("unsupported element type $(elem_type)")
         end
     else
-        if isdensearray(attr, Bool)
-            API.mlirDenseBoolArrayGetElement(attr, i)
-        elseif isdensearray(attr, Int8)
-            API.mlirDenseI8ArrayGetElement(attr, i)
-        elseif isdensearray(attr, Int16)
-            API.mlirDenseI16ArrayGetElement(attr, i)
-        elseif isdensearray(attr, Int32)
-            API.mlirDenseI32ArrayGetElement(attr, i)
-        elseif isdensearray(attr, Int64)
-            API.mlirDenseI64ArrayGetElement(attr, i)
-        elseif isdensearray(attr, Float32)
-            API.mlirDenseF32ArrayGetElement(attr, i)
-        elseif isdensearray(attr, Float64)
-            API.mlirDenseF64ArrayGetElement(attr, i)
+        if isdensearray(attr, Bool; session)
+            API.mlirDenseBoolArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Int8; session)
+            API.mlirDenseI8ArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Int16; session)
+            API.mlirDenseI16ArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Int32; session)
+            API.mlirDenseI32ArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Int64; session)
+            API.mlirDenseI64ArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Float32; session)
+            API.mlirDenseF32ArrayGetElement(session, attr, i)
+        elseif isdensearray(attr, Float64; session)
+            API.mlirDenseF64ArrayGetElement(session, attr, i)
         end
     end
 end
 
-function Base.iterate(attr::Attribute, state=1)
-    if state > length(attr)
+function Base.iterate(attr::Attribute, state=1; session::Session=default_session())
+    if state > length(attr; session)
         nothing
     else
-        (attr[state], state + 1)
+        (getindex(attr, state; session), state + 1)
     end
 end
 
-function Base.getindex(attr::Attribute)
-    @assert isdenseelements(attr) "attribute $(attr) is not a dense elements attribute"
-    @assert issplat(attr) "attribute $(attr) is not splatted (more than one different elements)"
-    elem_type = julia_type(eltype(type(attr)))
+function Base.getindex(attr::Attribute; session::Session=default_session())
+    @assert isdenseelements(attr; session) "attribute $(attr) is not a dense elements attribute"
+    @assert issplat(attr; session) "attribute $(attr) is not splatted (more than one different elements)"
+    elem_type = julia_type(eltype(type(attr; session); session); session)
     if elem_type isa Bool
-        API.mlirDenseElementsAttrGetBoolSplatValue(attr)
+        API.mlirDenseElementsAttrGetBoolSplatValue(session, attr)
     elseif elem_type isa Int8
-        API.mlirDenseElementsAttrGetInt8SplatValue(attr)
+        API.mlirDenseElementsAttrGetInt8SplatValue(session, attr)
     elseif elem_type isa UInt8
-        API.mlirDenseElementsAttrGetUInt8SplatValue(attr)
+        API.mlirDenseElementsAttrGetUInt8SplatValue(session, attr)
     elseif elem_type isa Int16
-        API.mlirDenseElementsAttrGetInt16SplatValue(attr)
+        API.mlirDenseElementsAttrGetInt16SplatValue(session, attr)
     elseif elem_type isa UInt16
-        API.mlirDenseElementsAttrGetUInt16SplatValue(attr)
+        API.mlirDenseElementsAttrGetUInt16SplatValue(session, attr)
     elseif elem_type isa Int32
-        API.mlirDenseElementsAttrGetInt32SplatValue(attr)
+        API.mlirDenseElementsAttrGetInt32SplatValue(session, attr)
     elseif elem_type isa UInt32
-        API.mlirDenseElementsAttrGetUInt32SplatValue(attr)
+        API.mlirDenseElementsAttrGetUInt32SplatValue(session, attr)
     elseif elem_type isa Int64
-        API.mlirDenseElementsAttrGetInt64SplatValue(attr)
+        API.mlirDenseElementsAttrGetInt64SplatValue(session, attr)
     elseif elem_type isa UInt64
-        API.mlirDenseElementsAttrGetUInt64SplatValue(attr)
+        API.mlirDenseElementsAttrGetUInt64SplatValue(session, attr)
     elseif elem_type isa Float32
-        API.mlirDenseElementsAttrGetFloatSplatValue(attr)
+        API.mlirDenseElementsAttrGetFloatSplatValue(session, attr)
     elseif elem_type isa Float64
-        API.mlirDenseElementsAttrGetDoubleSplatValue(attr)
+        API.mlirDenseElementsAttrGetDoubleSplatValue(session, attr)
     elseif elem_type isa String # TODO(#2244) does this case work?
-        String(API.mlirDenseElementsAttrGetStringSplatValue(attr))
+        String(API.mlirDenseElementsAttrGetStringSplatValue(session, attr))
     else
         throw("unsupported element type $(elem_type)")
     end
@@ -912,16 +930,16 @@ Print `attribute` in MLIR's textual form, e.g. `#aie<bd_dim_layout_array[]>`.
 Unlike [`show`](@ref), this emits just the attribute, which is what you want when
 interpolating it into MLIR source text.
 """
-function Base.print(io::IO, attribute::Attribute)
+function Base.print(io::IO, attribute::Attribute; session::Session=default_session())
     c_print_callback = @cfunction(API.print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    API.mlirAttributePrint(attribute, c_print_callback, ref)
+    API.mlirAttributePrint(session, attribute, c_print_callback, ref)
     return nothing
 end
 
-function Base.show(io::IO, attribute::Attribute)
+function Base.show(io::IO, attribute::Attribute; session::Session=default_session())
     print(io, "Attribute(#= ")
-    print(io, attribute)
+    print(io, attribute; session)
     return print(io, " =#)")
 end
 
@@ -934,19 +952,21 @@ struct NamedAttribute
     ref::API.MlirNamedAttribute
 end
 
-function NamedAttribute(name, attribute; kwargs...)
-    attr = Attribute(attribute; kwargs...)
-    return NamedAttribute(name, attr; kwargs...)
+function NamedAttribute(name, attribute; session::Session=default_session(), kwargs...)
+    attr = Attribute(attribute; session, kwargs...)
+    return NamedAttribute(name, attr; session, kwargs...)
 end
 
-function NamedAttribute(name, attr::Attribute; context=context(attr))
-    nameid = Identifier(name; context)
-    return NamedAttribute(nameid, attr; context)
+function NamedAttribute(name, attr::Attribute; session::Session=default_session(), context=context(attr; session))
+    nameid = Identifier(name; context, session)
+    return NamedAttribute(nameid, attr; context, session)
 end
 
-function NamedAttribute(name::Identifier, attr::Attribute; context=context(attr))
+function NamedAttribute(
+    name::Identifier, attr::Attribute; session::Session=default_session(), context=context(attr; session)
+)
     @assert !mlirIsNull(attr.ref)
-    return NamedAttribute(API.mlirNamedAttributeGet(name, attr))
+    return NamedAttribute(API.mlirNamedAttributeGet(session, name, attr))
 end
 
 Base.cconvert(::Core.Type{API.MlirAttribute}, attr::NamedAttribute) = attr

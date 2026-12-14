@@ -17,18 +17,22 @@ function ExecutionEngine(
     mod::Module,
     optLevel::Int,
     sharedlibs::Vector{String}=String[],
-    enableObjectDump::Bool=false,
+    enableObjectDump::Bool=false;
+    session::Session=default_session(),
 )
-    return ExecutionEngine(
-        mark_alloc(
-            API.mlirExecutionEngineCreate(
-                mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump
-            ),
-        ),
-    )
+    ref = if mlir_version(session) >= v"16"
+        API.mlirExecutionEngineCreate(
+            session, mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump
+        )
+    else
+        API.mlirExecutionEngineCreate(session, mod, optLevel, length(sharedlibs), sharedlibs)
+    end
+    return ExecutionEngine(mark_alloc(ref))
 end
 
-dispose(engine::ExecutionEngine) = API.mlirExecutionEngineDestroy(engine)
+function dispose(engine::ExecutionEngine; session::Session=default_session())
+    return API.mlirExecutionEngineDestroy(session, engine)
+end
 
 Base.cconvert(::Core.Type{API.MlirExecutionEngine}, engine::ExecutionEngine) = engine
 function Base.unsafe_convert(::Core.Type{API.MlirExecutionEngine}, engine::ExecutionEngine)
@@ -42,11 +46,11 @@ end
 
 Lookup a native function in the execution engine by name, returns nullptr if the name can't be looked-up.
 """
-function lookup(jit::ExecutionEngine, name::String; packed::Bool=false)
+function lookup(jit::ExecutionEngine, name::String; session::Session=default_session(), packed::Bool=false)
     fn = if packed
-        API.mlirExecutionEngineLookupPacked(jit, name)
+        API.mlirExecutionEngineLookupPacked(session, jit, name)
     else
-        API.mlirExecutionEngineLookup(jit, name)
+        API.mlirExecutionEngineLookup(session, jit, name)
     end
     return fn == C_NULL ? nothing : fn
 end
@@ -58,6 +62,6 @@ end
 
 Dump as an object in `fileName`.
 """
-function Base.write(filename::String, jit::ExecutionEngine)
-    return API.mlirExecutionEngineDumpToObjectFile(jit, filename)
+function Base.write(filename::String, jit::ExecutionEngine; session::Session=default_session())
+    return API.mlirExecutionEngineDumpToObjectFile(session, jit, filename)
 end

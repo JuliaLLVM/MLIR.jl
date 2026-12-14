@@ -10,8 +10,8 @@ Base.unsafe_convert(::Core.Type{API.MlirOpOperand}, op::OpOperand) = op.ref
 
 Returns an `OpOperand` representing the first use of the value, or a `nothing` if there are no uses.
 """
-function first_use(value::Value)
-    operand = API.mlirValueGetFirstUse(value)
+function first_use(value::Value; session::Session=default_session())
+    operand = API.mlirValueGetFirstUse(session, value)
     mlirIsNull(operand) && return nothing
     return OpOperand(operand)
 end
@@ -21,22 +21,22 @@ end
 
 Returns the owner operation of an op operand.
 """
-owner(op::OpOperand) = Operation(API.mlirOpOperandGetOwner(op))
+owner(op::OpOperand; session::Session=default_session()) = Operation(API.mlirOpOperandGetOwner(session, op))
 
 """
     operandindex(opOperand)
 
 Returns the operand number of an op operand.
 """
-operandindex(op::OpOperand) = API.mlirOpOperandGetOperandNumber(op)
+operandindex(op::OpOperand; session::Session=default_session()) = API.mlirOpOperandGetOperandNumber(session, op)
 
 """
     next(opOperand)
 
 Returns an op operand representing the next use of the value, or `nothing` if there is no next use.
 """
-function next(op::OpOperand)
-    op = API.mlirOpOperandGetNextUse(op)
+function next(op::OpOperand; session::Session=default_session())
+    op = API.mlirOpOperandGetNextUse(session, op)
     mlirIsNull(op) && return nothing
     return OpOperand(op)
 end

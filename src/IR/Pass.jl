@@ -3,6 +3,7 @@ abstract type AbstractPass end
 mutable struct ExternalPassHandle
     ctx::Union{Nothing,Context}
     pass::AbstractPass
+    session::Session
 end
 
 @checked struct PassManager
@@ -11,8 +12,8 @@ end
     passes::Dict{TypeID,ExternalPassHandle}
 end
 
-function PassManager(pm::API.MlirPassManager)
-    return PassManager(pm, TypeIDAllocator(), Dict{TypeID,ExternalPassHandle}())
+function PassManager(pm::API.MlirPassManager; session::Session=default_session())
+    return PassManager(pm, TypeIDAllocator(; session), Dict{TypeID,ExternalPassHandle}())
 end
 
 """
@@ -20,8 +21,8 @@ end
 
 Create a new top-level PassManager.
 """
-function PassManager(; context::Context=current_context())
-    return PassManager(mark_alloc(API.mlirPassManagerCreate(context)))
+function PassManager(; session::Session=default_session(), context::Context=current_context())
+    return PassManager(mark_alloc(API.mlirPassManagerCreate(session, context)); session)
 end
 
 """
@@ -29,11 +30,15 @@ end
 
 Create a new top-level PassManager anchored on `anchorOp`.
 """
-function PassManager(anchor_op::Operation; context::Context=current_context())
-    return PassManager(mark_alloc(API.mlirPassManagerCreateOnOperation(context, anchor_op)))
+function PassManager(
+    anchor_op::Operation; session::Session=default_session(), context::Context=current_context()
+)
+    return PassManager(mark_alloc(API.mlirPassManagerCreateOnOperation(session, context, anchor_op)); session)
 end
 
-dispose(pass::PassManager) = mark_dispose(API.mlirPassManagerDestroy, pass)
+function dispose(pass::PassManager; session::Session=default_session())
+    return mark_dispose(pm -> API.mlirPassManagerDestroy(session, pm), pass)
+end
 
 Base.cconvert(::Core.Type{API.MlirPassManager}, pass::PassManager) = pass
 function Base.unsafe_convert(::Core.Type{API.MlirPassManager}, pass::PassManager)
@@ -47,6 +52,7 @@ Enable mlir-print-ir-after-all.
 """
 function enable_ir_printing!(
     pm;
+    session::Session=default_session(),
     before_all=false,
     after_all=false,
     module_scope=false,
@@ -54,7 +60,7 @@ function enable_ir_printing!(
     after_only_on_failure=false,
 )
     API.mlirPassManagerEnableIRPrinting(
-        pm, before_all, after_all, module_scope, after_only_on_change, after_only_on_failure
+        session, pm, before_all, after_all, module_scope, after_only_on_change, after_only_on_failure
     )
     return pm
 end
@@ -64,8 +70,8 @@ end
 
 Enable / disable verify-each.
 """
-function enable_verifier!(pm, enable=true)
-    API.mlirPassManagerEnableVerifier(pm, enable)
+function enable_verifier!(pm, enable=true; session::Session=default_session())
+    API.mlirPassManagerEnableVerifier(session, pm, enable)
     return pm
 end
 
@@ -74,8 +80,8 @@ end
 
 Add a pass and transfer ownership to the provided top-level `PassManager`. If the pass is not a generic operation pass or a `ModulePass`, a new `OpPassManager` is implicitly nested under the provided PassManager.
 """
-function add_owned_pass!(pm::PassManager, pass)
-    API.mlirPassManagerAddOwnedPass(pm, pass)
+function add_owned_pass!(pm::PassManager, pass; session::Session=default_session())
+    API.mlirPassManagerAddOwnedPass(session, pm, pass)
     return pm
 end
 
@@ -87,9 +93,13 @@ const DUMP_MLIR_ALWAYS = Ref{Bool}(false)
 const MLIR_DUMP_COUNTER = Threads.Atomic{Int}(0)
 
 function dump_mlir(
-    mod::Module, pm::Union{Nothing,PassManager}=nothing, mode::String=""; failed::Bool=false
+    mod::Module,
+    pm::Union{Nothing,PassManager}=nothing,
+    mode::String="";
+    session::Session=default_session(),
+    failed::Bool=false,
 )
-    return dump_mlir(Operation(mod), pm, mode; failed)
+    return dump_mlir(Operation(mod; session), pm, mode; session, failed)
 end
 
 # Utilities for dumping to a file the module of a failed compilation, useful for
@@ -98,6 +108,7 @@ function dump_mlir(
     op::Operation,
     pm::Union{Nothing,PassManager}=nothing,
     mode::String="";
+    session::Session=default_session(),
     failed::Bool=false,
 )
     try
@@ -115,7 +126,7 @@ function dump_mlir(
         mkpath(dir)
 
         # Attempt to get the name of the module if that exists
-        mod_name = getattr(op, String(API.mlirSymbolTableGetSymbolAttributeName()))
+        mod_name = getattr(op, String(API.mlirSymbolTableGetSymbolAttributeName(session)); session)
         fname = mod_name === nothing ? "" : "_" * String(mod_name)
         fname = "module_" * lpad(MLIR_DUMP_COUNTER[], 3, "0") * fname
         if isempty(mode)
@@ -133,10 +144,10 @@ function dump_mlir(
             if !isnothing(pm)
                 println(io, "// Pass pipeline:")
                 print(io, "// ")
-                print_pass_pipeline(io, OpPassManager(pm))
+                print_pass_pipeline(io, OpPassManager(pm; session); session)
                 println(io)
             end
-            show(IOContext(io, :debug => true), op)
+            show(IOContext(io, :debug => true), op; session)
         end
         if failed
             @error "Compilation failed, MLIR module written to $(path)"
@@ -151,11 +162,11 @@ function dump_mlir(
     return nothing
 end
 
-function try_compile_dump_mlir(f, mod::Module, pm=nothing)
+function try_compile_dump_mlir(f, mod::Module, pm=nothing; session::Session=default_session())
     failed = false
     # Dump MLIR before calling `f`.  We set `pm` to nothing because the pass
     # manager isn't called yet here.
-    DUMP_MLIR_ALWAYS[] && dump_mlir(mod, nothing, "pre")
+    DUMP_MLIR_ALWAYS[] && dump_mlir(mod, nothing, "pre"; session)
     try
         f()
     catch
@@ -163,13 +174,13 @@ function try_compile_dump_mlir(f, mod::Module, pm=nothing)
         rethrow()
     finally
         if failed || DUMP_MLIR_ALWAYS[]
-            dump_mlir(Operation(mod), pm, "post"; failed)
+            dump_mlir(Operation(mod; session), pm, "post"; session, failed)
         end
     end
 end
 
-function run!(pm::PassManager, mod::Module, key::String="")
-    return run!(pm, Operation(mod), key)
+function run!(pm::PassManager, mod::Module, key::String=""; session::Session=default_session())
+    return run!(pm, Operation(mod; session), key; session)
 end
 
 """
@@ -177,14 +188,14 @@ end
 
 Run the provided `passManager` on the given `operation`.
 """
-function run!(pm::PassManager, operation, key::String="")
+function run!(pm::PassManager, operation, key::String=""; session::Session=default_session())
     # Dump MLIR before running the pass manager, but also print the list of passes that will be called later.
     DUMP_MLIR_ALWAYS[] &&
-        dump_mlir(operation, pm, isempty(key) ? "pre_pm" : "pre_$(key)_pm")
-    status = LogicalResult(API.mlirPassManagerRunOnOp(pm, operation))
+        dump_mlir(operation, pm, isempty(key) ? "pre_pm" : "pre_$(key)_pm"; session)
+    status = LogicalResult(API.mlirPassManagerRunOnOp(session, pm, operation))
     failed = isfailure(status)
     if failed || DUMP_MLIR_ALWAYS[]
-        dump_mlir(operation, pm, isempty(key) ? "post_pm" : "post_$(key)_pm"; failed)
+        dump_mlir(operation, pm, isempty(key) ? "post_pm" : "post_$(key)_pm"; session, failed)
     end
     if failed
         throw("failed to run pass manager on module")
@@ -202,8 +213,8 @@ end
 
 Cast a top-level `PassManager` to a generic `OpPassManager`.
 """
-function OpPassManager(pm::PassManager)
-    return OpPassManager(API.mlirPassManagerGetAsOpPassManager(pm), pm)
+function OpPassManager(pm::PassManager; session::Session=default_session())
+    return OpPassManager(API.mlirPassManagerGetAsOpPassManager(session, pm), pm)
 end
 
 """
@@ -212,8 +223,8 @@ end
 Nest an `OpPassManager` under the top-level PassManager, the nested passmanager will only run on operations matching the provided name.
 The returned `OpPassManager` will be destroyed when the parent is destroyed. To further nest more `OpPassManager` under the newly returned one, see `mlirOpPassManagerNest` below.
 """
-function OpPassManager(pm::PassManager, opname)
-    return OpPassManager(API.mlirPassManagerGetNestedUnder(pm, opname), pm)
+function OpPassManager(pm::PassManager, opname; session::Session=default_session())
+    return OpPassManager(API.mlirPassManagerGetNestedUnder(session, pm, opname), pm)
 end
 
 """
@@ -221,8 +232,8 @@ end
 
 Nest an `OpPassManager` under the provided `OpPassManager`, the nested passmanager will only run on operations matching the provided name. The returned `OpPassManager` will be destroyed when the parent is destroyed.
 """
-function OpPassManager(opm::OpPassManager, opname)
-    return OpPassManager(API.mlirOpPassManagerGetNestedUnder(opm, opname), opm.ref)
+function OpPassManager(opm::OpPassManager, opname; session::Session=default_session())
+    return OpPassManager(API.mlirOpPassManagerGetNestedUnder(session, opm, opname), opm.ref)
 end
 
 Base.cconvert(::Core.Type{API.MlirOpPassManager}, op_pass::OpPassManager) = op_pass
@@ -233,23 +244,25 @@ Base.unsafe_convert(::Core.Type{API.MlirOpPassManager}, opm::OpPassManager) = op
 
 Returns the pass pipeline.
 """
-pass_pipeline(op_pass::OpPassManager) = sprint(print_pass_pipeline, op_pass)
+function pass_pipeline(op_pass::OpPassManager; session::Session=default_session())
+    return sprint(io -> print_pass_pipeline(io, op_pass; session))
+end
 
 """
     print_pass_pipeline(io::IO, opPassManager)
 
 Prints the pass pipeline to the IO.
 """
-function print_pass_pipeline(io::IO, op_pass::OpPassManager)
+function print_pass_pipeline(io::IO, op_pass::OpPassManager; session::Session=default_session())
     c_print_callback = @cfunction(print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    API.mlirPrintPassPipeline(op_pass, c_print_callback, ref)
+    API.mlirPrintPassPipeline(session, op_pass, c_print_callback, ref)
     return io
 end
 
-function Base.show(io::IO, op_pass::OpPassManager)
+function Base.show(io::IO, op_pass::OpPassManager; session::Session=default_session())
     println(io, "OpPassManager(\"\"\"")
-    print_pass_pipeline(io, op_pass)
+    print_pass_pipeline(io, op_pass; session)
     return print(io, "\n\"\"\")")
 end
 
@@ -267,8 +280,8 @@ end
 
 Add a pass and transfer ownership to the provided `OpPassManager`. If the pass is not a generic operation pass or matching the type of the provided `OpPassManager`, a new `OpPassManager` is implicitly nested under the provided `OpPassManager`.
 """
-function add_owned_pass!(opm::OpPassManager, pass)
-    API.mlirOpPassManagerAddOwnedPass(opm, pass)
+function add_owned_pass!(opm::OpPassManager, pass; session::Session=default_session())
+    API.mlirOpPassManagerAddOwnedPass(session, opm, pass)
     return opm
 end
 
@@ -277,15 +290,15 @@ end
 
 Parse a textual MLIR pass pipeline and add it to the provided `OpPassManager`.
 """
-function Base.parse(opm::OpPassManager, pipeline::String)
+function Base.parse(opm::OpPassManager, pipeline::String; session::Session=default_session())
     io = IOBuffer()
     result = LogicalResult(
-        if MLIR_VERSION[] >= v"16"
+        if mlir_version(session) >= v"16"
             io = IOBuffer()
             c_print_callback = @cfunction(API.print_callback, Cvoid, (API.MlirStringRef, Any))
-            API.mlirParsePassPipeline(opm, pipeline, c_print_callback, Ref(io))
+            API.mlirParsePassPipeline(session, opm, pipeline, c_print_callback, Ref(io))
         else
-            API.mlirParsePassPipeline(opm, pipeline)
+            API.mlirParsePassPipeline(session, opm, pipeline)
         end,
     )
 
@@ -300,19 +313,19 @@ end
 
 Parse a sequence of textual MLIR pass pipeline elements and add them to the provided OpPassManager. If parsing fails an error message is reported using the provided callback.
 """
-function add_pipeline!(op_pass::OpPassManager, pipeline)
-    @static if isdefined(API, :mlirOpPassManagerAddPipeline)
+function add_pipeline!(op_pass::OpPassManager, pipeline; session::Session=default_session())
+    if mlir_version(session) >= v"16"
         io = IOBuffer()
         c_print_callback = @cfunction(API.print_callback, Cvoid, (API.MlirStringRef, Any))
         result = LogicalResult(
-            API.mlirOpPassManagerAddPipeline(op_pass, pipeline, c_print_callback, Ref(io))
+            API.mlirOpPassManagerAddPipeline(session, op_pass, pipeline, c_print_callback, Ref(io))
         )
         if isfailure(result)
             exc = AddPipelineException(String(take!(io)))
             throw(exc)
         end
     else
-        result = LogicalResult(API.mlirParsePassPipeline(op_pass, pipeline))
+        result = LogicalResult(API.mlirParsePassPipeline(session, op_pass, pipeline))
         if isfailure(result)
             throw(AddPipelineException(" " * pipeline))
         end
@@ -347,7 +360,7 @@ function _pass_initialize(ctx, handle::ExternalPassHandle)
 end
 
 function _pass_clone(handle::ExternalPassHandle)
-    return ExternalPassHandle(handle.ctx, deepcopy(handle.pass))
+    return ExternalPassHandle(handle.ctx, deepcopy(handle.pass), handle.session)
 end
 
 function _pass_run(rawop, external_pass, handle::ExternalPassHandle)
@@ -356,13 +369,13 @@ function _pass_run(rawop, external_pass, handle::ExternalPassHandle)
         pass_run(handle.ctx, handle.pass, op)
     catch ex
         @error "Something went wrong running pass" exception = (ex, catch_backtrace())
-        API.mlirExternalPassSignalFailure(external_pass)
+        API.mlirExternalPassSignalFailure(handle.session, external_pass)
     end
     return nothing
 end
 
-function create_external_pass!(oppass::OpPassManager, args...)
-    return create_external_pass!(oppass.ref, args...)
+function create_external_pass!(oppass::OpPassManager, args...; session::Session=default_session())
+    return create_external_pass!(oppass.ref, args...; session)
 end
 
 function create_external_pass!(
@@ -372,9 +385,10 @@ function create_external_pass!(
     argument,
     description,
     opname=opname(pass),
-    dependent_dialects=API.MlirDialectHandle[],
+    dependent_dialects=API.MlirDialectHandle[];
+    session::Session=default_session(),
 )
-    passid = TypeID(manager.allocator)
+    passid = TypeID(manager.allocator; session)
     callbacks = API.MlirExternalPassCallbacks(
         @cfunction(_pass_construct, Cvoid, (Any,)),
         @cfunction(_pass_destruct, Cvoid, (Any,)),
@@ -382,9 +396,10 @@ function create_external_pass!(
         @cfunction(_pass_clone, Any, (Any,)),
         @cfunction(_pass_run, Cvoid, (API.MlirOperation, API.MlirExternalPass, Any))
     )
-    pass_handle = manager.passes[passid] = ExternalPassHandle(nothing, pass)
+    pass_handle = manager.passes[passid] = ExternalPassHandle(nothing, pass, session)
     userdata = Base.pointer_from_objref(pass_handle)
     mlir_pass = API.mlirCreateExternalPass(
+        session,
         passid,
         name,
         argument,

@@ -30,13 +30,25 @@ function Base.String(str::API.MlirStringRef)
     return Base.unsafe_string(pointer(str.data), str.length)
 end
 
-Base.String(str::API.MlirIdentifier) = String(API.mlirIdentifierStr(str))
+function Base.String(str::API.MlirIdentifier; session::Session=default_session())
+    return String(API.mlirIdentifierStr(session, str))
+end
 
-function visit(f, op)
+function visit(f, op; session::Session=default_session())
+    # `for` loops can't forward `session` to `iterate`, so iterate explicitly
+    function foreach_in(g, x)
+        next = iterate(x; session)
+        while !isnothing(next)
+            item, state = next
+            g(item)
+            next = iterate(x, state; session)
+        end
+    end
+
     all_ok = true
-    for region in op
-        for block in region
-            for op in block
+    foreach_in(op) do region
+        foreach_in(region) do block
+            foreach_in(block) do op
                 all_ok &= f(op)
             end
         end

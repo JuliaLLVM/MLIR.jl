@@ -16,6 +16,8 @@ function Generators.collect_top_level_nodes!(
     return nodes
 end
 
+include(joinpath(@__DIR__, "sessionize.jl"))
+
 s = ArgParseSettings()
 #! format: off
 @add_arg_table s begin
@@ -36,7 +38,7 @@ println("Using Julia $julia_version")
 
 llvm_version = parsed_args["llvm-version"]
 
-llvm_versions = if haskey(parsed_args, "llvm-version")
+llvm_versions = if !isnothing(parsed_args["llvm-version"])
     [VersionNumber(parsed_args["llvm-version"])]
 else
     [
@@ -109,6 +111,9 @@ for llvm_version in llvm_versions
 
             # print
             build!(ctx, BUILDSTAGE_PRINTING_ONLY)
+
+            # make bindings take a `Session` as first argument and get the library from it
+            sessionize_file(output_file_path)
         end
     end
 end

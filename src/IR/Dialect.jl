@@ -5,35 +5,43 @@ end
 Base.cconvert(::Core.Type{API.MlirDialect}, dialect::Dialect) = dialect
 Base.unsafe_convert(::Core.Type{API.MlirDialect}, dialect::Dialect) = dialect.ref
 
-Base.:(==)(a::Dialect, b::Dialect) = API.mlirDialectEqual(a, b)
-
-context(dialect::Dialect) = Context(API.mlirDialectGetContext(dialect))
-namespace(dialect::Dialect) = String(API.mlirDialectGetNamespace(dialect))
-
-function Base.show(io::IO, dialect::Dialect)
-    return print(io, "Dialect(\"", namespace(dialect), "\")")
+function Base.:(==)(a::Dialect, b::Dialect; session::Session=default_session())
+    return API.mlirDialectEqual(session, a, b)
 end
 
-function allow_unregistered_dialects(; context::Context=current_context())
-    return API.mlirContextGetAllowUnregisteredDialects(context)
+function context(dialect::Dialect; session::Session=default_session())
+    return Context(API.mlirDialectGetContext(session, dialect))
 end
-function allow_unregistered_dialects!(allow::Bool=true; context::Context=current_context())
-    return API.mlirContextSetAllowUnregisteredDialects(context, allow)
-end
-
-function num_registered_dialects(; context::Context=current_context())
-    return API.mlirContextGetNumRegisteredDialects(context)
-end
-function num_loaded_dialects(; context::Context=current_context())
-    return API.mlirContextGetNumLoadedDialects(context)
+function namespace(dialect::Dialect; session::Session=default_session())
+    return String(API.mlirDialectGetNamespace(session, dialect))
 end
 
-function load_all_available_dialects(; context::Context=current_context())
-    return API.mlirContextLoadAllAvailableDialects(context)
+function Base.show(io::IO, dialect::Dialect; session::Session=default_session())
+    return print(io, "Dialect(\"", namespace(dialect; session), "\")")
 end
 
-function get_or_load_dialect!(name::String; context::Context=current_context())
-    dialect = API.mlirContextGetOrLoadDialect(context, name)
+function allow_unregistered_dialects(; session::Session=default_session(), context::Context=current_context())
+    return API.mlirContextGetAllowUnregisteredDialects(session, context)
+end
+function allow_unregistered_dialects!(
+    allow::Bool=true; session::Session=default_session(), context::Context=current_context()
+)
+    return API.mlirContextSetAllowUnregisteredDialects(session, context, allow)
+end
+
+function num_registered_dialects(; session::Session=default_session(), context::Context=current_context())
+    return API.mlirContextGetNumRegisteredDialects(session, context)
+end
+function num_loaded_dialects(; session::Session=default_session(), context::Context=current_context())
+    return API.mlirContextGetNumLoadedDialects(session, context)
+end
+
+function load_all_available_dialects(; session::Session=default_session(), context::Context=current_context())
+    return API.mlirContextLoadAllAvailableDialects(session, context)
+end
+
+function get_or_load_dialect!(name::String; session::Session=default_session(), context::Context=current_context())
+    dialect = API.mlirContextGetOrLoadDialect(session, context, name)
     mlirIsNull(dialect) && error("could not load dialect $name")
     return Dialect(dialect)
 end
@@ -42,36 +50,46 @@ end
     ref::API.MlirDialectHandle
 end
 
-function DialectHandle(s::Symbol)
+function DialectHandle(s::Symbol; session::Session=default_session())
     s = Symbol("mlirGetDialectHandle__", s, "__")
-    return DialectHandle(getproperty(API, s)())
+    return DialectHandle(getproperty(API, s)(session))
 end
 
 Base.cconvert(::Core.Type{API.MlirDialectHandle}, handle::DialectHandle) = handle
 Base.unsafe_convert(::Core.Type{API.MlirDialectHandle}, handle::DialectHandle) = handle.ref
 
-namespace(handle::DialectHandle) = String(API.mlirDialectHandleGetNamespace(handle))
+function namespace(handle::DialectHandle; session::Session=default_session())
+    return String(API.mlirDialectHandleGetNamespace(session, handle))
+end
 
-function get_or_load_dialect!(handle::DialectHandle; context::Context=current_context())
-    dialect = API.mlirDialectHandleLoadDialect(handle, context)
+function get_or_load_dialect!(
+    handle::DialectHandle; session::Session=default_session(), context::Context=current_context()
+)
+    dialect = API.mlirDialectHandleLoadDialect(session, handle, context)
     mlirIsNull(dialect) && error("could not load dialect from handle $handle")
     return Dialect(dialect)
 end
 
-function register_dialect!(handle::DialectHandle; context::Context=current_context())
-    return API.mlirDialectHandleRegisterDialect(handle, context)
+function register_dialect!(
+    handle::DialectHandle; session::Session=default_session(), context::Context=current_context()
+)
+    return API.mlirDialectHandleRegisterDialect(session, handle, context)
 end
-function load_dialect!(handle::DialectHandle; context::Context=current_context())
-    return Dialect(API.mlirDialectHandleLoadDialect(handle, context))
+function load_dialect!(handle::DialectHandle; session::Session=default_session(), context::Context=current_context())
+    return Dialect(API.mlirDialectHandleLoadDialect(session, handle, context))
 end
 
 @checked struct DialectRegistry
     ref::API.MlirDialectRegistry
 end
 
-DialectRegistry() = DialectRegistry(mark_alloc(API.mlirDialectRegistryCreate()))
+function DialectRegistry(; session::Session=default_session())
+    return DialectRegistry(mark_alloc(API.mlirDialectRegistryCreate(session)))
+end
 
-dispose(registry::DialectRegistry) = API.mlirDialectRegistryDestroy(registry.ref)
+function dispose(registry::DialectRegistry; session::Session=default_session())
+    return API.mlirDialectRegistryDestroy(session, registry.ref)
+end
 
 Base.cconvert(::Core.Type{API.MlirDialectRegistry}, registry::DialectRegistry) = registry
 function Base.unsafe_convert(
@@ -80,11 +98,11 @@ function Base.unsafe_convert(
     return mark_use(registry).ref
 end
 
-function Base.push!(registry::DialectRegistry, handle::DialectHandle)
-    return API.mlirDialectHandleInsertDialect(handle, registry)
+function Base.push!(registry::DialectRegistry, handle::DialectHandle; session::Session=default_session())
+    return API.mlirDialectHandleInsertDialect(session, handle, registry)
 end
 
 # TODO(#2245) is `append!` the right name?
-function Base.append!(registry::DialectRegistry; context::Context)
-    return API.mlirContextAppendDialectRegistry(context, registry)
+function Base.append!(registry::DialectRegistry; session::Session=default_session(), context::Context)
+    return API.mlirContextAppendDialectRegistry(session, context, registry)
 end

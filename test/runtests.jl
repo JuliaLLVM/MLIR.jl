@@ -1,6 +1,7 @@
 using MLIR
 using Test
 
+@testset "Session" include("session.jl")
 include("executionengine.jl")
 include("ir.jl")
 

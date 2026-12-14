@@ -16,7 +16,9 @@ Base.unsafe_convert(::Core.Type{API.MlirDiagnostic}, d::Diagnostic) = d.ref
 
 Returns the location at which the diagnostic is reported.
 """
-location(diagnostic::Diagnostic) = Location(API.mlirDiagnosticGetLocation(diagnostic))
+function location(diagnostic::Diagnostic; session::Session=default_session())
+    return Location(API.mlirDiagnosticGetLocation(session, diagnostic))
+end
 
 """
     severity(diagnostic)
@@ -24,27 +26,32 @@ location(diagnostic::Diagnostic) = Location(API.mlirDiagnosticGetLocation(diagno
 Returns the severity of the diagnostic (one of `MlirDiagnosticError`,
 `MlirDiagnosticWarning`, `MlirDiagnosticNote`, or `MlirDiagnosticRemark`).
 """
-severity(diagnostic::Diagnostic) = API.mlirDiagnosticGetSeverity(diagnostic)
+function severity(diagnostic::Diagnostic; session::Session=default_session())
+    return API.mlirDiagnosticGetSeverity(session, diagnostic)
+end
 
 """
     nnotes(diagnostic)
 
 Returns the number of notes attached to the diagnostic.
 """
-nnotes(diagnostic::Diagnostic) = Int(API.mlirDiagnosticGetNumNotes(diagnostic))
+function nnotes(diagnostic::Diagnostic; session::Session=default_session())
+    return Int(API.mlirDiagnosticGetNumNotes(session, diagnostic))
+end
 
 """
     note(diagnostic, pos)
 
 Returns the `pos`-th note (1-based) attached to the diagnostic.
 """
-note(diagnostic::Diagnostic, pos) =
-    Diagnostic(API.mlirDiagnosticGetNote(diagnostic, pos - one(pos)))
+function note(diagnostic::Diagnostic, pos; session::Session=default_session())
+    return Diagnostic(API.mlirDiagnosticGetNote(session, diagnostic, pos - one(pos)))
+end
 
-function Base.show(io::IO, diagnostic::Diagnostic)
+function Base.show(io::IO, diagnostic::Diagnostic; session::Session=default_session())
     c_print_callback = @cfunction(print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    return API.mlirDiagnosticPrint(diagnostic, c_print_callback, ref)
+    return API.mlirDiagnosticPrint(session, diagnostic, c_print_callback, ref)
 end
 
 # Global registry: maps a UInt64 key → Julia callback.
@@ -94,7 +101,9 @@ Handlers are invoked in reverse order of attachment. Returns a
 [`DiagnosticHandler`](@ref) token that can be passed to
 [`detach_diagnostic_handler!`](@ref).
 """
-function attach_diagnostic_handler!(f; context::Context=current_context())
+function attach_diagnostic_handler!(
+    f; session::Session=default_session(), context::Context=current_context()
+)
     key = Threads.atomic_add!(_handler_registry_key, UInt64(1))
     _handler_registry[key] = f
     userdata = reinterpret(Ptr{Cvoid}, key)
@@ -105,7 +114,7 @@ function attach_diagnostic_handler!(f; context::Context=current_context())
         API.MlirLogicalResult,
         (API.MlirDiagnostic, Ptr{Cvoid})
     )
-    id = API.mlirContextAttachDiagnosticHandler(context, c_trampoline, userdata, C_NULL)
+    id = API.mlirContextAttachDiagnosticHandler(session, context, c_trampoline, userdata, C_NULL)
     return DiagnosticHandler(id, context, key)
 end
 
@@ -114,9 +123,9 @@ end
 
 Detaches a previously attached diagnostic handler from its context.
 """
-function detach_diagnostic_handler!(handler::DiagnosticHandler)
+function detach_diagnostic_handler!(handler::DiagnosticHandler; session::Session=default_session())
     delete!(_handler_registry, handler.key)
-    API.mlirContextDetachDiagnosticHandler(handler.context, handler.id)
+    API.mlirContextDetachDiagnosticHandler(session, handler.context, handler.id)
     return nothing
 end
 
@@ -125,5 +134,6 @@ end
 
 Emits an error diagnostic at the given location through the diagnostics engine.
 """
-emit_error(location::Location, message::AbstractString) =
-    API.mlirEmitError(location, message)
+function emit_error(location::Location, message::AbstractString; session::Session=default_session())
+    return API.mlirEmitError(session, location, message)
+end

@@ -7,8 +7,8 @@ end
 
 Gets or creates a new canonically empty integer set with the give number of dimensions and symbols in the given context.
 """
-function IntegerSet(ndims, nsymbols; context::Context=current_context())
-    return IntegerSet(API.mlirIntegerSetEmptyGet(context, ndims, nsymbols))
+function IntegerSet(ndims, nsymbols; session::Session=default_session(), context::Context=current_context())
+    return IntegerSet(API.mlirIntegerSetEmptyGet(session, context, ndims, nsymbols))
 end
 
 """
@@ -19,23 +19,21 @@ The set is defined by a list of affine constraints, with the given number of inp
 Both `constraints` and `eqflags` need to be arrays of the same length.
 """
 function IntegerSet(
-    ndims, nsymbols, constraints, eqflags; context::Context=current_context()
+    ndims, nsymbols, constraints, eqflags; session::Session=default_session(), context::Context=current_context()
 )
     return IntegerSet(
-        API.mlirIntegerSetGet(
-            context, ndims, nsymbols, length(constraints), constraints, eqflags
-        ),
+        API.mlirIntegerSetGet(session, context, ndims, nsymbols, length(constraints), constraints, eqflags),
     )
 end
 
 Base.cconvert(::Core.Type{API.MlirIntegerSet}, set::IntegerSet) = set
 Base.unsafe_convert(::Core.Type{API.MlirIntegerSet}, set::IntegerSet) = set.ref
 
-function Base.show(io::IO, set::IntegerSet)
+function Base.show(io::IO, set::IntegerSet; session::Session=default_session())
     print(io, "IntegerSet(#= ")
     c_print_callback = @cfunction(print_callback, Cvoid, (API.MlirStringRef, Any))
     ref = Ref(io)
-    API.mlirIntegerSetPrint(set, c_print_callback, ref)
+    API.mlirIntegerSetPrint(session, set, c_print_callback, ref)
     return print(io, " =#)")
 end
 
@@ -46,9 +44,10 @@ Gets or creates a new integer set in which the values and dimensions of the give
 `dimReplacements` and `symbolReplacements` are expected to point to at least as many consecutive expressions as the given set has dimensions and symbols, respectively.
 The new set will have `numResultDims` and `numResultSymbols` dimensions and symbols, respectively.
 """
-function Base.replace(set::IntegerSet, dim_replacements, symbol_replacements)
+function Base.replace(set::IntegerSet, dim_replacements, symbol_replacements; session::Session=default_session())
     return IntegerSet(
         API.mlirIntegerSetReplaceGet(
+            session,
             set,
             dim_replacements,
             symbol_replacements,
@@ -66,74 +65,76 @@ Only the sets with some small number of constraints are uniqued and compare equa
 Set objects that represent the same integer set with different constraints may be considered non-equal by this check.
 Set difference followed by an (expensive) emptiness check should be used to check equivalence of the underlying integer sets.
 """
-Base.:(==)(a::IntegerSet, b::IntegerSet) = API.mlirIntegerSetEqual(a, b)
+Base.:(==)(a::IntegerSet, b::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetEqual(session, a, b)
 
 """
     context(set)
 
 Gets the context in which the given integer set lives.
 """
-context(set::IntegerSet) = Context(API.mlirIntegerSetGetContext(set))
+context(set::IntegerSet; session::Session=default_session()) = Context(API.mlirIntegerSetGetContext(session, set))
 
 """
     isempty(set)
 
 Checks whether the given set is a canonical empty set.
 """
-Base.isempty(set::IntegerSet) = API.mlirIntegerSetIsCanonicalEmpty(set)
+Base.isempty(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetIsCanonicalEmpty(session, set)
 
 """
     ndims(set)
 
 Returns the number of dimensions in the given set.
 """
-Base.ndims(set::IntegerSet) = API.mlirIntegerSetGetNumDims(set)
+Base.ndims(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumDims(session, set)
 
 """
     nsymbols(set)
 
 Returns the number of symbols in the given set.
 """
-nsymbols(set::IntegerSet) = API.mlirIntegerSetGetNumSymbols(set)
+nsymbols(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumSymbols(session, set)
 
 """
     ninputs(set)
 
 Returns the number of inputs (dimensions + symbols) in the given set.
 """
-ninputs(set::IntegerSet) = API.mlirIntegerSetGetNumInputs(set)
+ninputs(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumInputs(session, set)
 
 """
     nconstraints(set)
 
 Returns the number of constraints (equalities + inequalities) in the given set.
 """
-nconstraints(set::IntegerSet) = API.mlirIntegerSetGetNumConstraints(set)
+nconstraints(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumConstraints(session, set)
 
 """
     nequalities(set)
 
 Returns the number of equalities in the given set.
 """
-nequalities(set::IntegerSet) = API.mlirIntegerSetGetNumEqualities(set)
+nequalities(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumEqualities(session, set)
 
 """
     ninequalities(set)
 
 Returns the number of inequalities in the given set.
 """
-ninequalities(set::IntegerSet) = API.mlirIntegerSetGetNumInequalities(set)
+ninequalities(set::IntegerSet; session::Session=default_session()) = API.mlirIntegerSetGetNumInequalities(session, set)
 
 """
     mlirIntegerSetGetConstraint(set, i)
 
 Returns `i`-th constraint of the set.
 """
-constraint(set::IntegerSet, i) = API.mlirIntegerSetGetConstraint(set, i)
+constraint(set::IntegerSet, i; session::Session=default_session()) = API.mlirIntegerSetGetConstraint(session, set, i)
 
 """
     mlirIntegerSetIsConstraintEq(set, i)
 
 Returns `true` of the `i`-th constraint of the set is an equality constraint, `false` otherwise.
 """
-isconstrainteq(set::IntegerSet, i) = API.mlirIntegerSetIsConstraintEq(set, i)
+function isconstrainteq(set::IntegerSet, i; session::Session=default_session())
+    return API.mlirIntegerSetIsConstraintEq(session, set, i)
+end
