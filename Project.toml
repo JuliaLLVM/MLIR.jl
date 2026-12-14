@@ -11,7 +11,7 @@ ScopedValues = "7e506255-f358-4e82-b7e4-beb19740aa63"
 
 [compat]
 CEnum = "0.5, 1"
-MLIR_jll = "14,15,16,17,18,19,20,21"
+MLIR_jll = "14,15,16,17,18,19,20,21,22,23"
 Preferences = "1"
 ScopedValues = "1"
 julia = "1.10"

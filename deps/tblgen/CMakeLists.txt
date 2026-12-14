@@ -1,5 +1,5 @@
 
-cmake_minimum_required(VERSION 3.3)
+cmake_minimum_required(VERSION 3.20)
 
 SET(CMAKE_CXX_FLAGS "-Wall -fPIC -fno-rtti")
 cmake_policy(SET CMP0074 NEW)

@@ -35,6 +35,8 @@ else
         v"19.1.7+1",
         v"20.1.8+0",
         v"21.1.8+0",
+        v"22.1.8+2",
+        v"23.1.4+3",
     ]
 end
 
@@ -42,7 +44,7 @@ build_local = parsed_args["local"]
 
 # returns a mapping of dialect name to expected output file name and list of td files to generate from, for a given MLIR version
 function mlir_dialects(version::VersionNumber)
-    @assert v"14" <= version "Unsupported MLIR version: $version. Supported versions are 14-22."
+    @assert v"14" <= version "Unsupported MLIR version: $version. Supported versions are 14-23."
 
     # mapping of dialects to output file name and td files, in alphabetical order
     dialects = Dict{String,Any}()
@@ -57,7 +59,9 @@ function mlir_dialects(version::VersionNumber)
         dialects["amdgpu"] = (; output_file="AMDGPU.jl", td_files=["AMDGPU/IR/AMDGPU.td"])
     end
 
-    dialects["amx"] = (; output_file="AMX.jl", td_files=["AMX/AMX.td"])
+    if version < v"23"
+        dialects["amx"] = (; output_file="AMX.jl", td_files=["AMX/AMX.td"])
+    end
 
     # folder renamed from 'Arithmetic' to 'Arith' in v16 (dialect name remains 'arith')
     if version < v"16"
@@ -311,9 +315,14 @@ function mlir_dialects(version::VersionNumber)
     end
 
     dialects["vector"] = (; output_file="Vector.jl", td_files=["Vector/IR/VectorOps.td"])
-    dialects["x86vector"] = (;
-        output_file="X86Vector.jl", td_files=["X86Vector/X86Vector.td"]
-    )
+    # LLVM 23 merged AMX and X86Vector into X86
+    if version < v"23"
+        dialects["x86vector"] = (;
+            output_file="X86Vector.jl", td_files=["X86Vector/X86Vector.td"]
+        )
+    else
+        dialects["x86"] = (; output_file="X86.jl", td_files=["X86/X86.td"])
+    end
 
     # dialect added in v19
     if v"19" < version
@@ -332,10 +341,9 @@ for llvm_version in llvm_versions
         platform["julia_version"] = string(julia_version)
 
         # Note: 1.10
-        dependencies = PkgSpec[
-            PkgSpec(; name="LLVM_full_jll", version=llvm_version),
-            PkgSpec(; name="mlir_jl_tblgen_jll"),
-        ]
+        dependencies = PkgSpec[PkgSpec(; name="LLVM_full_jll", version=llvm_version)]
+        # mlir_jl_tblgen_jll may not have been built for this version yet
+        build_local || push!(dependencies, PkgSpec(; name="mlir_jl_tblgen_jll"))
 
         project_prefix = destdir(prefix, platform)
         artifact_paths = setup_dependencies(prefix, dependencies, platform; verbose=true)
@@ -350,7 +358,7 @@ for llvm_version in llvm_versions
         # generate MLIR dialect bindings
         mkpath(joinpath(@__DIR__, "..", "src", "Dialects", string(llvm_version.major)))
 
-        for (dialect_name, (binding, tds)) in sort(mlir_dialects(llvm_version), by=first)
+        for (dialect_name, (binding, tds)) in sort!(collect(mlir_dialects(llvm_version)); by=first)
             tempfiles = map(tds) do td
                 tempfile, _ = mktemp()
                 tdpath = joinpath(include_dir, "mlir", "Dialect", td)

@@ -24,7 +24,7 @@ const MLIR_VERSION = ScopedValue(
 # `@load_preference("MLIR_C_PATH", ...)` indirection is no longer needed.
 
 const MLIR_VERSION_MIN = v"14"
-const MLIR_VERSION_MAX = v"21"
+const MLIR_VERSION_MAX = v"23"
 
 struct MLIRException <: Exception
     msg::String
