@@ -6,14 +6,18 @@ end
 
 # the libraries of the contexts created by MLIR.jl, to find the library of a context that
 # the C API returns (e.g., the context of an operation)
-const context_libraries = Dict{Ptr{Cvoid},Library}()
-const context_libraries_lock = ReentrantLock()
+const context_libraries = MLIR.Snapshot{Ptr{Cvoid},Library}()
 
 function Context(ref::API.MlirContext)
-    lib = lock(context_libraries_lock) do
-        get(context_libraries, ref.ptr, nothing)
-    end
-    return Context(ref, something(lib, MLIR.library()))
+    # with one library, there is nothing to look up
+    lib = MLIR.only_library[]
+    lib === nothing || return Context(ref, lib)
+    return Context(ref, lookup_context_library(ref))
+end
+
+function lookup_context_library(ref::API.MlirContext)
+    lib = get(context_libraries[], ref.ptr, nothing)
+    return lib === nothing ? MLIR.library() : lib
 end
 
 MLIR.argument_library(ctx::Context) = ctx.library
@@ -35,8 +39,8 @@ function Context(registry=nothing; threading::Bool=false, library::Library=MLIR.
             API.mlirContextEnableMultithreading(ref, threading)
             ref
         end
-        lock(context_libraries_lock) do
-            context_libraries[ref.ptr] = library
+        MLIR.update!(context_libraries) do dict
+            dict[ref.ptr] = library
         end
         MLIR.context_created!(library)
         return Context(ref, library)
@@ -51,8 +55,8 @@ After calling this function, the context must not be used anymore.
 """
 function dispose(ctx::Context)
     # deactivate(ctx)
-    created = lock(context_libraries_lock) do
-        pop!(context_libraries, ctx.ref.ptr, nothing) !== nothing
+    created = MLIR.update!(context_libraries) do dict
+        pop!(dict, ctx.ref.ptr, nothing) !== nothing
     end
     ret = mark_dispose(API.mlirContextDestroy, ctx)
     created && MLIR.context_destroyed!(ctx.library)

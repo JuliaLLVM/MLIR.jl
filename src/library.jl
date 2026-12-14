@@ -37,11 +37,21 @@ mutable struct Library
     # the bindings to call the library with, or `nothing` for the built-in bindings of its
     # version (see `@bindings`)
     const api::Union{Nothing,Core.Module}
+    # the version of MLIR.jl's bindings that the library is called with
+    const major::Int
     handle::Ptr{Cvoid}
-    # the address of each function of the bindings, by slot, or `C_NULL` when the library
-    # does not provide it
+    # the address of each function of MLIR.jl's bindings (`builtin_symbols`), by slot, or
+    # `C_NULL` when the library does not provide it
     table::Vector{Ptr{Cvoid}}
+    # the same for the library's own bindings (`api.__mlir_symbols`)
+    api_table::Vector{Ptr{Cvoid}}
+    # for each function of MLIR.jl's bindings (by `builtin_ids`), whether the library's own
+    # bindings have to be called instead, as their signature differs or MLIR.jl's lack it
+    custom::BitVector
 end
+
+Library(name, path, version, api, major) =
+    Library(name, path, version, api, major, C_NULL, Ptr{Cvoid}[], Ptr{Cvoid}[], falses(0))
 
 Base.show(io::IO, lib::Library) = print(io, "MLIR.Library(:", lib.name, ")")
 function Base.show(io::IO, ::MIME"text/plain", lib::Library)
@@ -59,21 +69,20 @@ const builtin_symbols = Symbol[]
 # the names of the functions of the built-in bindings that call the library (as opposed
 # to, e.g., enums)
 const builtin_functions = Set{Symbol}()
-# the return type of each function of the built-in bindings, by version: the C type, as an
-# expression to evaluate in the module of the bindings
-const builtin_returns = Dict{String,Dict{Symbol,Any}}()
-
-binding_symbols(lib::Library) =
-    lib.api === nothing ? builtin_symbols : getglobal(lib.api, :__mlir_symbols)::Vector{Symbol}
+# the signature of each function of the built-in bindings, by version: `(R, (T, ...))` of
+# its `ccall`, as expressions to evaluate in the module of the bindings
+const builtin_signatures = Dict{String,Dict{Symbol,Any}}()
+# the functions of the built-in bindings, numbered (see `Library.custom`)
+const builtin_ids = Dict{Symbol,Int}()
 
 # rewrite a top-level expression of generated bindings: functions take the library to call
 # as their first argument, and call it through its table. `skip` drops definitions of
 # names it returns `true` for, e.g., types that MLIR.jl defines itself.
 function rewrite_bindings(ex, symbols::Vector{Symbol}, functions::Set{Symbol},
-                          skip=Returns(false), returns=nothing)
+                          skip=Returns(false), signatures=nothing, table=:fptr)
     if Meta.isexpr(ex, :macrocall) && ex.args[1] == GlobalRef(Core, Symbol("@doc"))
         # documented definition
-        def = rewrite_bindings(ex.args[end], symbols, functions, skip, returns)
+        def = rewrite_bindings(ex.args[end], symbols, functions, skip, signatures, table)
         def === nothing && return nothing
         return Expr(:macrocall, ex.args[1:(end - 1)]..., def)
     elseif Meta.isexpr(ex, :function)
@@ -81,9 +90,9 @@ function rewrite_bindings(ex, symbols::Vector{Symbol}, functions::Set{Symbol},
         name = sig.args[1]::Symbol
         has_ccall(body) || return ex
         push!(functions, name)
-        returns === nothing || (returns[name] = ccall_rettype(body))
+        signatures === nothing || (signatures[name] = ccall_signature(body))
         sig = Expr(:call, name, :(__lib::$(GlobalRef(MLIR, :Library))), sig.args[2:end]...)
-        return Expr(:function, sig, rewrite_ccalls(body, symbols, name))
+        return Expr(:function, sig, rewrite_ccalls(body, symbols, name, table))
     elseif Meta.isexpr(ex, :using)
         # dependencies are provided by `@bindings`, or the module of the built-in bindings
         return nothing
@@ -106,20 +115,33 @@ defined_name(ex) =
     end
 
 has_ccall(ex) = ex isa Expr && (is_ccall(ex) || any(has_ccall, ex.args))
-function ccall_rettype(ex)
+# `(R, (T, ...))` of the (first) `@ccall f(x::T, ...)::R` in `ex`
+function ccall_signature(ex)
     ex isa Expr || return nothing
-    is_ccall(ex) && return ex.args[end].args[2]
+    if is_ccall(ex)
+        target, rettyp = ex.args[end].args
+        return (rettyp, Tuple(arg.args[2] for arg in target.args[2:end]))
+    end
     for arg in ex.args
-        T = ccall_rettype(arg)
-        T === nothing || return T
+        sig = ccall_signature(arg)
+        sig === nothing || return sig
     end
     return nothing
 end
+ccall_rettype(ex) = (sig = ccall_signature(ex); sig === nothing ? nothing : sig[1])
+
+# the type that a type expression of bindings in `mod` stands for
+resolve_type(mod::Core.Module, T::Symbol) = getglobal(mod, T)
+function resolve_type(mod::Core.Module, T::Expr)
+    Meta.isexpr(T, :curly) && return Core.apply_type(map(x -> resolve_type(mod, x), T.args)...)
+    return Core.eval(mod, T)
+end
+resolve_type(mod::Core.Module, T) = T
 is_ccall(ex) = Meta.isexpr(ex, :macrocall) && ex.args[1] === Symbol("@ccall")
 
 # `@ccall (lib).name(arg::T, ...)::R` -> `ccall(fptr(__lib, slot), R, (T, ...), arg, ...)`,
 # whatever `lib` is
-function rewrite_ccalls(ex, symbols::Vector{Symbol}, fname)
+function rewrite_ccalls(ex, symbols::Vector{Symbol}, fname, table=:fptr)
     ex isa Expr || return ex
     if is_ccall(ex)
         call = ex.args[end]
@@ -135,11 +157,11 @@ function rewrite_ccalls(ex, symbols::Vector{Symbol}, fname)
         end
         args = target.args[2:end]
         all(arg -> Meta.isexpr(arg, :(::)), args) || error("unsupported @ccall in $fname")
-        return Expr(:call, :ccall, :($(GlobalRef(MLIR, :fptr))(__lib, $slot)), rettyp,
+        return Expr(:call, :ccall, :($(GlobalRef(MLIR, table))(__lib, $slot)), rettyp,
                     Expr(:tuple, map(arg -> arg.args[2], args)...),
                     map(arg -> arg.args[1], args)...)
     end
-    return Expr(ex.head, map(arg -> rewrite_ccalls(arg, symbols, fname), ex.args)...)
+    return Expr(ex.head, map(arg -> rewrite_ccalls(arg, symbols, fname, table), ex.args)...)
 end
 
 """
@@ -156,6 +178,11 @@ macro bindings(path)
     quote
         const __mlir_symbols = Symbol[]
         const __mlir_functions = Set{Symbol}()
+        const __mlir_signatures = Dict{Symbol,Any}()
+        # `Library.custom` for each version of MLIR.jl's bindings, computed when a library
+        # is first registered with these bindings (which, when that happens while
+        # precompiling, is saved with the module)
+        const __mlir_custom = Dict{Tuple{Int,Int},BitVector}()
         # the bindings' dependencies, which the including package may not depend on
         const CEnum = $(GlobalRef(MLIR, :CEnum))
         using .CEnum: @cenum
@@ -164,7 +191,7 @@ macro bindings(path)
         include(
             ex -> $(GlobalRef(MLIR, :rewrite_bindings))(
                 ex, __mlir_symbols, __mlir_functions,
-                name -> isdefined(__MLIRTypes, name)),
+                name -> isdefined(__MLIRTypes, name), __mlir_signatures, :api_fptr),
             $path)
     end |> esc
 end
@@ -174,12 +201,18 @@ end
 
 @inline function fptr(lib::Library, slot::Int)
     ptr = @inbounds lib.table[slot]
-    ptr == C_NULL && throw_missing(lib, slot)
+    ptr == C_NULL && throw_missing(lib, builtin_symbols, slot)
     return ptr
 end
+@inline function api_fptr(lib::Library, slot::Int)
+    ptr = @inbounds lib.api_table[slot]
+    ptr == C_NULL && throw_missing(lib, api_symbols(lib), slot)
+    return ptr
+end
+api_symbols(lib::Library) = getglobal(lib.api, :__mlir_symbols)::Vector{Symbol}
 
-@noinline function throw_missing(lib::Library, slot::Int)
-    name = binding_symbols(lib)[slot]
+@noinline function throw_missing(lib::Library, symbols::Vector{Symbol}, slot::Int)
+    name = symbols[slot]
     lib.handle == C_NULL && error("$name is not available: MLIR library :$(lib.name) is not loaded")
     throw(MLIRException("$name is not available in MLIR library :$(lib.name) ($(lib.path))"))
 end
@@ -199,11 +232,39 @@ function load!(lib::Library)
     # the library may export LLVM's C API as well as MLIR's, so don't let its symbols
     # resolve to another library's (e.g., Julia's LLVM)
     lib.handle = Libdl.dlopen(lib.path, Libdl.RTLD_LAZY | Libdl.RTLD_LOCAL | Libdl.RTLD_DEEPBIND)
-    lib.table = map(binding_symbols(lib)) do name
-        ptr = Libdl.dlsym(lib.handle, name; throw_error=false)
-        ptr === nothing ? C_NULL : ptr
+    lookup(name) = something(Libdl.dlsym(lib.handle, name; throw_error=false), C_NULL)
+    lib.table = map(lookup, builtin_symbols)
+    lib.custom = falses(length(builtin_ids))
+    lib.api === nothing && return lib
+    lib.api_table = map(lookup, api_symbols(lib))
+
+    # the functions whose signature in the library's bindings is that in MLIR.jl's (nearly
+    # all) are called with MLIR.jl's bindings, which are compiled for them. the others go
+    # to the library's bindings, looked up by name.
+    cache = getglobal(lib.api, :__mlir_custom)::Dict{Tuple{Int,Int},BitVector}
+    lib.custom = get!(cache, (lib.major, length(builtin_ids))) do
+        builtin = get(builtin_signatures, string(lib.major), Dict{Symbol,Any}())
+        vmod = getglobal(API, Symbol(:v, lib.major))
+        api = getglobal(lib.api, :__mlir_signatures)::Dict{Symbol,Any}
+        custom = trues(length(builtin_ids))
+        for (name, id) in builtin_ids
+            haskey(builtin, name) && haskey(api, name) || continue
+            custom[id] = !same_signature(vmod, builtin[name], lib.api, api[name])
+        end
+        custom
     end
     return lib
+end
+
+function same_signature(mod1, (R1, Ts1), mod2, (R2, Ts2))
+    length(Ts1) == length(Ts2) || return false
+    try
+        resolve_type(mod1, R1) === resolve_type(mod2, R2) || return false
+        return all(((T1, T2),) -> resolve_type(mod1, T1) === resolve_type(mod2, T2),
+                   zip(Ts1, Ts2))
+    catch
+        return false
+    end
 end
 
 # the version of LLVM a library was built from, if it exports `LLVMGetVersion`
@@ -257,7 +318,8 @@ function register_library!(name::Symbol, path::AbstractString;
         if api === nothing && !(MLIR_VERSION_MIN <= version < VersionNumber(MLIR_VERSION_MAX.major + 1))
             error("MLIR.jl has no bindings for MLIR $version; pass bindings as `api`")
         end
-        lib = Library(name, path, version, api, C_NULL, Ptr{Cvoid}[])
+        major = clamp(version.major, MLIR_VERSION_MIN.major, MLIR_VERSION_MAX.major)
+        lib = Library(name, path, version, api, major)
         load!(lib)
         libraries[name] = lib
         only_library[] = length(libraries) == 1 ? lib : nothing
@@ -281,21 +343,40 @@ The registered MLIR libraries.
 """
 registered_libraries() = lock(() -> collect(values(libraries)), libraries_lock)
 
+# A dictionary that is read without locking: it is only written when contexts are created
+# or destroyed, by replacing it with an updated copy, while it is read by many API calls.
+mutable struct Snapshot{K,V}
+    @atomic dict::Dict{K,V}
+    const lock::ReentrantLock
+end
+Snapshot{K,V}() where {K,V} = Snapshot{K,V}(Dict{K,V}(), ReentrantLock())
+
+Base.getindex(s::Snapshot) = @atomic :acquire s.dict
+
+function update!(f, s::Snapshot)
+    lock(s.lock) do
+        dict = copy(@atomic :acquire s.dict)
+        ret = f(dict)
+        @atomic :release s.dict = dict
+        return ret
+    end
+end
+
 # the number of live contexts that MLIR.jl created with each library. every MLIR object
 # belongs to a context, so if only one library has contexts, every object belongs to it.
-const live_contexts = Dict{Library,Int}()
+const live_contexts = Snapshot{Library,Int}()
 
 function context_created!(lib::Library)
-    lock(libraries_lock) do
-        live_contexts[lib] = get(live_contexts, lib, 0) + 1
+    update!(live_contexts) do dict
+        dict[lib] = get(dict, lib, 0) + 1
     end
     return
 end
 
 function context_destroyed!(lib::Library)
-    lock(libraries_lock) do
-        n = live_contexts[lib] - 1
-        n == 0 ? delete!(live_contexts, lib) : (live_contexts[lib] = n)
+    update!(live_contexts) do dict
+        n = dict[lib] - 1
+        n == 0 ? delete!(dict, lib) : (dict[lib] = n)
     end
     return
 end
@@ -347,7 +428,15 @@ end
 end
 
 function implied_library()
+    # the common case, without locking
+    live = live_contexts[]
+    length(live) == 1 && return only(keys(live))
+    return implied_library_slow()
+end
+
+@noinline function implied_library_slow()
     lock(libraries_lock) do
+        live_contexts = MLIR.live_contexts[]
         isempty(libraries) && throw(MLIRException(
             "no MLIR library is loaded: load MLIR_jll (`using MLIR_jll`) to use its library, or register one with `MLIR.register_library!`"))
         length(live_contexts) == 1 && return only(keys(live_contexts))
@@ -389,7 +478,9 @@ argument_library(@nospecialize(x)) = nothing
 
 # the library to call: that of the arguments, if they remember one, or the current one.
 # arguments that remember different libraries are an error, which would otherwise crash.
-@inline function route_library(args...)
+# (`Vararg{Any,N}` everywhere, as Julia doesn't specialize on arguments that are only
+# passed on)
+@inline function route_library(args::Vararg{Any,N}) where {N}
     lib = only_library[]
     lib === nothing || return lib
     lib = tagged_library(args...)
@@ -398,12 +489,12 @@ argument_library(@nospecialize(x)) = nothing
     return lib
 end
 @inline tagged_library() = nothing
-@inline function tagged_library(x, rest...)
+@inline function tagged_library(x, rest::Vararg{Any,N}) where {N}
     lib = argument_library(x)
     return lib === nothing ? tagged_library(rest...) : lib
 end
 @inline check_library(lib::Library) = nothing
-@inline function check_library(lib::Library, x, rest...)
+@inline function check_library(lib::Library, x, rest::Vararg{Any,N}) where {N}
     other = argument_library(x)
     other === nothing || other === lib || throw_library_mismatch(x, other, lib)
     return check_library(lib, rest...)
