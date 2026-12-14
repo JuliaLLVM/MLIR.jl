@@ -1,6 +1,12 @@
 @checked struct Operation
     ref::API.MlirOperation
+    # the library the operation belongs to, so that it can be used (e.g., printed) outside
+    # of the block that created it
+    library::Library
 end
+
+Operation(ref::API.MlirOperation) = Operation(ref, MLIR.library())
+MLIR.argument_library(op::Operation) = op.library
 
 dispose(op::Operation) = mark_dispose(API.mlirOperationDestroy, op)
 
@@ -81,7 +87,7 @@ end
 
 Creates a deep copy of an operation. The operation is not inserted and ownership is transferred to the caller.
 """
-Base.copy(op::Operation) = Operation(mark_alloc(API.mlirOperationClone(op)))
+Base.copy(op::Operation) = Operation(mark_alloc(API.mlirOperationClone(op)), op.library)
 
 """
     context(op)

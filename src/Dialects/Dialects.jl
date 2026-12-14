@@ -36,7 +36,7 @@ begin
     # generate version-less dialect modules
     for (dialect, ops) in dialectops
         mod = @eval module $dialect
-            using ...MLIR: MLIR_VERSION, MLIRException
+            using ...MLIR: MLIR, MLIRException
             using ..Dialects: v14, v15, v16, v17, v18, v19, v20, v21, v22, v23
         end
 
@@ -50,8 +50,11 @@ begin
             end
 
             @eval mod function $op(args...; kwargs...)
-                version = MLIR_VERSION[]
-                if !($MLIR_VERSION_MIN <= version < $(VersionNumber(MLIR_VERSION_MAX.major + 1)))
+                # the bindings of a newer version of MLIR than MLIR.jl has bindings for
+                # are those of the newest it has: ops are created generically, so these
+                # work as long as the op's operands, results and attributes are the same
+                version = min(MLIR.version(), $MLIR_VERSION_MAX)
+                if version < $MLIR_VERSION_MIN
                     error("Unsupported MLIR version $version")
                 end
 

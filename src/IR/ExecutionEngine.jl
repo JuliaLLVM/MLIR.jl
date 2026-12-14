@@ -20,7 +20,7 @@ function ExecutionEngine(
     enableObjectDump::Bool=false,
 )
     # MLIR 22 added whether to generate position-independent code
-    pic = MLIR_VERSION[] >= v"22" ? (false,) : ()
+    pic = MLIR.version() >= v"22" ? (false,) : ()
     return ExecutionEngine(
         mark_alloc(
             API.mlirExecutionEngineCreate(

@@ -42,9 +42,15 @@ end
     ref::API.MlirDialectHandle
 end
 
-function DialectHandle(s::Symbol)
-    s = Symbol("mlirGetDialectHandle__", s, "__")
-    return DialectHandle(getproperty(API, s)())
+"""
+    DialectHandle(name::Symbol; library = MLIR.library())
+
+The handle of dialect `name` of `library`, which can also be a dialect that MLIR.jl's
+bindings don't know, e.g., an out-of-tree dialect that the library contains.
+"""
+function DialectHandle(s::Symbol; library::Library=MLIR.library())
+    f = MLIR.dlsym(library, Symbol("mlirGetDialectHandle__", s, "__"))
+    return DialectHandle(ccall(f, API.MlirDialectHandle, ()))
 end
 
 Base.cconvert(::Core.Type{API.MlirDialectHandle}, handle::DialectHandle) = handle

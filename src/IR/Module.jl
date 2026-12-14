@@ -1,6 +1,11 @@
 @checked struct Module
     ref::API.MlirModule
+    # the library the module belongs to (see `Operation`)
+    library::Library
 end
+
+Module(ref::API.MlirModule) = Module(ref, MLIR.library())
+MLIR.argument_library(mod::Module) = mod.library
 
 """
     Module(location=Location())
@@ -9,7 +14,7 @@ Creates a new, empty module and transfers ownership to the caller.
 """
 Module(loc::Location=Location()) = Module(mark_alloc(API.mlirModuleCreateEmpty(loc)))
 
-Module(op::Operation) = Module(API.mlirModuleFromOperation(mark_donate(op)))
+Module(op::Operation) = Module(API.mlirModuleFromOperation(mark_donate(op)), op.library)
 
 """
     dispose(module)
@@ -57,7 +62,7 @@ body(module_::Module) = Block(API.mlirModuleGetBody(module_))
 
 Views the module as a generic operation.
 """
-Operation(module_::Module) = Operation(API.mlirModuleGetOperation(module_))
+Operation(module_::Module) = Operation(API.mlirModuleGetOperation(module_), module_.library)
 
 Base.copy(mod::Module) = Module(copy(Operation(mod)))
 
@@ -68,7 +73,7 @@ verifyall(mod_::Module; debug=false) = verifyall(Operation(mod_); debug)
 # to simplify the API, we maintain a stack of contexts in task local storage
 # and pass them implicitly to MLIR API's that require them.
 function activate(blk::Module)
-    stack = get!(task_local_storage(), :mlir_module) do
+    stack = get!(task_local_storage(), :MLIR_jl_module_stack) do
         return Module[]
     end::Vector{Module}
     Base.push!(stack, blk)
@@ -77,12 +82,12 @@ end
 
 function deactivate(blk::Module)
     current_module() == blk || error("Deactivating wrong block")
-    return Base.pop!(task_local_storage(:mlir_module)::Vector{Module})
+    return Base.pop!(task_local_storage(:MLIR_jl_module_stack)::Vector{Module})
 end
 
 function has_module()
-    return haskey(task_local_storage(), :mlir_module) &&
-           !Base.isempty(task_local_storage(:mlir_module)::Vector{Module})
+    return haskey(task_local_storage(), :MLIR_jl_module_stack) &&
+           !Base.isempty(task_local_storage(:MLIR_jl_module_stack)::Vector{Module})
 end
 
 function current_module(; throw_error::Core.Bool=true)
@@ -90,7 +95,7 @@ function current_module(; throw_error::Core.Bool=true)
         throw_error && error("No MLIR module is active")
         return nothing
     end
-    return last(task_local_storage(:mlir_module)::Vector{Module})
+    return last(task_local_storage(:MLIR_jl_module_stack)::Vector{Module})
 end
 
 macro with_module(_mod, body)
