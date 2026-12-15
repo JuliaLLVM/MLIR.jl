@@ -73,12 +73,14 @@ for llvm_version in llvm_versions
         include_dir = joinpath(destdir(prefix, platform), "include")
 
         # generate MLIR API bindings
-        mkpath(joinpath(@__DIR__, "..", "src", "API", string(llvm_version.major)))
+        mkpath(joinpath(@__DIR__, "..", "lib", "MLIRGenerator", "src", "API", string(llvm_version.major)))
 
         let options = deepcopy(options)
             output_file_path = joinpath(
                 @__DIR__,
                 "..",
+                "lib",
+                "MLIRGenerator",
                 "src",
                 "API",
                 string(llvm_version.major),

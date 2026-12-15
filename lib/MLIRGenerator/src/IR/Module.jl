@@ -68,7 +68,7 @@ verifyall(mod_::Module; debug=false) = verifyall(Operation(mod_); debug)
 # to simplify the API, we maintain a stack of contexts in task local storage
 # and pass them implicitly to MLIR API's that require them.
 function activate(blk::Module)
-    stack = get!(task_local_storage(), :mlir_module) do
+    stack = get!(task_local_storage(), MODULE_STACK_KEY) do
         return Module[]
     end::Vector{Module}
     Base.push!(stack, blk)
@@ -77,12 +77,12 @@ end
 
 function deactivate(blk::Module)
     current_module() == blk || error("Deactivating wrong block")
-    return Base.pop!(task_local_storage(:mlir_module)::Vector{Module})
+    return Base.pop!(task_local_storage(MODULE_STACK_KEY)::Vector{Module})
 end
 
 function has_module()
-    return haskey(task_local_storage(), :mlir_module) &&
-           !Base.isempty(task_local_storage(:mlir_module)::Vector{Module})
+    return haskey(task_local_storage(), MODULE_STACK_KEY) &&
+           !Base.isempty(task_local_storage(MODULE_STACK_KEY)::Vector{Module})
 end
 
 function current_module(; throw_error::Core.Bool=true)
@@ -90,7 +90,7 @@ function current_module(; throw_error::Core.Bool=true)
         throw_error && error("No MLIR module is active")
         return nothing
     end
-    return last(task_local_storage(:mlir_module)::Vector{Module})
+    return last(task_local_storage(MODULE_STACK_KEY)::Vector{Module})
 end
 
 macro with_module(_mod, body)
