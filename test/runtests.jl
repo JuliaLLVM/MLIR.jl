@@ -3,6 +3,7 @@ using Test
 
 include("executionengine.jl")
 include("ir.jl")
+include("generator.jl")
 
 @testset "MlirStringRef conversion" begin
     s = "mlir 😄 α γ 🍕"

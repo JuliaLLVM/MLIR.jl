@@ -1,9 +1,16 @@
+# `MLIR_VERSION` comes from the sibling `API` module, because the root module of a generated binding can have any name.
 module IR
 
-using ..MLIR: MLIR_VERSION
+using ..API: MLIR_VERSION
 using ..API
 
 mark_donate(x) = (mark_dispose(x); x)
+
+# Keys of the context, block and module stacks in task-local storage. They are unique to this binding, so that several
+# bindings (e.g. MLIR.jl and a binding of another libMLIR) can be used in the same task without mixing their objects.
+const CONTEXT_STACK_KEY = Symbol("mlir_context_stack#", join(fullname(@__MODULE__), '.'))
+const BLOCK_STACK_KEY = Symbol("mlir_block#", join(fullname(@__MODULE__), '.'))
+const MODULE_STACK_KEY = Symbol("mlir_module#", join(fullname(@__MODULE__), '.'))
 
 # fix for `@checked` on MLIR.API types
 for AT in [

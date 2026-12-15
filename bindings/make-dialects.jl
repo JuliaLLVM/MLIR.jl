@@ -348,7 +348,7 @@ for llvm_version in llvm_versions
         end
 
         # generate MLIR dialect bindings
-        mkpath(joinpath(@__DIR__, "..", "src", "Dialects", string(llvm_version.major)))
+        mkpath(joinpath(@__DIR__, "..", "lib", "MLIRGenerator", "src", "Dialects", string(llvm_version.major)))
 
         for (dialect_name, (binding, tds)) in sort(mlir_dialects(llvm_version), by=first)
             tempfiles = map(tds) do td
@@ -371,7 +371,7 @@ for llvm_version in llvm_versions
             end
 
             output = joinpath(
-                @__DIR__, "..", "src", "Dialects", string(llvm_version.major), binding
+                @__DIR__, "..", "lib", "MLIRGenerator", "src", "Dialects", string(llvm_version.major), binding
             )
             open(output, "w") do io
                 println(io, "module $dialect_name\n")

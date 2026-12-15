@@ -44,7 +44,7 @@ end
 # to simplify the API, we maintain a stack of contexts in task local storage
 # and pass them implicitly to MLIR API's that require them.
 function activate(ctx::Context)
-    stack = get!(task_local_storage(), :mlir_context_stack) do
+    stack = get!(task_local_storage(), CONTEXT_STACK_KEY) do
         return Context[]
     end::Vector{Context}
     Base.push!(stack, ctx)
@@ -53,12 +53,12 @@ end
 
 function deactivate(ctx::Context)
     current_context() == ctx || error("Deactivating wrong context")
-    return Base.pop!(task_local_storage(:mlir_context_stack)::Vector{Context})
+    return Base.pop!(task_local_storage(CONTEXT_STACK_KEY)::Vector{Context})
 end
 
 function has_context()
-    return haskey(task_local_storage(), :mlir_context_stack) &&
-           !Base.isempty(task_local_storage(:mlir_context_stack)::Vector{Context})
+    return haskey(task_local_storage(), CONTEXT_STACK_KEY) &&
+           !Base.isempty(task_local_storage(CONTEXT_STACK_KEY)::Vector{Context})
 end
 
 function current_context(; throw_error::Core.Bool=true)
@@ -66,7 +66,7 @@ function current_context(; throw_error::Core.Bool=true)
         throw_error && error("No MLIR context is active")
         return nothing
     end
-    return last(task_local_storage(:mlir_context_stack)::Vector{Context})
+    return last(task_local_storage(CONTEXT_STACK_KEY)::Vector{Context})
 end
 
 macro with_context(ctx, body)

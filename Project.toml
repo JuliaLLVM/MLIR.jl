@@ -3,13 +3,13 @@ uuid = "bfde9dd4-8f40-4a1e-be09-1475335e1c92"
 version = "0.4.0"
 
 [deps]
-CEnum = "fa961155-64e5-5f13-b03f-caf6b980ea82"
-Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
+MLIRGenerator = "b649c5c2-2afb-4153-ac42-4583824a0315"
 MLIR_jll = "a70bccb4-a5c0-5e2e-a329-e731972457e8"
-Preferences = "21216c6a-2e73-6563-6e65-726566657250"
+
+[sources]
+MLIRGenerator = {path = "lib/MLIRGenerator"}
 
 [compat]
-CEnum = "0.5, 1"
+MLIRGenerator = "0.1"
 MLIR_jll = "14,15,16,17,18,19,20,21"
-Preferences = "1"
 julia = "1.10"

@@ -1,3 +1,8 @@
 [deps]
 LLVM = "929cbde3-209d-540e-8aea-75f648917ca0"
+MLIRGenerator = "b649c5c2-2afb-4153-ac42-4583824a0315"
+MLIR_jll = "a70bccb4-a5c0-5e2e-a329-e731972457e8"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+MLIRGenerator = {path = "../lib/MLIRGenerator"}
