@@ -8,7 +8,7 @@ end
 Creates an MLIR context.
 """
 function Context(registry=DialectRegistry(); threading::Bool=false)
-    if MLIR_VERSION[] >= v"17"
+    if MLIR_VERSION >= v"17"
         return Context(mark_alloc(API.mlirContextCreateWithRegistry(registry, threading)))
     else
         ctx = mark_alloc(API.mlirContextCreate())
