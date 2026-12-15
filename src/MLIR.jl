@@ -1,12 +1,9 @@
 module MLIR
 
 using Preferences
-using ScopedValues
 using MLIR_jll: MLIR_jll, mlir_c
 
-const MLIR_VERSION = ScopedValue(
-    VersionNumber(@load_preference("MLIR_VERSION", Base.libllvm_version_string))
-)
+const MLIR_VERSION = VersionNumber(@load_preference("MLIR_VERSION", Base.libllvm_version_string))
 
 # The auto-generated `@ccall mlir_c.xxx(...)` sites in `src/API/N/libMLIR_h.jl`
 # bind their library path directly to `MLIR_jll`'s `mlir_c` product — a
@@ -26,11 +23,12 @@ const MLIR_VERSION = ScopedValue(
 const MLIR_VERSION_MIN = v"14"
 const MLIR_VERSION_MAX = v"21"
 
-struct MLIRException <: Exception
-    msg::String
+if !(MLIR_VERSION_MIN.major <= MLIR_VERSION.major <= MLIR_VERSION_MAX.major)
+    error(
+        "Unsupported MLIR version $MLIR_VERSION. Set the `MLIR_VERSION` preference to a version between " *
+        "$(MLIR_VERSION_MIN.major) and $(MLIR_VERSION_MAX.major).",
+    )
 end
-
-Base.showerror(io::IO, err::MLIRException) = print(io, err.msg)
 
 include("API/API.jl")
 include("IR/IR.jl")
