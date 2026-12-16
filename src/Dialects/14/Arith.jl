@@ -1,6 +1,7 @@
 module arith
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -27,19 +28,25 @@ floating point tensor.
 TODO: In the distant future, this will accept optional attributes for fast
 math, contraction, rounding mode, and other controls.
 """
-function addf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function addf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.addf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.addf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -64,19 +71,25 @@ has no standard attributes.
 %x = arith.addi %y, %z : tensor<4x?xi8>
 ```
 """
-function addi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function addi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.addi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.addi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -101,19 +114,25 @@ has no standard attributes.
 %x = arith.andi %y, %z : tensor<4x?xi8>
 ```
 """
-function andi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function andi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.andi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.andi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -136,17 +155,21 @@ integer is little-endian) a proper lowering would add operations to swap the
 order of words in addition to the bitcast.
 """
 function bitcast(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.bitcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.bitcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -165,19 +188,25 @@ value divided by -1) is TBD; do NOT assume any specific behavior.
 %a = arith.ceildivsi %b, %c : i64
 ```
 """
-function ceildivsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ceildivsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.ceildivsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.ceildivsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -198,19 +227,25 @@ behavior.
 %a = arith.ceildivui %b, %c : i64
 ```
 """
-function ceildivui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ceildivui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.ceildivui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.ceildivui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -242,17 +277,21 @@ attribute by the parser.
 ```
 """
 function cmpf(lhs::Value, rhs::Value; result::IR.Type, predicate, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("predicate", predicate), ]
-    
-    IR.create_operation(
-        "arith.cmpf", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("predicate", predicate),]
+
+    return IR.create_operation(
+        "arith.cmpf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -322,17 +361,21 @@ complement or large positives
 ```
 """
 function cmpi(lhs::Value, rhs::Value; result::IR.Type, predicate, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("predicate", predicate), ]
-    
-    IR.create_operation(
-        "arith.cmpi", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("predicate", predicate),]
+
+    return IR.create_operation(
+        "arith.cmpi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -354,17 +397,21 @@ forms simple integer and floating point constants.
 ```
 """
 function constant(; result::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "arith.constant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "arith.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -372,19 +419,25 @@ end
 `divf`
 
 """
-function divf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function divf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.divf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.divf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -410,19 +463,25 @@ value divided by -1) is TBD; do NOT assume any specific behavior.
 %x = arith.divsi %y, %z : tensor<4x?xi8>
 ```
 """
-function divsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function divsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.divsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.divsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -449,19 +508,25 @@ behavior.
 %x = arith.divui %y, %z : tensor<4x?xi8>
 ```
 """
-function divui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function divui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.divui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.divui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -473,17 +538,21 @@ The destination type must to be strictly wider than the source type.
 When operating on vectors, casts elementwise.
 """
 function extf(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.extf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.extf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -508,17 +577,21 @@ of the most-significant bit of the input.
 ```
 """
 function extsi(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.extsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.extsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -542,17 +615,21 @@ The top-most (N - M) bits of the output are filled with zeros.
 ```
 """
 function extui(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.extui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.extui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -564,17 +641,21 @@ towards zero) signed integer value. When operating on vectors, casts
 elementwise.
 """
 function fptosi(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.fptosi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.fptosi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -586,17 +667,21 @@ towards zero) unsigned integer value. When operating on vectors, casts
 elementwise.
 """
 function fptoui(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.fptoui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.fptoui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -616,19 +701,25 @@ value divided by -1) is TBD; do NOT assume any specific behavior.
 
 ```
 """
-function floordivsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function floordivsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.floordivsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.floordivsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -641,17 +732,21 @@ a wider integer, the value is sign-extended. If casting to a narrower
 integer, the value is truncated.
 """
 function index_cast(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.index_cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.index_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -674,19 +769,25 @@ If one of the arguments is NaN, then the result is also NaN.
 %a = arith.maxf %b, %c : f64
 ```
 """
-function maxf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function maxf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.maxf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.maxf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -694,19 +795,25 @@ end
 `maxsi`
 
 """
-function maxsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function maxsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.maxsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.maxsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -714,19 +821,25 @@ end
 `maxui`
 
 """
-function maxui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function maxui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.maxui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.maxui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -749,19 +862,25 @@ If one of the arguments is NaN, then the result is also NaN.
 %a = arith.minf %b, %c : f64
 ```
 """
-function minf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function minf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.minf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.minf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -769,19 +888,25 @@ end
 `minsi`
 
 """
-function minsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function minsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.minsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.minsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -789,19 +914,25 @@ end
 `minui`
 
 """
-function minui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function minui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.minui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.minui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -829,19 +960,25 @@ floating point tensor.
 TODO: In the distant future, this will accept optional attributes for fast
 math, contraction, rounding mode, and other controls.
 """
-function mulf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function mulf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.mulf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.mulf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -849,19 +986,25 @@ end
 `muli`
 
 """
-function muli(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function muli(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.muli", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.muli",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -886,19 +1029,23 @@ It has no standard attributes.
 %x = arith.negf %y : tensor<4x?xf8>
 ```
 """
-function negf(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function negf(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.negf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.negf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -923,19 +1070,25 @@ standard attributes.
 %x = arith.ori %y, %z : tensor<4x?xi8>
 ```
 """
-function ori(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ori(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.ori", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.ori",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -943,19 +1096,25 @@ end
 `remf`
 
 """
-function remf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function remf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.remf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.remf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -981,19 +1140,25 @@ behavior.
 %x = arith.remsi %y, %z : tensor<4x?xi8>
 ```
 """
-function remsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function remsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.remsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.remsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1019,19 +1184,25 @@ behavior.
 %x = arith.remui %y, %z : tensor<4x?xi8>
 ```
 """
-function remui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function remui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.remui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.remui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1044,17 +1215,21 @@ rounded using the default rounding mode. When operating on vectors, casts
 elementwise.
 """
 function sitofp(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.sitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.sitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1072,19 +1247,25 @@ amount. The low order bits are filled with zeros.
 %3 = arith.shli %1, %2 : (i8, i8) -> i8    // %3 is 0b00101000
 ```
 """
-function shli(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function shli(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.shli", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.shli",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1106,19 +1287,25 @@ value (which means that the sign of the value is preserved).
 %5 = arith.shrsi %4, %2 : (i8, i8) -> i8   // %5 is 0b00001100
 ```
 """
-function shrsi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function shrsi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.shrsi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.shrsi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1137,19 +1324,25 @@ always filled with zeros.
 %3 = arith.shrui %1, %2 : (i8, i8) -> i8   // %3 is 0b00010100
 ```
 """
-function shrui(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function shrui(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.shrui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.shrui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1177,19 +1370,25 @@ floating point tensor.
 TODO: In the distant future, this will accept optional attributes for fast
 math, contraction, rounding mode, and other controls.
 """
-function subf(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function subf(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.subf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.subf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1197,19 +1396,25 @@ end
 `subi`
 
 """
-function subi(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function subi(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.subi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.subi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1222,17 +1427,21 @@ If the value cannot be exactly represented, it is rounded using the default
 rounding mode. When operating on vectors, casts elementwise.
 """
 function truncf(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.truncf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.truncf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1255,17 +1464,21 @@ The top-most (N - M) bits of the input are discarded.
 ```
 """
 function trunci(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.trunci", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.trunci",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1278,17 +1491,21 @@ rounded using the default rounding mode. When operating on vectors, casts
 elementwise.
 """
 function uitofp(in::Value; out::IR.Type, location=Location())
-    op_ty_results = IR.Type[out, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[out,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arith.uitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.uitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1313,19 +1530,25 @@ has no standard attributes.
 %x = arith.xori %y, %z : tensor<4x?xi8>
 ```
 """
-function xori(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function xori(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arith.xori", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arith.xori",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 end # arith

@@ -1,6 +1,7 @@
 module mesh
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -39,19 +40,27 @@ axis 1
 +-------------+
 ```
 """
-function all_gather(input::Value; result::IR.Type, mesh, mesh_axes=nothing, gather_axis, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function all_gather(
+    input::Value; result::IR.Type, mesh, mesh_axes=nothing, gather_axis, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("gather_axis", gather_axis), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh), NamedAttribute("gather_axis", gather_axis)
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.all_gather", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.all_gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -72,20 +81,31 @@ Attributes:
   : tensor<3x4xf32> -> tensor<3x4xf64>
 ```
 """
-function all_reduce(input::Value; result::IR.Type, mesh, mesh_axes=nothing, reduction=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function all_reduce(
+    input::Value;
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    reduction=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh),]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
     !isnothing(reduction) && push!(attributes, NamedAttribute("reduction", reduction))
-    
-    IR.create_operation(
-        "mesh.all_reduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.all_reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -129,19 +149,27 @@ device (1, 0) -> |  9 10 | 13 14 | <- device (1, 1)
                  +-------+-------+
 ```
 """
-function all_slice(input::Value; result::IR.Type, mesh, mesh_axes=nothing, slice_axis, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function all_slice(
+    input::Value; result::IR.Type, mesh, mesh_axes=nothing, slice_axis, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("slice_axis", slice_axis), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh), NamedAttribute("slice_axis", slice_axis)
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.all_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.all_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -180,19 +208,35 @@ Result:
 +-------+-------+-------+
 ```
 """
-function all_to_all(input::Value; result::IR.Type, mesh, mesh_axes=nothing, split_axis, concat_axis, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function all_to_all(
+    input::Value;
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    split_axis,
+    concat_axis,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("split_axis", split_axis), NamedAttribute("concat_axis", concat_axis), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh),
+        NamedAttribute("split_axis", split_axis),
+        NamedAttribute("concat_axis", concat_axis),
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.all_to_all", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.all_to_all",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -232,19 +276,31 @@ device (1, 0) -> |  1  2 |  3  4 | <- device (1, 1)
                  +-------+-------+
 ```
 """
-function broadcast(input::Value, root_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, root, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, root_dynamic..., ]
+function broadcast(
+    input::Value,
+    root_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    root,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, root_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("root", root), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("root", root)]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.broadcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.broadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -290,19 +346,36 @@ Result:
 ```
 Devices `(0, 0)` and `(1, 0)` have undefined result.
 """
-function gather(input::Value, root_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, gather_axis, root, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, root_dynamic..., ]
+function gather(
+    input::Value,
+    root_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    gather_axis,
+    root,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, root_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("gather_axis", gather_axis), NamedAttribute("root", root), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh),
+        NamedAttribute("gather_axis", gather_axis),
+        NamedAttribute("root", root),
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.gather", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -348,13 +421,19 @@ function mesh_(; sym_name, shape, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("shape", shape), ]
-    
-    IR.create_operation(
-        "mesh.mesh", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("shape", shape)
+    ]
+
+    return IR.create_operation(
+        "mesh.mesh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -363,18 +442,22 @@ end
 
 """
 function mesh_shape(; result::Vector{IR.Type}, mesh, axes=nothing, location=Location())
-    op_ty_results = IR.Type[result..., ]
+    op_ty_results = IR.Type[result...,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh),]
     !isnothing(axes) && push!(attributes, NamedAttribute("axes", axes))
-    
-    IR.create_operation(
-        "mesh.mesh_shape", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.mesh_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -388,19 +471,25 @@ end
 if `@mesh` has shape `(10, 20, 30)`, a device with multi
 index `(1, 2, 3)` will have linear index `3 + 30*2 + 20*30*1`.
 """
-function process_linear_index(; result=nothing::Union{Nothing, IR.Type}, mesh, location=Location())
+function process_linear_index(;
+    result=nothing::Union{Nothing,IR.Type}, mesh, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "mesh.process_linear_index", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.process_linear_index",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -411,19 +500,25 @@ It is used in the SPMD format of IR.
 The `axes` mush be non-negative and less than the total number of mesh axes.
 If the axes are empty then get the index along all axes.
 """
-function process_multi_index(; result::Vector{IR.Type}, mesh, axes=nothing, location=Location())
-    op_ty_results = IR.Type[result..., ]
+function process_multi_index(;
+    result::Vector{IR.Type}, mesh, axes=nothing, location=Location()
+)
+    op_ty_results = IR.Type[result...,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh),]
     !isnothing(axes) && push!(attributes, NamedAttribute("axes", axes))
-    
-    IR.create_operation(
-        "mesh.process_multi_index", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.process_multi_index",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -432,20 +527,32 @@ end
 
 Receive from a device within a device group.
 """
-function recv(input::Value, source_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, source=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, source_dynamic..., ]
+function recv(
+    input::Value,
+    source_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    source=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, source_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh),]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
     !isnothing(source) && push!(attributes, NamedAttribute("source", source))
-    
-    IR.create_operation(
-        "mesh.recv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.recv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -470,20 +577,33 @@ Attributes:
   : (tensor<3x4xf32>) -> tensor<3x4xf64>
 ```
 """
-function reduce(input::Value, root_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, reduction=nothing, root, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, root_dynamic..., ]
+function reduce(
+    input::Value,
+    root_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    reduction=nothing,
+    root,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, root_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("root", root), ]
+    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("root", root)]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
     !isnothing(reduction) && push!(attributes, NamedAttribute("reduction", reduction))
-    
-    IR.create_operation(
-        "mesh.reduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -530,20 +650,34 @@ Result:
 +-------+
 ```
 """
-function reduce_scatter(input::Value; result::IR.Type, mesh, mesh_axes=nothing, reduction=nothing, scatter_axis, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function reduce_scatter(
+    input::Value;
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    reduction=nothing,
+    scatter_axis,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("scatter_axis", scatter_axis), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh), NamedAttribute("scatter_axis", scatter_axis)
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
     !isnothing(reduction) && push!(attributes, NamedAttribute("reduction", reduction))
-    
-    IR.create_operation(
-        "mesh.reduce_scatter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.reduce_scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -594,19 +728,36 @@ device (1, 0) -> |  3  4 |  7  8 |
                           (1, 1)
 ```
 """
-function scatter(input::Value, root_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, scatter_axis, root, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, root_dynamic..., ]
+function scatter(
+    input::Value,
+    root_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    scatter_axis,
+    root,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, root_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("scatter_axis", scatter_axis), NamedAttribute("root", root), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh),
+        NamedAttribute("scatter_axis", scatter_axis),
+        NamedAttribute("root", root),
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.scatter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -615,19 +766,33 @@ end
 
 Send from one device to another within a device group.
 """
-function send(input::Value, destination_dynamic::Vector{Value}; result::IR.Type, mesh, mesh_axes=nothing, destination, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, destination_dynamic..., ]
+function send(
+    input::Value,
+    destination_dynamic::Vector{Value};
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    destination,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, destination_dynamic...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("destination", destination), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh), NamedAttribute("destination", destination)
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
-    
-    IR.create_operation(
-        "mesh.send", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.send",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -708,20 +873,31 @@ func.func @result_annotated_after_operand(
 }
 ```
 """
-function shard(src::Value; result=nothing::Union{Nothing, IR.Type}, shard, annotate_for_users=nothing, location=Location())
+function shard(
+    src::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    shard,
+    annotate_for_users=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, ]
+    operands = Value[src,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("shard", shard), ]
+    attributes = NamedAttribute[NamedAttribute("shard", shard),]
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(annotate_for_users) && push!(attributes, NamedAttribute("annotate_for_users", annotate_for_users))
-    
-    IR.create_operation(
-        "mesh.shard", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(annotate_for_users) &&
+        push!(attributes, NamedAttribute("annotate_for_users", annotate_for_users))
+
+    return IR.create_operation(
+        "mesh.shard",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -764,20 +940,37 @@ Result:
 +----+----+----+----+
 ```
 """
-function shift(input::Value; result::IR.Type, mesh, mesh_axes=nothing, shift_axis, offset, rotate=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+function shift(
+    input::Value;
+    result::IR.Type,
+    mesh,
+    mesh_axes=nothing,
+    shift_axis,
+    offset,
+    rotate=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mesh", mesh), NamedAttribute("shift_axis", shift_axis), NamedAttribute("offset", offset), ]
+    attributes = NamedAttribute[
+        NamedAttribute("mesh", mesh),
+        NamedAttribute("shift_axis", shift_axis),
+        NamedAttribute("offset", offset),
+    ]
     !isnothing(mesh_axes) && push!(attributes, NamedAttribute("mesh_axes", mesh_axes))
     !isnothing(rotate) && push!(attributes, NamedAttribute("rotate", rotate))
-    
-    IR.create_operation(
-        "mesh.shift", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mesh.shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # mesh

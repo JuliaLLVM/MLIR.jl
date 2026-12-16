@@ -1,6 +1,7 @@
 module smt
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -14,19 +15,25 @@ This operation performs a boolean conjunction.
     This is because the operator is annotated with the `:left-assoc` attribute
     which means that `op a b c` is equivalent to `(op (op a b) c)`.
 """
-function and(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function and(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -37,19 +44,28 @@ This operation performs a function application as described in the
 [SMT-LIB 2.7 standard](https://smt-lib.org/papers/smt-lib-reference-v2.7-r2025-02-05.pdf).
 It is part of the language itself rather than a theory or logic.
 """
-function apply_func(func::Value, args::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function apply_func(
+    func::Value,
+    args::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[func, args..., ]
+    operands = Value[func, args...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.apply_func", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.apply_func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -74,17 +90,21 @@ In SMT-LIB, this is frequently written as
 `((as const (Array Int Bool)) value)`.
 """
 function array_broadcast(value::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.array.broadcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.array.broadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -96,19 +116,25 @@ index. The semantics are equivalent to the `select` operator defined in the
 [SMT ArrayEx theory](https://smtlib.cs.uiowa.edu/Theories/ArraysEx.smt2) of
 the SMT-LIB standard 2.7.
 """
-function array_select(array::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function array_select(
+    array::Value, index::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[array, index, ]
+    operands = Value[array, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.array.select", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.array.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -121,35 +147,48 @@ The semantics are equivalent to the \'store\' operator described in the
 [SMT ArrayEx theory](https://smtlib.cs.uiowa.edu/Theories/ArraysEx.smt2) of
 the SMT-LIB standard 2.7.
 """
-function array_store(array::Value, index::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function array_store(
+    array::Value,
+    index::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[array, index, value, ]
+    operands = Value[array, index, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.array.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.array.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
-
 function assert(input::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.assert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.assert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -161,20 +200,29 @@ present, the bit-vector is treated as two\'s complement signed.  Otherwise,
 it is treated as an unsigned integer in the range [0..2^N-1], where N is
 the number of bits in `input`.
 """
-function bv2int(input::Value; result=nothing::Union{Nothing, IR.Type}, is_signed=nothing, location=Location())
+function bv2int(
+    input::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    is_signed=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(is_signed) && push!(attributes, NamedAttribute("is_signed", is_signed))
-    
-    IR.create_operation(
-        "smt.bv2int", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv2int",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -187,19 +235,25 @@ This operation performs arithmetic shift right. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_ashr(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_ashr(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.ashr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.ashr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -212,19 +266,25 @@ This operation performs addition. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_add(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_add(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -237,19 +297,25 @@ This operation performs bitwise AND. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_and(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_and(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -266,19 +332,29 @@ and the [QF_BV logic](https://smtlib.cs.uiowa.edu/Logics/QF_BV.smt2)
 describing closed quantifier-free formulas over the theory of fixed-size
 bit-vectors.
 """
-function bv_cmp(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, pred, location=Location())
+function bv_cmp(
+    lhs::Value,
+    rhs::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    pred,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pred", pred), ]
+    attributes = NamedAttribute[NamedAttribute("pred", pred),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.cmp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.cmp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -297,19 +373,23 @@ Examples:
 %c5_bv4 = smt.bv.constant #smt.bv<5> : !smt.bv<4>
 ```
 """
-function bv_constant(; result=nothing::Union{Nothing, IR.Type}, value, location=Location())
+function bv_constant(; result=nothing::Union{Nothing,IR.Type}, value, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
+    attributes = NamedAttribute[NamedAttribute("value", value),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.constant", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -322,19 +402,25 @@ This operation performs logical shift right. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_lshr(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_lshr(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.lshr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.lshr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -347,19 +433,25 @@ This operation performs multiplication. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_mul(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_mul(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -372,19 +464,23 @@ This operation performs two\'s complement unary minus. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_neg(input::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_neg(input::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.neg", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.neg",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -397,19 +493,23 @@ This operation performs bitwise negation. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_not(input::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_not(input::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -422,19 +522,25 @@ This operation performs bitwise OR. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_or(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_or(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -447,19 +553,25 @@ This operation performs two\'s complement signed division. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_sdiv(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_sdiv(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.sdiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.sdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -472,19 +584,25 @@ This operation performs two\'s complement signed remainder (sign follows divisor
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_smod(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_smod(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.smod", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.smod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -497,19 +615,25 @@ This operation performs two\'s complement signed remainder (sign follows dividen
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_srem(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_srem(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.srem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.srem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -522,19 +646,25 @@ This operation performs shift left. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_shl(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_shl(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.shl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.shl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -547,19 +677,25 @@ This operation performs unsigned division (rounded towards zero). The semantics 
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_udiv(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_udiv(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.udiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.udiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -572,19 +708,25 @@ This operation performs unsigned remainder. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_urem(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_urem(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.urem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.urem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -597,19 +739,25 @@ This operation performs bitwise exclusive OR. The semantics are
     describing closed quantifier-free formulas over the theory of fixed-size
     bit-vectors.
 """
-function bv_xor(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_xor(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -620,19 +768,23 @@ Produces the constant expressions \'true\' and \'false\' as described in the
 [Core theory](https://smtlib.cs.uiowa.edu/Theories/Core.smt2) of the SMT-LIB
 Standard 2.7.
 """
-function constant(; result=nothing::Union{Nothing, IR.Type}, value, location=Location())
+function constant(; result=nothing::Union{Nothing,IR.Type}, value, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
+    attributes = NamedAttribute[NamedAttribute("value", value),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.constant", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -659,18 +811,28 @@ region will be executed. It is the corresponding construct to the
 } -> i32
 ```
 """
-function check(; results::Vector{IR.Type}, satRegion::Region, unknownRegion::Region, unsatRegion::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
+function check(;
+    results::Vector{IR.Type},
+    satRegion::Region,
+    unknownRegion::Region,
+    unsatRegion::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
     operands = Value[]
-    owned_regions = Region[satRegion, unknownRegion, unsatRegion, ]
+    owned_regions = Region[satRegion, unknownRegion, unsatRegion]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.check", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.check",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -689,19 +851,25 @@ Note that the following equivalences hold:
   `(concat a b)` in SMT-LIB
 * `(= (concat #xf #x0) #xf0)`
 """
-function bv_concat(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function bv_concat(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.bv.concat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.concat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -741,18 +909,22 @@ with the same identifier string) could then be CSEd, leading to incorrect
 behavior.
 """
 function declare_fun(; result::IR.Type, namePrefix=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(namePrefix) && push!(attributes, NamedAttribute("namePrefix", namePrefix))
-    
-    IR.create_operation(
-        "smt.declare_fun", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.declare_fun",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -783,19 +955,25 @@ where `and` is annotated `:left-assoc`, i.e., it can be further rewritten to
      (distinct c d)
 ```
 """
-function distinct(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function distinct(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.distinct", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.distinct",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -814,19 +992,25 @@ equivalent to `and (= a b) (= b c) (= c d)` where `and` is annotated
 `:left-assoc`, i.e., it can be further rewritten to
 `and (and (= a b) (= b c)) (= c d)`.
 """
-function eq(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function eq(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.eq", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.eq",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -865,21 +1049,34 @@ adding custom attributes to provide solvers with additional metadata, e.g.,
 hints such as above mentioned attributes. They are not part of the standard
 themselves, but supported by common SMT solvers (e.g., Z3).
 """
-function exists(; result::IR.Type, weight=nothing, noPattern=nothing, boundVarNames=nothing, body::Region, patterns::Vector{Region}, location=Location())
-    op_ty_results = IR.Type[result, ]
+function exists(;
+    result::IR.Type,
+    weight=nothing,
+    noPattern=nothing,
+    boundVarNames=nothing,
+    body::Region,
+    patterns::Vector{Region},
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
-    owned_regions = Region[body, patterns..., ]
+    owned_regions = Region[body, patterns...]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(weight) && push!(attributes, NamedAttribute("weight", weight))
     !isnothing(noPattern) && push!(attributes, NamedAttribute("noPattern", noPattern))
-    !isnothing(boundVarNames) && push!(attributes, NamedAttribute("boundVarNames", boundVarNames))
-    
-    IR.create_operation(
-        "smt.exists", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(boundVarNames) &&
+        push!(attributes, NamedAttribute("boundVarNames", boundVarNames))
+
+    return IR.create_operation(
+        "smt.exists",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -901,17 +1098,21 @@ low and high indices where both are inclusive. The following equivalence
 holds: `(= ((_ extract 3 0) #x0f) #xf)`
 """
 function bv_extract(input::Value; result::IR.Type, lowBit, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("lowBit", lowBit), ]
-    
-    IR.create_operation(
-        "smt.bv.extract", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("lowBit", lowBit),]
+
+    return IR.create_operation(
+        "smt.bv.extract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -950,21 +1151,34 @@ adding custom attributes to provide solvers with additional metadata, e.g.,
 hints such as above mentioned attributes. They are not part of the standard
 themselves, but supported by common SMT solvers (e.g., Z3).
 """
-function forall(; result::IR.Type, weight=nothing, noPattern=nothing, boundVarNames=nothing, body::Region, patterns::Vector{Region}, location=Location())
-    op_ty_results = IR.Type[result, ]
+function forall(;
+    result::IR.Type,
+    weight=nothing,
+    noPattern=nothing,
+    boundVarNames=nothing,
+    body::Region,
+    patterns::Vector{Region},
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
-    owned_regions = Region[body, patterns..., ]
+    owned_regions = Region[body, patterns...]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(weight) && push!(attributes, NamedAttribute("weight", weight))
     !isnothing(noPattern) && push!(attributes, NamedAttribute("noPattern", noPattern))
-    !isnothing(boundVarNames) && push!(attributes, NamedAttribute("boundVarNames", boundVarNames))
-    
-    IR.create_operation(
-        "smt.forall", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(boundVarNames) &&
+        push!(attributes, NamedAttribute("boundVarNames", boundVarNames))
+
+    return IR.create_operation(
+        "smt.forall",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -976,19 +1190,25 @@ to the \'=>\' operator in the
 [Core theory](https://smtlib.cs.uiowa.edu/Theories/Core.smt2) of the SMT-LIB
 Standard 2.7.
 """
-function implies(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function implies(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.implies", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.implies",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1003,17 +1223,21 @@ to n-1) is 1 if (t1 div 2^i) mod 2 is 1.
 The node t1 must have integer sort.
 """
 function int2bv(input::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.int2bv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int2bv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1025,19 +1249,23 @@ The semantics are equivalent to the `abs` operator as described in the
 [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_abs(input::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_abs(input::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.abs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.abs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1049,19 +1277,25 @@ The semantics are equivalent to the corresponding operator described in
 the [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_add(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_add(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1075,19 +1309,29 @@ described in the
 [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_cmp(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, pred, location=Location())
+function int_cmp(
+    lhs::Value,
+    rhs::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    pred,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pred", pred), ]
+    attributes = NamedAttribute[NamedAttribute("pred", pred),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.cmp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.cmp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1101,19 +1345,23 @@ information refer to the
 [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_constant(; result=nothing::Union{Nothing, IR.Type}, value, location=Location())
+function int_constant(; result=nothing::Union{Nothing,IR.Type}, value, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
+    attributes = NamedAttribute[NamedAttribute("value", value),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.constant", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1125,19 +1373,25 @@ The semantics are equivalent to the corresponding operator described in
 the [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_div(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_div(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.div", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.div",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1149,19 +1403,25 @@ The semantics are equivalent to the corresponding operator described in
 the [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_mod(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_mod(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.mod", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.mod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1173,19 +1433,25 @@ The semantics are equivalent to the corresponding operator described in
 the [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_mul(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_mul(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1197,19 +1463,25 @@ The semantics are equivalent to the corresponding operator described in
 the [SMT Ints theory](https://smtlib.cs.uiowa.edu/Theories/Ints.smt2) of the
 SMT-LIB 2.7 standard.
 """
-function int_sub(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function int_sub(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.int.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.int.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1222,19 +1494,29 @@ the `ite` operator defined in the
 [Core theory](https://smtlib.cs.uiowa.edu/Theories/Core.smt2) of the SMT-LIB
 2.7 standard.
 """
-function ite(cond::Value, thenValue::Value, elseValue::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ite(
+    cond::Value,
+    thenValue::Value,
+    elseValue::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[cond, thenValue, elseValue, ]
+    operands = Value[cond, thenValue, elseValue]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.ite", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.ite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1246,19 +1528,23 @@ the \'not\' operator in the
 [Core theory](https://smtlib.cs.uiowa.edu/Theories/Core.smt2) of the SMT-LIB
 Standard 2.7.
 """
-function not(input::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function not(input::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1273,51 +1559,63 @@ This operation performs a boolean disjunction.
     This is because the operator is annotated with the `:left-assoc` attribute
     which means that `op a b c` is equivalent to `(op (op a b) c)`.
 """
-function or(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function or(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
-
 
 function pop(; count, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("count", count), ]
-    
-    IR.create_operation(
-        "smt.pop", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("count", count),]
+
+    return IR.create_operation(
+        "smt.pop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-
 
 function push(; count, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("count", count), ]
-    
-    IR.create_operation(
-        "smt.push", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("count", count),]
+
+    return IR.create_operation(
+        "smt.push",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1344,20 +1642,23 @@ describing closed quantifier-free formulas over the theory of fixed-size
 bit-vectors.
 """
 function bv_repeat(input::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.bv.repeat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.bv.repeat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-
 
 function reset(; location=Location())
     op_ty_results = IR.Type[]
@@ -1365,28 +1666,35 @@ function reset(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.reset", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.reset",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-
 
 function set_logic(; logic, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("logic", logic), ]
-    
-    IR.create_operation(
-        "smt.set_logic", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("logic", logic),]
+
+    return IR.create_operation(
+        "smt.set_logic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1428,18 +1736,24 @@ operation.
 }
 ```
 """
-function solver(inputs::Vector{Value}; results::Vector{IR.Type}, bodyRegion::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[inputs..., ]
-    owned_regions = Region[bodyRegion, ]
+function solver(
+    inputs::Vector{Value}; results::Vector{IR.Type}, bodyRegion::Region, location=Location()
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[inputs...,]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.solver", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.solver",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1454,35 +1768,44 @@ This operation performs a boolean exclusive OR.
     This is because the operator is annotated with the `:left-assoc` attribute
     which means that `op a b c` is equivalent to `(op (op a b) c)`.
 """
-function xor(inputs::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function xor(
+    inputs::Vector{Value}; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "smt.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
-
 function yield(values::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[values..., ]
+    operands = Value[values...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "smt.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "smt.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # smt

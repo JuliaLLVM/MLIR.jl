@@ -1,6 +1,7 @@
 module memref
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -15,16 +16,20 @@ optimization only, and the optimization is best-effort.
 """
 function assume_alignment(memref::Value; alignment, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[memref, ]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("alignment", alignment), ]
-    
-    IR.create_operation(
-        "memref.assume_alignment", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("alignment", alignment),]
+
+    return IR.create_operation(
+        "memref.assume_alignment",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -45,19 +50,30 @@ result represents the latest value that was stored.
 %x = memref.atomic_rmw \"addf\" %value, %I[%i] : (f32, memref<10xf32>) -> f32
 ```
 """
-function atomic_rmw(value::Value, memref::Value, indices::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, kind, location=Location())
+function atomic_rmw(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    kind,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "memref.atomic_rmw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.atomic_rmw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -69,16 +85,20 @@ GenericAtomicRMWOp region.
 """
 function atomic_yield(result::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[result, ]
+    operands = Value[result,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.atomic_yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.atomic_yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -98,16 +118,20 @@ Otherwise, the result is undefined. They may have different layouts.
 """
 function copy(source::Value, target::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[source, target, ]
+    operands = Value[source, target]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.copy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.copy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -135,18 +159,28 @@ body of `GenericAtomicRMWOp`.
 }
 ```
 """
-function generic_atomic_rmw(memref::Value, indices::Vector{Value}; result::IR.Type, atomic_body::Region, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[memref, indices..., ]
-    owned_regions = Region[atomic_body, ]
+function generic_atomic_rmw(
+    memref::Value,
+    indices::Vector{Value};
+    result::IR.Type,
+    atomic_body::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[memref, indices...]
+    owned_regions = Region[atomic_body,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.generic_atomic_rmw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.generic_atomic_rmw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -188,19 +222,28 @@ techniques. This is possible because of the
 [restrictions on dimensions and symbols](Affine.md/#restrictions-on-dimensions-and-symbols)
 in these contexts.
 """
-function load(memref::Value, indices::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function load(
+    memref::Value,
+    indices::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[memref, indices..., ]
+    operands = Value[memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "memref.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -245,20 +288,30 @@ boundary.
   memref<8x64xf32, affine_map<(d0, d1)[s0] -> ((d0 + s0), d1)>, 1>
 ```
 """
-function alloc(dynamicSizes::Vector{Value}, symbolOperands::Vector{Value}; memref::IR.Type, alignment=nothing, location=Location())
-    op_ty_results = IR.Type[memref, ]
-    operands = Value[dynamicSizes..., symbolOperands..., ]
+function alloc(
+    dynamicSizes::Vector{Value},
+    symbolOperands::Vector{Value};
+    memref::IR.Type,
+    alignment=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[memref,]
+    operands = Value[dynamicSizes..., symbolOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(dynamicSizes), length(symbolOperands), ]))
+    push!(attributes, operandsegmentsizes([length(dynamicSizes), length(symbolOperands)]))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "memref.alloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.alloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -299,20 +352,30 @@ specified, guarantees alignment at least to that boundary. If not specified,
 an alignment on any convenient boundary compatible with the type will be
 chosen.
 """
-function alloca(dynamicSizes::Vector{Value}, symbolOperands::Vector{Value}; memref::IR.Type, alignment=nothing, location=Location())
-    op_ty_results = IR.Type[memref, ]
-    operands = Value[dynamicSizes..., symbolOperands..., ]
+function alloca(
+    dynamicSizes::Vector{Value},
+    symbolOperands::Vector{Value};
+    memref::IR.Type,
+    alignment=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[memref,]
+    operands = Value[dynamicSizes..., symbolOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(dynamicSizes), length(symbolOperands), ]))
+    push!(attributes, operandsegmentsizes([length(dynamicSizes), length(symbolOperands)]))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "memref.alloca", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.alloca",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -351,17 +414,21 @@ If `memref.alloca_scope` returns no value, the `memref.alloca_scope.return ` can
 be left out, and will be inserted implicitly.
 """
 function alloca_scope(; results::Vector{IR.Type}, bodyRegion::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
+    op_ty_results = IR.Type[results...,]
     operands = Value[]
-    owned_regions = Region[bodyRegion, ]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.alloca_scope", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.alloca_scope",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -379,16 +446,20 @@ memref.alloca_scope.return %value
 """
 function alloca_scope_return(results::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[results..., ]
+    operands = Value[results...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.alloca_scope.return", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.alloca_scope.return",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -449,17 +520,21 @@ Erase rank information.
 ```
 """
 function cast(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -507,17 +582,21 @@ Note: This op currently assumes that the inner strides are of the
 source/result layout map are the faster-varying ones.
 """
 function collapse_shape(src::Value; result::IR.Type, reassociation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[src, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[src,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation), ]
-    
-    IR.create_operation(
-        "memref.collapse_shape", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation),]
+
+    return IR.create_operation(
+        "memref.collapse_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -538,16 +617,20 @@ memref.dealloc %0 : memref<8x64xf32,  affine_map<(d0, d1) -> (d0, d1), 1>>
 """
 function dealloc(memref::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[memref, ]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.dealloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.dealloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -576,19 +659,25 @@ The specified memref type is that of the first operand.
 %y = \"memref.dim\"(%A, %c1) : (memref<4 x ? x f32>, index) -> index
 ```
 """
-function dim(source::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function dim(
+    source::Value, index::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, index, ]
+    operands = Value[source, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "memref.dim", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.dim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -641,16 +730,20 @@ TODO: Consider replacing src/dst memref indices with view memrefs.
 """
 function dma_start(operands::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.dma_start", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.dma_start",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -674,18 +767,24 @@ number of elements associated with the DMA operation.
  dma_wait %tag[%index], %num_elements : memref<1 x i32, affine_map<(d0) -> (d0)>, 2>
  ```
 """
-function dma_wait(tagMemRef::Value, tagIndices::Vector{Value}, numElements::Value; location=Location())
+function dma_wait(
+    tagMemRef::Value, tagIndices::Vector{Value}, numElements::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tagMemRef, tagIndices..., numElements, ]
+    operands = Value[tagMemRef, tagIndices..., numElements]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.dma_wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.dma_wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -732,17 +831,21 @@ Note: This op currently assumes that the inner strides are of the
 source/result layout map are the faster-varying ones.
 """
 function expand_shape(src::Value; result::IR.Type, reassociation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[src, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[src,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation), ]
-    
-    IR.create_operation(
-        "memref.expand_shape", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation),]
+
+    return IR.create_operation(
+        "memref.expand_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -768,19 +871,25 @@ as a pointer is explicitly discouraged.
   call @foo(%2) : (!llvm.ptr<f32>) ->()
 ```
 """
-function extract_aligned_pointer_as_index(source::Value; aligned_pointer=nothing::Union{Nothing, IR.Type}, location=Location())
+function extract_aligned_pointer_as_index(
+    source::Value; aligned_pointer=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, ]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(aligned_pointer) && push!(op_ty_results, aligned_pointer)
-    
-    IR.create_operation(
-        "memref.extract_aligned_pointer_as_index", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.extract_aligned_pointer_as_index",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -828,9 +937,16 @@ This makes lowering more progressive and brings the following benefits:
     : memref<f32> to memref<?x?xf32, offset: ?, strides: [?, ?]>
 ```
 """
-function extract_strided_metadata(source::Value; base_buffer=nothing::Union{Nothing, IR.Type}, offset=nothing::Union{Nothing, IR.Type}, sizes=nothing::Union{Nothing, Vector{IR.Type}}, strides=nothing::Union{Nothing, Vector{IR.Type}}, location=Location())
+function extract_strided_metadata(
+    source::Value;
+    base_buffer=nothing::Union{Nothing,IR.Type},
+    offset=nothing::Union{Nothing,IR.Type},
+    sizes=nothing::Union{Nothing,Vector{IR.Type}},
+    strides=nothing::Union{Nothing,Vector{IR.Type}},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, ]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -838,12 +954,16 @@ function extract_strided_metadata(source::Value; base_buffer=nothing::Union{Noth
     !isnothing(offset) && push!(op_ty_results, offset)
     !isnothing(sizes) && push!(op_ty_results, sizes...)
     !isnothing(strides) && push!(op_ty_results, strides...)
-    
-    IR.create_operation(
-        "memref.extract_strided_metadata", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.extract_strided_metadata",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -862,17 +982,21 @@ undefined.
 ```
 """
 function get_global(; result::IR.Type, name, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
-    
-    IR.create_operation(
-        "memref.get_global", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("name", name),]
+
+    return IR.create_operation(
+        "memref.get_global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -914,22 +1038,38 @@ memref.global @z : memref<3xf16> = uninitialized
 memref.global constant @c : memref<2xi32> = dense<1, 4>
 ```
 """
-function global_(; sym_name, sym_visibility=nothing, type, initial_value=nothing, constant=nothing, alignment=nothing, location=Location())
+function global_(;
+    sym_name,
+    sym_visibility=nothing,
+    type,
+    initial_value=nothing,
+    constant=nothing,
+    alignment=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    !isnothing(sym_visibility) && push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
-    !isnothing(initial_value) && push!(attributes, NamedAttribute("initial_value", initial_value))
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+    !isnothing(sym_visibility) &&
+        push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
+    !isnothing(initial_value) &&
+        push!(attributes, NamedAttribute("initial_value", initial_value))
     !isnothing(constant) && push!(attributes, NamedAttribute("constant", constant))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "memref.global", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -951,18 +1091,33 @@ in cache). The cache type specifier is either \'data\' or \'instr\'
 and specifies whether the prefetch is performed on data cache or on
 instruction cache.
 """
-function prefetch(memref::Value, indices::Vector{Value}; isWrite, localityHint, isDataCache, location=Location())
+function prefetch(
+    memref::Value,
+    indices::Vector{Value};
+    isWrite,
+    localityHint,
+    isDataCache,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[memref, indices..., ]
+    operands = Value[memref, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isWrite", isWrite), NamedAttribute("localityHint", localityHint), NamedAttribute("isDataCache", isDataCache), ]
-    
-    IR.create_operation(
-        "memref.prefetch", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("isWrite", isWrite),
+        NamedAttribute("localityHint", localityHint),
+        NamedAttribute("isDataCache", isDataCache),
+    ]
+
+    return IR.create_operation(
+        "memref.prefetch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -978,19 +1133,23 @@ The `memref.rank` operation takes a memref operand and returns its rank.
 %1 = memref.rank %arg1 : memref<?x?xf32>
 ```
 """
-function rank(memref::Value; result_0=nothing::Union{Nothing, IR.Type}, location=Location())
+function rank(memref::Value; result_0=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[memref, ]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "memref.rank", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.rank",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1052,20 +1211,30 @@ behavior.
 %5 = memref.load %old[%index]   // undefined behavior
 ```
 """
-function realloc(source::Value, dynamicResultSize=nothing::Union{Nothing, Value}; result_0::IR.Type, alignment=nothing, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[source, ]
+function realloc(
+    source::Value,
+    dynamicResultSize=nothing::Union{Nothing,Value};
+    result_0::IR.Type,
+    alignment=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dynamicResultSize) && push!(operands, dynamicResultSize)
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "memref.realloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.realloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1107,19 +1276,40 @@ means that `%dst`\'s descriptor will be:
 %dst.strides = %strides
 ```
 """
-function reinterpret_cast(source::Value, offsets::Vector{Value}, sizes::Vector{Value}, strides::Vector{Value}; result::IR.Type, static_offsets, static_sizes, static_strides, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, offsets..., sizes..., strides..., ]
+function reinterpret_cast(
+    source::Value,
+    offsets::Vector{Value},
+    sizes::Vector{Value},
+    strides::Vector{Value};
+    result::IR.Type,
+    static_offsets,
+    static_sizes,
+    static_strides,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, offsets..., sizes..., strides...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_offsets", static_offsets), NamedAttribute("static_sizes", static_sizes), NamedAttribute("static_strides", static_strides), ]
-    push!(attributes, operandsegmentsizes([1, length(offsets), length(sizes), length(strides), ]))
-    
-    IR.create_operation(
-        "memref.reinterpret_cast", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("static_offsets", static_offsets),
+        NamedAttribute("static_sizes", static_sizes),
+        NamedAttribute("static_strides", static_strides),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([1, length(offsets), length(sizes), length(strides)]),
+    )
+
+    return IR.create_operation(
+        "memref.reinterpret_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1159,17 +1349,21 @@ Result type is unranked.
 ```
 """
 function reshape(source::Value, shape::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, shape, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, shape]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.reshape", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.reshape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1205,16 +1399,20 @@ in these contexts.
 """
 function store(value::Value, memref::Value, indices::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1232,17 +1430,21 @@ transformation.
 ```
 """
 function transpose(in::Value; result_0::IR.Type, permutation, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("permutation", permutation), ]
-    
-    IR.create_operation(
-        "memref.transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("permutation", permutation),]
+
+    return IR.create_operation(
+        "memref.transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1284,18 +1486,28 @@ For now, a \"view\" op:
   memref<2048xi8> to memref<?x4x?xf32>
 ```
 """
-function view(source::Value, byte_shift::Value, sizes::Vector{Value}; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[source, byte_shift, sizes..., ]
+function view(
+    source::Value,
+    byte_shift::Value,
+    sizes::Vector{Value};
+    result_0::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[source, byte_shift, sizes...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.view", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.view",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1433,19 +1645,40 @@ Example 5:
   memref<8x16x4xf32> to memref<6x3xf32, strided<[4, 1], offset: 210>>
 ```
 """
-function subview(source::Value, offsets::Vector{Value}, sizes::Vector{Value}, strides::Vector{Value}; result::IR.Type, static_offsets, static_sizes, static_strides, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, offsets..., sizes..., strides..., ]
+function subview(
+    source::Value,
+    offsets::Vector{Value},
+    sizes::Vector{Value},
+    strides::Vector{Value};
+    result::IR.Type,
+    static_offsets,
+    static_sizes,
+    static_strides,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, offsets..., sizes..., strides...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_offsets", static_offsets), NamedAttribute("static_sizes", static_sizes), NamedAttribute("static_strides", static_strides), ]
-    push!(attributes, operandsegmentsizes([1, length(offsets), length(sizes), length(strides), ]))
-    
-    IR.create_operation(
-        "memref.subview", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("static_offsets", static_offsets),
+        NamedAttribute("static_sizes", static_sizes),
+        NamedAttribute("static_strides", static_strides),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([1, length(offsets), length(sizes), length(strides)]),
+    )
+
+    return IR.create_operation(
+        "memref.subview",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1466,16 +1699,20 @@ memref.tensor_store %8, %10 : memref<4x?xf32, #layout, memspace0>
 """
 function tensor_store(tensor::Value, memref::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, memref, ]
+    operands = Value[tensor, memref]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "memref.tensor_store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "memref.tensor_store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # memref

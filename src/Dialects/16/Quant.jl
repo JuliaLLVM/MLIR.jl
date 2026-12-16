@@ -1,6 +1,7 @@
 module quant
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -8,17 +9,21 @@ import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
 function dcast(arg::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "quant.dcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "quant.dcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -27,17 +32,21 @@ end
 
 """
 function qcast(arg::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "quant.qcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "quant.qcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -46,17 +55,21 @@ end
 
 """
 function scast(arg::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "quant.scast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "quant.scast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # quant

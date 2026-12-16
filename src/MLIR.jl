@@ -3,7 +3,9 @@ module MLIR
 using Preferences
 using MLIR_jll: MLIR_jll, mlir_c
 
-const MLIR_VERSION = VersionNumber(@load_preference("MLIR_VERSION", Base.libllvm_version_string))
+const MLIR_VERSION = VersionNumber(
+    @load_preference("MLIR_VERSION", Base.libllvm_version_string)
+)
 
 # The auto-generated `@ccall mlir_c.xxx(...)` sites in `src/API/N/libMLIR_h.jl`
 # bind their library path directly to `MLIR_jll`'s `mlir_c` product — a

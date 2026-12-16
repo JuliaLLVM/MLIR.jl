@@ -1,6 +1,7 @@
 module bufferization
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -44,21 +45,32 @@ construction operation and never escape the function boundary directly.
 return %0 : tensor<?x?xf32, #SparseMatrix>
 ```
 """
-function alloc_tensor(dynamic_sizes::Vector{Value}, copy=nothing::Union{Nothing, Value}; result::IR.Type, memory_space=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[dynamic_sizes..., ]
+function alloc_tensor(
+    dynamic_sizes::Vector{Value},
+    copy=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    memory_space=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[dynamic_sizes...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(copy) && push!(operands, copy)
-    push!(attributes, operandsegmentsizes([length(dynamic_sizes), Int(!isnothing(copy)), ]))
-    !isnothing(memory_space) && push!(attributes, NamedAttribute("memory_space", memory_space))
-    
-    IR.create_operation(
-        "bufferization.alloc_tensor", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(dynamic_sizes), Int(!isnothing(copy))]))
+    !isnothing(memory_space) &&
+        push!(attributes, NamedAttribute("memory_space", memory_space))
+
+    return IR.create_operation(
+        "bufferization.alloc_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -79,17 +91,21 @@ of the clone operation after the clone operation thus leads to undefined
 behavior.
 """
 function clone(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.clone", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.clone",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -121,16 +137,20 @@ bufferization.dealloc_tensor %tensor : tensor<1024x1024xf64, #CSR>
 """
 function dealloc_tensor(tensor::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.dealloc_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.dealloc_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -152,17 +172,21 @@ This operation is a specialized variant of the built-in
 gradual bufferization.
 """
 function to_memref(tensor::Value; memref::IR.Type, location=Location())
-    op_ty_results = IR.Type[memref, ]
-    operands = Value[tensor, ]
+    op_ty_results = IR.Type[memref,]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.to_memref", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.to_memref",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -188,17 +212,21 @@ If tensor load is used in the bufferization steps, mutating the source
 buffer after loading leads to undefined behavior.
 """
 function to_tensor(memref::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[memref, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.to_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.to_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # bufferization

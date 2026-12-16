@@ -1,6 +1,7 @@
 module bufferization
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -57,22 +58,39 @@ return %0 : tensor<?x?xf32, #SparseMatrix>
 Note: An `alloc_tensor` with a `copy` should also be expressed as an
 `alloc_tensor` without `copy`, followed by a `copy_tensor`.
 """
-function alloc_tensor(dynamic_sizes::Vector{Value}, copy=nothing::Union{Nothing, Value}; size_hint=nothing::Union{Nothing, Value}, result::IR.Type, memory_space=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[dynamic_sizes..., ]
+function alloc_tensor(
+    dynamic_sizes::Vector{Value},
+    copy=nothing::Union{Nothing,Value};
+    size_hint=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    memory_space=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[dynamic_sizes...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(copy) && push!(operands, copy)
     !isnothing(size_hint) && push!(operands, size_hint)
-    push!(attributes, operandsegmentsizes([length(dynamic_sizes), Int(!isnothing(copy)), Int(!isnothing(size_hint)), ]))
-    !isnothing(memory_space) && push!(attributes, NamedAttribute("memory_space", memory_space))
-    
-    IR.create_operation(
-        "bufferization.alloc_tensor", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(dynamic_sizes), Int(!isnothing(copy)), Int(!isnothing(size_hint))
+        ]),
+    )
+    !isnothing(memory_space) &&
+        push!(attributes, NamedAttribute("memory_space", memory_space))
+
+    return IR.create_operation(
+        "bufferization.alloc_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -93,17 +111,21 @@ of the clone operation after the clone operation thus leads to undefined
 behavior.
 """
 function clone(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.clone", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.clone",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -160,20 +182,33 @@ cost in terms of memory space is `O(|memrefs|+|retained|)`. As a result, it
 is recommended to place it carefully in the IR such that most operands can
 be optimized away by running the `buffer-deallocation-simplification` pass.
 """
-function dealloc(memrefs::Vector{Value}, conditions::Vector{Value}, retained::Vector{Value}; updatedConditions=nothing::Union{Nothing, Vector{IR.Type}}, location=Location())
+function dealloc(
+    memrefs::Vector{Value},
+    conditions::Vector{Value},
+    retained::Vector{Value};
+    updatedConditions=nothing::Union{Nothing,Vector{IR.Type}},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[memrefs..., conditions..., retained..., ]
+    operands = Value[memrefs..., conditions..., retained...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(memrefs), length(conditions), length(retained), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([length(memrefs), length(conditions), length(retained)]),
+    )
     !isnothing(updatedConditions) && push!(op_ty_results, updatedConditions...)
-    
-    IR.create_operation(
-        "bufferization.dealloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.dealloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -205,16 +240,20 @@ bufferization.dealloc_tensor %tensor : tensor<1024x1024xf64, #CSR>
 """
 function dealloc_tensor(tensor::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "bufferization.dealloc_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.dealloc_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -267,21 +306,32 @@ same purpose, but since tensor dialect ops only indicate *what* should be
 computed but not *where*, it could fold away, causing the computation to
 materialize in a different buffer.
 """
-function materialize_in_destination(source::Value, dest::Value; result=nothing::Union{Nothing, IR.Type}, restrict=nothing, writable=nothing, location=Location())
+function materialize_in_destination(
+    source::Value,
+    dest::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    restrict=nothing,
+    writable=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, ]
+    operands = Value[source, dest]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(restrict) && push!(attributes, NamedAttribute("restrict", restrict))
     !isnothing(writable) && push!(attributes, NamedAttribute("writable", writable))
-    
-    IR.create_operation(
-        "bufferization.materialize_in_destination", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.materialize_in_destination",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -304,18 +354,22 @@ bufferization that the buffer returned by this op (or an alias created from
 the returned buffer) will not be written to.
 """
 function to_memref(tensor::Value; memref::IR.Type, read_only=nothing, location=Location())
-    op_ty_results = IR.Type[memref, ]
-    operands = Value[tensor, ]
+    op_ty_results = IR.Type[memref,]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(read_only) && push!(attributes, NamedAttribute("read_only", read_only))
-    
-    IR.create_operation(
-        "bufferization.to_memref", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.to_memref",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -368,21 +422,31 @@ bufferization. If there are non-bufferizable ops in the IR and
 `allowUnknownOps` is set, they may be part of the resulting IR and not fold
 away. However, such IR is no longer bufferizable with One-Shot Bufferize.
 """
-function to_tensor(memref::Value; result=nothing::Union{Nothing, IR.Type}, restrict=nothing, writable=nothing, location=Location())
+function to_tensor(
+    memref::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    restrict=nothing,
+    writable=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[memref, ]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(restrict) && push!(attributes, NamedAttribute("restrict", restrict))
     !isnothing(writable) && push!(attributes, NamedAttribute("writable", writable))
-    
-    IR.create_operation(
-        "bufferization.to_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "bufferization.to_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 end # bufferization

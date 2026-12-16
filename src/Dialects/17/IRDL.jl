@@ -1,6 +1,7 @@
 module irdl
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -32,19 +33,25 @@ The above program defines a type `complex` inside the dialect `cmath` that
 can has one parameter that must be 32-bit long and a float (in other
 words, that must be `f32`).
 """
-function all_of(args::Vector{Value}; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function all_of(
+    args::Vector{Value}; output=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.all_of", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.all_of",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -73,19 +80,25 @@ The above program defines a type `complex` inside the dialect `cmath` that
 can have a single type parameter that can be either `i32`, `i64`, `f32` or
 `f32`.
 """
-function any_of(args::Vector{Value}; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function any_of(
+    args::Vector{Value}; output=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.any_of", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.any_of",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -108,19 +121,23 @@ irdl.dialect @cmath {
 The above program defines a type `complex_flexible` inside the dialect
 `cmath` that has a single parameter that can be any attribute.
 """
-function any(; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function any(; output=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.any", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.any",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -153,15 +170,19 @@ either a `\"foo\"` or a `\"bar\"`.
 function attribute(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "irdl.attribute", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "irdl.attribute",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -191,18 +212,24 @@ irdl.dialect @example {
 The operation will expect an arbitrary attribute \"attr1\" and an
 attribute \"attr2\" with value `i64`.
 """
-function attributes(attributeValues::Vector{Value}; attributeValueNames, location=Location())
+function attributes(
+    attributeValues::Vector{Value}; attributeValueNames, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[attributeValues..., ]
+    operands = Value[attributeValues...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("attributeValueNames", attributeValueNames), ]
-    
-    IR.create_operation(
-        "irdl.attributes", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("attributeValueNames", attributeValueNames),]
+
+    return IR.create_operation(
+        "irdl.attributes",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -235,19 +262,23 @@ irdl.type @op_with_attr {
 In this example, @op_with_attr is defined as a type with a single
 parameter, which is an `IntegerAttr`, as constrained by the C++ predicate.
 """
-function c_pred(; output=nothing::Union{Nothing, IR.Type}, pred, location=Location())
+function c_pred(; output=nothing::Union{Nothing,IR.Type}, pred, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pred", pred), ]
+    attributes = NamedAttribute[NamedAttribute("pred", pred),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.c_pred", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.c_pred",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -270,15 +301,19 @@ The above program defines a `cmath` dialect.
 function dialect(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "irdl.dialect", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "irdl.dialect",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -302,19 +337,23 @@ irdl.dialect @cmath {
 The above program defines a `complex_i32` type inside the dialect `cmath`
 that can only have a `i32` as its parameter.
 """
-function is(; output=nothing::Union{Nothing, IR.Type}, expected, location=Location())
+function is(; output=nothing::Union{Nothing,IR.Type}, expected, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("expected", expected), ]
+    attributes = NamedAttribute[NamedAttribute("expected", expected),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.is", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.is",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -358,16 +397,20 @@ operands in each segment.
 """
 function operands(args::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "irdl.operands", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.operands",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -404,15 +447,19 @@ returns a single result of the element type of the operand.
 function operation(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "irdl.operation", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "irdl.operation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -440,16 +487,20 @@ type has a single parameter that should be either `i32` or `i64`.
 """
 function parameters(args::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "irdl.parameters", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.parameters",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -480,19 +531,28 @@ irdl.dialect @cmath {
 The above program defines an operation `norm` inside the dialect `cmath` that
 for any `T` takes a `cmath.complex` with parameter `T` and returns a `T`.
 """
-function parametric(args::Vector{Value}; output=nothing::Union{Nothing, IR.Type}, base_type, location=Location())
+function parametric(
+    args::Vector{Value};
+    output=nothing::Union{Nothing,IR.Type},
+    base_type,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("base_type", base_type), ]
+    attributes = NamedAttribute[NamedAttribute("base_type", base_type),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "irdl.parametric", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.parametric",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -536,16 +596,20 @@ results in each segment.
 """
 function results(args::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "irdl.results", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "irdl.results",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -576,15 +640,19 @@ type has a single parameter that should be either `i32` or `i64`.
 function type(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "irdl.type", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "irdl.type",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # irdl

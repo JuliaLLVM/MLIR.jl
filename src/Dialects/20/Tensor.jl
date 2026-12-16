@@ -1,6 +1,7 @@
 module tensor
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -18,17 +19,21 @@ should match.
 ```
 """
 function bitcast(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.bitcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.bitcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -56,17 +61,21 @@ converting to a mismatching constant dimension.
 ```
 """
 function cast(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -90,17 +99,21 @@ maps are applied to the operand shape to obtain the result shape.
 ```
 """
 function collapse_shape(src::Value; result::IR.Type, reassociation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[src, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[src,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation), ]
-    
-    IR.create_operation(
-        "tensor.collapse_shape", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation),]
+
+    return IR.create_operation(
+        "tensor.collapse_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -128,17 +141,21 @@ and result must be the same size.
 ```
 """
 function concat(inputs::Vector{Value}; result::IR.Type, dim, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[inputs..., ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dim", dim), ]
-    
-    IR.create_operation(
-        "tensor.concat", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("dim", dim),]
+
+    return IR.create_operation(
+        "tensor.concat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -167,19 +184,25 @@ The specified tensor type is that of the first operand.
 %y = \"tensor.dim\"(%A, %c1) : (tensor<4x?xf32>, index) -> index
 ```
 """
-function dim(source::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function dim(
+    source::Value, index::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, index, ]
+    operands = Value[source, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "tensor.dim", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.dim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -200,17 +223,21 @@ Note: This op can be lowered to a `bufferization.alloc_tensor`, at which
 point it turns into an explicit buffer allocation.
 """
 function empty(dynamicSizes::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[dynamicSizes..., ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[dynamicSizes...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.empty", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.empty",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -241,18 +268,32 @@ inputs in `output_shape` as there are `ShapedType::kDynamic` entries in
     : tensor<?x32xf32> into tensor<?x?x32xf32>
 ```
 """
-function expand_shape(src::Value, output_shape::Vector{Value}; result::IR.Type, reassociation, static_output_shape, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[src, output_shape..., ]
+function expand_shape(
+    src::Value,
+    output_shape::Vector{Value};
+    result::IR.Type,
+    reassociation,
+    static_output_shape,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[src, output_shape...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("reassociation", reassociation), NamedAttribute("static_output_shape", static_output_shape), ]
-    
-    IR.create_operation(
-        "tensor.expand_shape", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("reassociation", reassociation),
+        NamedAttribute("static_output_shape", static_output_shape),
+    ]
+
+    return IR.create_operation(
+        "tensor.expand_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -271,19 +312,28 @@ the rank of the accessed value. All indices should all be of `index` type.
 %5 = tensor.extract %rt[%1, %2] : tensor<?x?xi32>
 ```
 """
-function extract(tensor::Value, indices::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function extract(
+    tensor::Value,
+    indices::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, indices..., ]
+    operands = Value[tensor, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "tensor.extract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.extract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -347,19 +397,40 @@ dims, to map the rank-reduced type to the source type by dropping ones:
   tensor<8x16x4xf32> to tensor<1x?xf32>
 ```
 """
-function extract_slice(source::Value, offsets::Vector{Value}, sizes::Vector{Value}, strides::Vector{Value}; result::IR.Type, static_offsets, static_sizes, static_strides, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, offsets..., sizes..., strides..., ]
+function extract_slice(
+    source::Value,
+    offsets::Vector{Value},
+    sizes::Vector{Value},
+    strides::Vector{Value};
+    result::IR.Type,
+    static_offsets,
+    static_sizes,
+    static_strides,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, offsets..., sizes..., strides...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_offsets", static_offsets), NamedAttribute("static_sizes", static_sizes), NamedAttribute("static_strides", static_strides), ]
-    push!(attributes, operandsegmentsizes([1, length(offsets), length(sizes), length(strides), ]))
-    
-    IR.create_operation(
-        "tensor.extract_slice", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("static_offsets", static_offsets),
+        NamedAttribute("static_sizes", static_sizes),
+        NamedAttribute("static_strides", static_strides),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([1, length(offsets), length(sizes), length(strides)]),
+    )
+
+    return IR.create_operation(
+        "tensor.extract_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -382,17 +453,21 @@ will result in a tensor
  [%d, %e, %f]]
 """
 function from_elements(elements::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[elements..., ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[elements...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.from_elements", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.from_elements",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -493,19 +568,30 @@ op:
       (memref<4x4xf32>, memref<?x 1xindex>) -> memref<? x memref<4x1xf32>>
 ```
 """
-function gather(source::Value, indices::Value; result::IR.Type, gather_dims, unique=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, indices, ]
+function gather(
+    source::Value,
+    indices::Value;
+    result::IR.Type,
+    gather_dims,
+    unique=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, indices]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("gather_dims", gather_dims), ]
+    attributes = NamedAttribute[NamedAttribute("gather_dims", gather_dims),]
     !isnothing(unique) && push!(attributes, NamedAttribute("unique", unique))
-    
-    IR.create_operation(
-        "tensor.gather", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -531,18 +617,24 @@ a \"parallel map\" operation.
   } : tensor<?x3x?f32>
 ```
 """
-function generate(dynamicExtents::Vector{Value}; result::IR.Type, body::Region, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[dynamicExtents..., ]
-    owned_regions = Region[body, ]
+function generate(
+    dynamicExtents::Vector{Value}; result::IR.Type, body::Region, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[dynamicExtents...,]
+    owned_regions = Region[body,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.generate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.generate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -565,19 +657,29 @@ indices should be of `index` type.
 %5 = tensor.insert %rt into %dest[%1, %2] : tensor<?x?xi32>
 ```
 """
-function insert(scalar::Value, dest::Value, indices::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function insert(
+    scalar::Value,
+    dest::Value,
+    indices::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[scalar, dest, indices..., ]
+    operands = Value[scalar, dest, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "tensor.insert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.insert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -635,20 +737,42 @@ Unlike ExtractSliceOp however, there is no need for a specific inference.
   tensor<1x?xf32> into tensor<8x16x4xf32>
 ```
 """
-function insert_slice(source::Value, dest::Value, offsets::Vector{Value}, sizes::Vector{Value}, strides::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, static_offsets, static_sizes, static_strides, location=Location())
+function insert_slice(
+    source::Value,
+    dest::Value,
+    offsets::Vector{Value},
+    sizes::Vector{Value},
+    strides::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    static_offsets,
+    static_sizes,
+    static_strides,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, offsets..., sizes..., strides..., ]
+    operands = Value[source, dest, offsets..., sizes..., strides...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_offsets", static_offsets), NamedAttribute("static_sizes", static_sizes), NamedAttribute("static_strides", static_strides), ]
-    push!(attributes, operandsegmentsizes([1, 1, length(offsets), length(sizes), length(strides), ]))
+    attributes = NamedAttribute[
+        NamedAttribute("static_offsets", static_offsets),
+        NamedAttribute("static_sizes", static_sizes),
+        NamedAttribute("static_strides", static_strides),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(offsets), length(sizes), length(strides)]),
+    )
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "tensor.insert_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.insert_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -718,22 +842,43 @@ divisible dimensions. Padding is optional:
 // Note: Only tiled dimensions can be padded.
 ```
 """
-function pack(source::Value, dest::Value, padding_value=nothing::Union{Nothing, Value}; inner_tiles::Vector{Value}, result=nothing::Union{Nothing, IR.Type}, outer_dims_perm=nothing, inner_dims_pos, static_inner_tiles, location=Location())
+function pack(
+    source::Value,
+    dest::Value,
+    padding_value=nothing::Union{Nothing,Value};
+    inner_tiles::Vector{Value},
+    result=nothing::Union{Nothing,IR.Type},
+    outer_dims_perm=nothing,
+    inner_dims_pos,
+    static_inner_tiles,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, inner_tiles..., ]
+    operands = Value[source, dest, inner_tiles...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("inner_dims_pos", inner_dims_pos), NamedAttribute("static_inner_tiles", static_inner_tiles), ]
+    attributes = NamedAttribute[
+        NamedAttribute("inner_dims_pos", inner_dims_pos),
+        NamedAttribute("static_inner_tiles", static_inner_tiles),
+    ]
     !isnothing(padding_value) && push!(operands, padding_value)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(padding_value)), length(inner_tiles), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, Int(!isnothing(padding_value)), length(inner_tiles)]),
+    )
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(outer_dims_perm) && push!(attributes, NamedAttribute("outer_dims_perm", outer_dims_perm))
-    
-    IR.create_operation(
-        "tensor.pack", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(outer_dims_perm) &&
+        push!(attributes, NamedAttribute("outer_dims_perm", outer_dims_perm))
+
+    return IR.create_operation(
+        "tensor.pack",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -825,20 +970,36 @@ the tensor.
   } : tensor<2x3xf32> to tensor<2x3xf32>
 ```
 """
-function pad(source::Value, low::Vector{Value}, high::Vector{Value}; result::IR.Type, static_low, static_high, nofold=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, low..., high..., ]
-    owned_regions = Region[region, ]
+function pad(
+    source::Value,
+    low::Vector{Value},
+    high::Vector{Value};
+    result::IR.Type,
+    static_low,
+    static_high,
+    nofold=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, low..., high...]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_low", static_low), NamedAttribute("static_high", static_high), ]
-    push!(attributes, operandsegmentsizes([1, length(low), length(high), ]))
+    attributes = NamedAttribute[
+        NamedAttribute("static_low", static_low), NamedAttribute("static_high", static_high)
+    ]
+    push!(attributes, operandsegmentsizes([1, length(low), length(high)]))
     !isnothing(nofold) && push!(attributes, NamedAttribute("nofold", nofold))
-    
-    IR.create_operation(
-        "tensor.pad", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.pad",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -902,19 +1063,40 @@ rank-reducing behavior of tensor.insert_slice and tensor.extract_slice.
 The same verification discussion and mechanisms apply as for ExtractSliceOp.
 Unlike ExtractSliceOp however, there is no need for a specific inference.
 """
-function parallel_insert_slice(source::Value, dest::Value, offsets::Vector{Value}, sizes::Vector{Value}, strides::Vector{Value}; static_offsets, static_sizes, static_strides, location=Location())
+function parallel_insert_slice(
+    source::Value,
+    dest::Value,
+    offsets::Vector{Value},
+    sizes::Vector{Value},
+    strides::Vector{Value};
+    static_offsets,
+    static_sizes,
+    static_strides,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, offsets..., sizes..., strides..., ]
+    operands = Value[source, dest, offsets..., sizes..., strides...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_offsets", static_offsets), NamedAttribute("static_sizes", static_sizes), NamedAttribute("static_strides", static_strides), ]
-    push!(attributes, operandsegmentsizes([1, 1, length(offsets), length(sizes), length(strides), ]))
-    
-    IR.create_operation(
-        "tensor.parallel_insert_slice", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("static_offsets", static_offsets),
+        NamedAttribute("static_sizes", static_sizes),
+        NamedAttribute("static_strides", static_strides),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(offsets), length(sizes), length(strides)]),
+    )
+
+    return IR.create_operation(
+        "tensor.parallel_insert_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -930,19 +1112,23 @@ The `tensor.rank` operation takes a tensor operand and returns its rank.
 %1 = tensor.rank %arg1 : tensor<?x?xf32>
 ```
 """
-function rank(tensor::Value; result_0=nothing::Union{Nothing, IR.Type}, location=Location())
+function rank(tensor::Value; result_0=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "tensor.rank", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.rank",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -981,17 +1167,21 @@ Result type is unranked.
 ```
 """
 function reshape(source::Value, shape::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, shape, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, shape]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.reshape", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.reshape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1095,19 +1285,31 @@ op:
     some_side_effecting_op_writing_into %v, ...: memref<? x memref<4xf32>>
 ```
 """
-function scatter(source::Value, dest::Value, indices::Value; result::IR.Type, scatter_dims, unique=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, dest, indices, ]
+function scatter(
+    source::Value,
+    dest::Value,
+    indices::Value;
+    result::IR.Type,
+    scatter_dims,
+    unique=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[source, dest, indices]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("scatter_dims", scatter_dims), ]
+    attributes = NamedAttribute[NamedAttribute("scatter_dims", scatter_dims),]
     !isnothing(unique) && push!(attributes, NamedAttribute("unique", unique))
-    
-    IR.create_operation(
-        "tensor.scatter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1137,18 +1339,24 @@ Example for a tensor containing dynamic dimensions:
 %t = tensor.splat %s[%m, %n] : tensor<?x20x?xf32>
 ```
 """
-function splat(input::Value, dynamicSizes::Vector{Value}; aggregate::IR.Type, location=Location())
-    op_ty_results = IR.Type[aggregate, ]
-    operands = Value[input, dynamicSizes..., ]
+function splat(
+    input::Value, dynamicSizes::Vector{Value}; aggregate::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[aggregate,]
+    operands = Value[input, dynamicSizes...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.splat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.splat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1191,20 +1399,37 @@ permutation is applied before combining any dimensions.
     : tensor<8x16x8x32xf32> -> tensor<128x256xf32>
 ```
 """
-function unpack(source::Value, dest::Value, inner_tiles::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, outer_dims_perm=nothing, inner_dims_pos, static_inner_tiles, location=Location())
+function unpack(
+    source::Value,
+    dest::Value,
+    inner_tiles::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    outer_dims_perm=nothing,
+    inner_dims_pos,
+    static_inner_tiles,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, inner_tiles..., ]
+    operands = Value[source, dest, inner_tiles...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("inner_dims_pos", inner_dims_pos), NamedAttribute("static_inner_tiles", static_inner_tiles), ]
+    attributes = NamedAttribute[
+        NamedAttribute("inner_dims_pos", inner_dims_pos),
+        NamedAttribute("static_inner_tiles", static_inner_tiles),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(outer_dims_perm) && push!(attributes, NamedAttribute("outer_dims_perm", outer_dims_perm))
-    
-    IR.create_operation(
-        "tensor.unpack", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(outer_dims_perm) &&
+        push!(attributes, NamedAttribute("outer_dims_perm", outer_dims_perm))
+
+    return IR.create_operation(
+        "tensor.unpack",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1217,16 +1442,20 @@ is used to create dynamically sized tensors
 """
 function yield(value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tensor.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tensor.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # tensor

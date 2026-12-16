@@ -1,6 +1,7 @@
 module spirv
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -40,18 +41,24 @@ no remaining (unused) indexes.
 %3 = spirv.Load \"Function\" %2 [\"Volatile\"] : !spirv.array<4xf32>
 ```
 """
-function AccessChain(base_ptr::Value, indices::Vector{Value}; component_ptr::IR.Type, location=Location())
-    op_ty_results = IR.Type[component_ptr, ]
-    operands = Value[base_ptr, indices..., ]
+function AccessChain(
+    base_ptr::Value, indices::Vector{Value}; component_ptr::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[component_ptr,]
+    operands = Value[base_ptr, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.AccessChain", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AccessChain",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -73,17 +80,21 @@ the variable referenced.
 ```
 """
 function mlir_addressof(; pointer::IR.Type, variable, location=Location())
-    op_ty_results = IR.Type[pointer, ]
+    op_ty_results = IR.Type[pointer,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("variable", variable), ]
-    
-    IR.create_operation(
-        "spirv.mlir.addressof", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("variable", variable),]
+
+    return IR.create_operation(
+        "spirv.mlir.addressof",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -114,19 +125,32 @@ Memory must be a valid memory Scope.
                    !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicAnd(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicAnd(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicAnd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicAnd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -169,19 +193,36 @@ Memory is a memory Scope.
                                 : !spirv.ptr<i32, WorkGroup>
 ```
 """
-function AtomicCompareExchange(pointer::Value, value::Value, comparator::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, equal_semantics, unequal_semantics, location=Location())
+function AtomicCompareExchange(
+    pointer::Value,
+    value::Value,
+    comparator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    equal_semantics,
+    unequal_semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, comparator, ]
+    operands = Value[pointer, value, comparator]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("equal_semantics", equal_semantics), NamedAttribute("unequal_semantics", unequal_semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("equal_semantics", equal_semantics),
+        NamedAttribute("unequal_semantics", unequal_semantics),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicCompareExchange", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicCompareExchange",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -202,19 +243,36 @@ Memory must be a valid memory Scope.
                                    : !spirv.ptr<i32, WorkGroup>
 ```
 """
-function AtomicCompareExchangeWeak(pointer::Value, value::Value, comparator::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, equal_semantics, unequal_semantics, location=Location())
+function AtomicCompareExchangeWeak(
+    pointer::Value,
+    value::Value,
+    comparator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    equal_semantics,
+    unequal_semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, comparator, ]
+    operands = Value[pointer, value, comparator]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("equal_semantics", equal_semantics), NamedAttribute("unequal_semantics", unequal_semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("equal_semantics", equal_semantics),
+        NamedAttribute("unequal_semantics", unequal_semantics),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicCompareExchangeWeak", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicCompareExchangeWeak",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -245,19 +303,32 @@ Memory is a memory Scope.
                         : !spirv.ptr<i32, WorkGroup>
 ```
 """
-function AtomicExchange(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicExchange(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicExchange", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicExchange",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -288,19 +359,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicIAdd(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicIAdd(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicIAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicIAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -330,19 +414,31 @@ Memory must be a valid memory Scope.
                           !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicIDecrement(pointer::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicIDecrement(
+    pointer::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, ]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicIDecrement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicIDecrement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -371,19 +467,31 @@ Memory must be a valid memory Scope.
                          !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicIIncrement(pointer::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicIIncrement(
+    pointer::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, ]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicIIncrement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicIIncrement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -415,19 +523,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicISub(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicISub(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicISub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicISub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -458,19 +579,32 @@ Memory must be a valid memory Scope.
                   !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicOr(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicOr(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicOr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicOr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -502,19 +636,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicSMax(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicSMax(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicSMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicSMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -546,19 +693,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicSMin(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicSMin(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicSMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicSMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -590,19 +750,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicUMax(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicUMax(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicUMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicUMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -634,19 +807,32 @@ Memory must be a valid memory Scope.
                     !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicUMin(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicUMin(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicUMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicUMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -678,19 +864,32 @@ Memory must be a valid memory Scope.
                    !spirv.ptr<i32, StorageBuffer>
 ```
 """
-function AtomicXor(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function AtomicXor(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.AtomicXor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.AtomicXor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -717,19 +916,25 @@ are 1.
 %3 = spirv.BitCount %1: vector<4xi32>
 ```
 """
-function BitCount(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitCount(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitCount", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitCount",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -764,19 +969,30 @@ greater than the number of bits in the result.
 %0 = spirv.BitFieldInsert %base, %insert, %offset, %count : vector<3xi32>, i8, i8
 ```
 """
-function BitFieldInsert(base::Value, insert::Value, offset::Value, count::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitFieldInsert(
+    base::Value,
+    insert::Value,
+    offset::Value,
+    count::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, insert, offset, count, ]
+    operands = Value[base, insert, offset, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitFieldInsert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitFieldInsert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -811,19 +1027,29 @@ greater than the number of bits in the result.
 %0 = spirv.BitFieldSExtract %base, %offset, %count : vector<3xi32>, i8, i8
 ```
 """
-function BitFieldSExtract(base::Value, offset::Value, count::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitFieldSExtract(
+    base::Value,
+    offset::Value,
+    count::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, offset, count, ]
+    operands = Value[base, offset, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitFieldSExtract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitFieldSExtract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -840,19 +1066,29 @@ all be 0.
 %0 = spirv.BitFieldUExtract %base, %offset, %count : vector<3xi32>, i8, i8
 ```
 """
-function BitFieldUExtract(base::Value, offset::Value, count::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitFieldUExtract(
+    base::Value,
+    offset::Value,
+    count::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, offset, count, ]
+    operands = Value[base, offset, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitFieldUExtract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitFieldUExtract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -875,19 +1111,25 @@ n of Base, where Width is the OpTypeInt operand of the Result Type.
 %3 = spirv.BitReverse %1 : vector<4xi32>
 ```
 """
-function BitReverse(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitReverse(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitReverse", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitReverse",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -924,17 +1166,21 @@ ordered bits to the lower-numbered components of L.
 ```
 """
 function Bitcast(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Bitcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Bitcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -955,19 +1201,28 @@ have the same component width as Result Type.
 %2 = spirv.BitwiseAnd %0, %1 : vector<4xi32>
 ```
 """
-function BitwiseAnd(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitwiseAnd(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitwiseAnd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitwiseAnd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -988,19 +1243,28 @@ Results are computed per component, and within each component, per bit.
     %2 = spirv.BitwiseOr %0, %1 : vector<4xi32>
     ```
 """
-function BitwiseOr(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitwiseOr(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitwiseOr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitwiseOr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1021,19 +1285,28 @@ have the same component width as Result Type.
 %2 = spirv.BitwiseXor %0, %1 : vector<4xi32>
 ```
 """
-function BitwiseXor(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function BitwiseXor(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.BitwiseXor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.BitwiseXor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1071,20 +1344,36 @@ spirv.BranchConditional %condition, ^true_branch, ^false_branch
 spirv.BranchConditional %condition, ^true_branch(%0: i32), ^false_branch(%1: i32)
 ```
 """
-function BranchConditional(condition::Value, trueTargetOperands::Vector{Value}, falseTargetOperands::Vector{Value}; branch_weights=nothing, trueTarget::Block, falseTarget::Block, location=Location())
+function BranchConditional(
+    condition::Value,
+    trueTargetOperands::Vector{Value},
+    falseTargetOperands::Vector{Value};
+    branch_weights=nothing,
+    trueTarget::Block,
+    falseTarget::Block,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[condition, trueTargetOperands..., falseTargetOperands..., ]
+    operands = Value[condition, trueTargetOperands..., falseTargetOperands...]
     owned_regions = Region[]
-    successors = Block[trueTarget, falseTarget, ]
+    successors = Block[trueTarget, falseTarget]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([1, length(trueTargetOperands), length(falseTargetOperands), ]))
-    !isnothing(branch_weights) && push!(attributes, NamedAttribute("branch_weights", branch_weights))
-    
-    IR.create_operation(
-        "spirv.BranchConditional", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([1, length(trueTargetOperands), length(falseTargetOperands)]),
+    )
+    !isnothing(branch_weights) &&
+        push!(attributes, NamedAttribute("branch_weights", branch_weights))
+
+    return IR.create_operation(
+        "spirv.BranchConditional",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1102,16 +1391,20 @@ spirv.Branch ^target(%0, %1: i32, f32)
 """
 function Branch(targetOperands::Vector{Value}; target::Block, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[targetOperands..., ]
+    operands = Value[targetOperands...,]
     owned_regions = Region[]
-    successors = Block[target, ]
+    successors = Block[target,]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Branch", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Branch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1133,19 +1426,25 @@ same type.
 %3 = spirv.CL.acos %1 : vector<4xf16>
 ```
 """
-function CL_acos(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_acos(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.acos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.acos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1167,19 +1466,25 @@ same type.
 %3 = spirv.CL.acosh %1 : vector<4xf16>
 ```
 """
-function CL_acosh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_acosh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.acosh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.acosh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1201,19 +1506,25 @@ same type.
 %3 = spirv.CL.asin %1 : vector<4xf16>
 ```
 """
-function CL_asin(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_asin(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.asin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.asin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1235,19 +1546,25 @@ same type.
 %3 = spirv.CL.asinh %1 : vector<4xf16>
 ```
 """
-function CL_asinh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_asinh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.asinh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.asinh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1269,19 +1586,25 @@ same type.
 %3 = spirv.CL.atan2 %0, %1 : vector<4xf16>
 ```
 """
-function CL_atan2(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_atan2(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.atan2", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.atan2",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1303,19 +1626,25 @@ same type.
 %3 = spirv.CL.atan %1 : vector<4xf16>
 ```
 """
-function CL_atan(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_atan(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.atan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.atan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1337,19 +1666,25 @@ same type.
 %3 = spirv.CL.atanh %1 : vector<4xf16>
 ```
 """
-function CL_atanh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_atanh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.atanh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.atanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1369,19 +1704,25 @@ same type.
 %3 = spirv.CL.ceil %1 : vector<3xf16>
 ```
 """
-function CL_ceil(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_ceil(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.ceil", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.ceil",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1401,19 +1742,23 @@ same type.
 %3 = spirv.CL.cos %1 : vector<3xf16>
 ```
 """
-function CL_cos(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_cos(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.cos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.cos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1433,19 +1778,25 @@ same type.
 %3 = spirv.CL.cosh %1 : vector<4xf16>
 ```
 """
-function CL_cosh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_cosh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.cosh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.cosh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1465,19 +1816,23 @@ same type.
 %3 = spirv.CL.erf %1 : vector<3xf16>
 ```
 """
-function CL_erf(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_erf(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.erf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.erf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1499,19 +1854,23 @@ must be of the same type.
 %3 = spirv.CL.exp %1 : vector<3xf16>
 ```
 """
-function CL_exp(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_exp(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.exp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.exp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1533,19 +1892,25 @@ must be of the same type.
 %3 = spirv.CL.fabs %1 : vector<3xf16>
 ```
 """
-function CL_fabs(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_fabs(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.fabs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.fabs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1568,19 +1933,25 @@ must be of the same type.
 %3 = spirv.CL.fmax %0, %1 : vector<3xf16>
 ```
 """
-function CL_fmax(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_fmax(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.fmax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.fmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1601,19 +1972,25 @@ All of the operands, including the Result Type operand, must be of the same type
 %3 = spirv.CL.fmin %0, %1 : vector<3xf16>
 ```
 """
-function CL_fmin(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_fmin(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.fmin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.fmin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1633,19 +2010,25 @@ same type.
 %3 = spirv.CL.floor %1 : vector<3xf16>
 ```
 """
-function CL_floor(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_floor(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.floor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.floor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1665,19 +2048,29 @@ same type.
 %1 = spirv.CL.fma %a, %b, %c : vector<3xf16>
 ```
 """
-function CL_fma(x::Value, y::Value, z::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_fma(
+    x::Value,
+    y::Value,
+    z::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, y, z, ]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.fma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.fma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1697,19 +2090,23 @@ same type.
 %3 = spirv.CL.log %1 : vector<3xf16>
 ```
 """
-function CL_log(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_log(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.log", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.log",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1732,19 +2129,29 @@ or fma.
 %1 = spirv.CL.mix %a, %b, %c : vector<3xf16>
 ```
 """
-function CL_mix(x::Value, y::Value, z::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_mix(
+    x::Value,
+    y::Value,
+    z::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, y, z, ]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.mix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.mix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1764,19 +2171,25 @@ same type.
 %3 = spirv.CL.pow %0, %1 : vector<3xf16>
 ```
 """
-function CL_pow(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_pow(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.pow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.pow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1801,18 +2214,24 @@ when the end of the format string is encountered.
 %0 = spirv.CL.printf %fmt %1, %2  : !spirv.ptr<i8, UniformConstant>, i32, i32 -> i32
 ```
 """
-function CL_printf(format::Value, arguments::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[format, arguments..., ]
+function CL_printf(
+    format::Value, arguments::Vector{Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[format, arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.CL.printf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.printf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1832,19 +2251,25 @@ same type.
 %1 = spirv.CL.rint %1 : vector<3xf16>
 ```
 """
-function CL_rint(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_rint(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.rint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.rint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1864,19 +2289,25 @@ same type.
 %3 = spirv.CL.round %0 : vector<3xf16>
 ```
 """
-function CL_round(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_round(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.round", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.round",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1896,19 +2327,25 @@ same type.
 %3 = spirv.CL.rsqrt %1 : vector<3xf16>
 ```
 """
-function CL_rsqrt(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_rsqrt(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.rsqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.rsqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1930,19 +2367,25 @@ must be of the same type.
 %3 = spirv.CL.s_abs %1 : vector<3xi16>
 ```
 """
-function CL_s_abs(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_s_abs(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.s_abs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.s_abs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1962,19 +2405,25 @@ All of the operands, including the Result Type operand, must be of the same type
 %3 = spirv.CL.s_max %0, %1 : vector<3xi16>
 ```
 """
-function CL_s_max(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_s_max(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.s_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.s_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1994,19 +2443,25 @@ All of the operands, including the Result Type operand, must be of the same type
 %3 = spirv.CL.s_min %0, %1 : vector<3xi16>
 ```
 """
-function CL_s_min(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_s_min(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.s_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.s_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2026,19 +2481,23 @@ same type.
 %3 = spirv.CL.sin %1 : vector<3xf16>
 ```
 """
-function CL_sin(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_sin(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.sin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.sin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2058,19 +2517,25 @@ same type.
 %3 = spirv.CL.sinh %1 : vector<4xf16>
 ```
 """
-function CL_sinh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_sinh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.sinh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.sinh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2090,19 +2555,25 @@ same type.
 %3 = spirv.CL.sqrt %1 : vector<3xf16>
 ```
 """
-function CL_sqrt(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_sqrt(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.sqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.sqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2122,19 +2593,23 @@ same type.
 %3 = spirv.CL.tan %1 : vector<4xf16>
 ```
 """
-function CL_tan(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_tan(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.tan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.tan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2154,19 +2629,25 @@ same type.
 %3 = spirv.CL.tanh %1 : vector<3xf16>
 ```
 """
-function CL_tanh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_tanh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.tanh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.tanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2186,19 +2667,25 @@ All of the operands, including the Result Type operand, must be of the same type
 %3 = spirv.CL.u_max %0, %1 : vector<3xi16>
 ```
 """
-function CL_u_max(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_u_max(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.u_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.u_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2218,19 +2705,25 @@ All of the operands, including the Result Type operand, must be of the same type
 %3 = spirv.CL.u_min %0, %1 : vector<3xi16>
 ```
 """
-function CL_u_min(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function CL_u_min(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.CL.u_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CL.u_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2269,18 +2762,24 @@ two Constituent operands.
     !spirv.struct<(vector<3xf32>, !spirv.array<4xf32>, !spirv.struct<(f32)>)>
 ```
 """
-function CompositeConstruct(constituents::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[constituents..., ]
+function CompositeConstruct(
+    constituents::Vector{Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[constituents...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.CompositeConstruct", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.CompositeConstruct",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2313,18 +2812,24 @@ composite-extract-op ::= ssa-id `=` `spirv.CompositeExtract` ssa-use
 %2 = spirv.CompositeExtract %1[1 : i32] : !spirv.array<4x!spirv.array<4xf32>>
 ```
 """
-function CompositeExtract(composite::Value; component::IR.Type, indices, location=Location())
-    op_ty_results = IR.Type[component, ]
-    operands = Value[composite, ]
+function CompositeExtract(
+    composite::Value; component::IR.Type, indices, location=Location()
+)
+    op_ty_results = IR.Type[component,]
+    operands = Value[composite,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("indices", indices), ]
-    
-    IR.create_operation(
-        "spirv.CompositeExtract", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("indices", indices),]
+
+    return IR.create_operation(
+        "spirv.CompositeExtract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2357,18 +2862,24 @@ composite-insert-op ::= ssa-id `=` `spirv.CompositeInsert` ssa-use, ssa-use
 %0 = spirv.CompositeInsert %object, %composite[1 : i32] : f32 into !spirv.array<4xf32>
 ```
 """
-function CompositeInsert(object::Value, composite::Value; result::IR.Type, indices, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[object, composite, ]
+function CompositeInsert(
+    object::Value, composite::Value; result::IR.Type, indices, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[object, composite]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("indices", indices), ]
-    
-    IR.create_operation(
-        "spirv.CompositeInsert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("indices", indices),]
+
+    return IR.create_operation(
+        "spirv.CompositeInsert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2408,17 +2919,21 @@ spirv.Constant-op ::= ssa-id `=` `spirv.Constant` attribute-value
 TODO: support constant structs
 """
 function Constant(; constant::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[constant, ]
+    op_ty_results = IR.Type[constant,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "spirv.Constant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "spirv.Constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2457,18 +2972,28 @@ from that OpControlBarrier.
 spirv.ControlBarrier <Workgroup>, <Device>, <Acquire|UniformMemory>
 ```
 """
-function ControlBarrier(; execution_scope, memory_scope, memory_semantics, location=Location())
+function ControlBarrier(;
+    execution_scope, memory_scope, memory_semantics, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("memory_scope", memory_scope), NamedAttribute("memory_semantics", memory_semantics), ]
-    
-    IR.create_operation(
-        "spirv.ControlBarrier", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("memory_semantics", memory_semantics),
+    ]
+
+    return IR.create_operation(
+        "spirv.ControlBarrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2490,17 +3015,21 @@ Results are computed per component.
 ```
 """
 function ConvertFToS(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertFToS", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertFToS",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2523,17 +3052,21 @@ Results are computed per component.
 ```
 """
 function ConvertFToU(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertFToU", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertFToU",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2556,17 +3089,21 @@ For same bit width Pointer and Result Type, this is the same as OpBitcast.
 ```
 """
 function ConvertPtrToU(pointer::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[pointer, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertPtrToU", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertPtrToU",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2588,17 +3125,21 @@ Results are computed per component.
 ```
 """
 function ConvertSToF(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertSToF", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertSToF",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2620,17 +3161,21 @@ Results are computed per component.
 ```
 """
 function ConvertUToF(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertUToF", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertUToF",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2654,17 +3199,21 @@ For same-width Integer Value and Result Type, this is the same as OpBitcast.
 ```
 """
 function ConvertUToPtr(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ConvertUToPtr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ConvertUToPtr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2697,22 +3246,37 @@ copy-memory-op ::= `spirv.CopyMemory ` storage-class ssa-use
 spirv.CopyMemory \"Function\" %0, \"Function\" %1 : f32
 ```
 """
-function CopyMemory(target::Value, source::Value; memory_access=nothing, alignment=nothing, source_memory_access=nothing, source_alignment=nothing, location=Location())
+function CopyMemory(
+    target::Value,
+    source::Value;
+    memory_access=nothing,
+    alignment=nothing,
+    source_memory_access=nothing,
+    source_alignment=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[target, source, ]
+    operands = Value[target, source]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(memory_access) && push!(attributes, NamedAttribute("memory_access", memory_access))
+    !isnothing(memory_access) &&
+        push!(attributes, NamedAttribute("memory_access", memory_access))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    !isnothing(source_memory_access) && push!(attributes, NamedAttribute("source_memory_access", source_memory_access))
-    !isnothing(source_alignment) && push!(attributes, NamedAttribute("source_alignment", source_alignment))
-    
-    IR.create_operation(
-        "spirv.CopyMemory", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(source_memory_access) &&
+        push!(attributes, NamedAttribute("source_memory_access", source_memory_access))
+    !isnothing(source_alignment) &&
+        push!(attributes, NamedAttribute("source_alignment", source_alignment))
+
+    return IR.create_operation(
+        "spirv.CopyMemory",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2731,17 +3295,21 @@ type must be Result Type.
 ```
 """
 function Dot(vector1::Value, vector2::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector1, vector2, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector1, vector2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Dot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Dot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2777,19 +3345,32 @@ Memory must be a valid memory Scope.
                        !spirv.ptr<f32, StorageBuffer>
 ```
 """
-function EXT_AtomicFAdd(pointer::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, memory_scope, semantics, location=Location())
+function EXT_AtomicFAdd(
+    pointer::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    memory_scope,
+    semantics,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, value, ]
+    operands = Value[pointer, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics), ]
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope), NamedAttribute("semantics", semantics)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.EXT.AtomicFAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.EXT.AtomicFAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2807,18 +3388,24 @@ have the same value.
 %2 = spirv.EXT.ConstantCompositeReplicate [dense<[1, 2]> : vector<2xi32>] : !spirv.array<2 x vector<2xi32>>
 ```
 """
-function EXT_ConstantCompositeReplicate(; replicated_constant::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[replicated_constant, ]
+function EXT_ConstantCompositeReplicate(;
+    replicated_constant::IR.Type, value, location=Location()
+)
+    op_ty_results = IR.Type[replicated_constant,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "spirv.EXT.ConstantCompositeReplicate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "spirv.EXT.ConstantCompositeReplicate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2862,19 +3449,29 @@ spirv.EmitMeshTasksEXT %x, %y, %z : i32, i32, i32
 spirv.EmitMeshTasksEXT %x, %x, %z, %payload : i32, i32, i32, !spirv.ptr<i32, TaskPayloadWorkgroupEXT>
 ```
 """
-function EXT_EmitMeshTasks(group_count_x::Value, group_count_y::Value, group_count_z::Value, payload=nothing::Union{Nothing, Value}; location=Location())
+function EXT_EmitMeshTasks(
+    group_count_x::Value,
+    group_count_y::Value,
+    group_count_z::Value,
+    payload=nothing::Union{Nothing,Value};
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[group_count_x, group_count_y, group_count_z, ]
+    operands = Value[group_count_x, group_count_y, group_count_z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(payload) && push!(operands, payload)
-    
-    IR.create_operation(
-        "spirv.EXT.EmitMeshTasks", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.EXT.EmitMeshTasks",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2902,18 +3499,24 @@ This instruction is only valid in the MeshEXT Execution Model.
 spirv.SetMeshOutputsEXT %vcount, %pcount : i32, i32
 ```
 """
-function EXT_SetMeshOutputs(vertex_count::Value, primitive_count::Value; location=Location())
+function EXT_SetMeshOutputs(
+    vertex_count::Value, primitive_count::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[vertex_count, primitive_count, ]
+    operands = Value[vertex_count, primitive_count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.EXT.SetMeshOutputs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.EXT.SetMeshOutputs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2932,18 +3535,28 @@ spirv.EXT.SpecConstantCompositeReplicate @scc_splat_array_of_i32 (@sc_i32_1) : !
 spirv.EXT.SpecConstantCompositeReplicate @scc_splat_struct_of_i32 (@sc_i32_1) : !spirv.struct<(i32, i32, i32)>
 ```
 """
-function EXT_SpecConstantCompositeReplicate(; type, sym_name, constituent, location=Location())
+function EXT_SpecConstantCompositeReplicate(;
+    type, sym_name, constituent, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("type", type), NamedAttribute("sym_name", sym_name), NamedAttribute("constituent", constituent), ]
-    
-    IR.create_operation(
-        "spirv.EXT.SpecConstantCompositeReplicate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("type", type),
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("constituent", constituent),
+    ]
+
+    return IR.create_operation(
+        "spirv.EXT.SpecConstantCompositeReplicate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2964,12 +3577,16 @@ function EmitVertex(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.EmitVertex", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.EmitVertex",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2990,12 +3607,16 @@ function EndPrimitive(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.EndPrimitive", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.EndPrimitive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3045,13 +3666,21 @@ function EntryPoint(; execution_model, fn, interface, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_model", execution_model), NamedAttribute("fn", fn), NamedAttribute("interface", interface), ]
-    
-    IR.create_operation(
-        "spirv.EntryPoint", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("execution_model", execution_model),
+        NamedAttribute("fn", fn),
+        NamedAttribute("interface", interface),
+    ]
+
+    return IR.create_operation(
+        "spirv.EntryPoint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3089,13 +3718,21 @@ function ExecutionMode(; fn, execution_mode, values, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("fn", fn), NamedAttribute("execution_mode", execution_mode), NamedAttribute("values", values), ]
-    
-    IR.create_operation(
-        "spirv.ExecutionMode", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("fn", fn),
+        NamedAttribute("execution_mode", execution_mode),
+        NamedAttribute("values", values),
+    ]
+
+    return IR.create_operation(
+        "spirv.ExecutionMode",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3116,19 +3753,28 @@ Results are computed per component.
 %5 = spirv.FAdd %2, %3 : vector<4xf32>
 ```
 """
-function FAdd(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FAdd(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3151,17 +3797,21 @@ Results are computed per component.
 ```
 """
 function FConvert(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.FConvert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FConvert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3183,19 +3833,28 @@ if Operand 2 is 0.
 %5 = spirv.FDiv %2, %3 : vector<4xf32>
 ```
 """
-function FDiv(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FDiv(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FDiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FDiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3219,19 +3878,28 @@ sign of Operand 2.
 %5 = spirv.FMod %2, %3 : vector<4xf32>
 ```
 """
-function FMod(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FMod(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FMod", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FMod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3252,19 +3920,28 @@ Results are computed per component.
 %5 = spirv.FMul %2, %3 : vector<4xf32>
 ```
 """
-function FMul(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FMul(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3284,19 +3961,25 @@ Results are computed per component.
 %3 = spirv.FNegate %2 : vector<4xf32>
 ```
 """
-function FNegate(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FNegate(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FNegate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FNegate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3318,19 +4001,28 @@ Results are computed per component.
 %5 = spirv.FOrdEqual %2, %3 : vector<4xf32>
 ```
 """
-function FOrdEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3352,19 +4044,28 @@ Results are computed per component.
 %5 = spirv.FOrdGreaterThanEqual %2, %3 : vector<4xf32>
 ```
 """
-function FOrdGreaterThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdGreaterThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdGreaterThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdGreaterThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3386,19 +4087,28 @@ Results are computed per component.
 %5 = spirv.FOrdGreaterThan %2, %3 : vector<4xf32>
 ```
 """
-function FOrdGreaterThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdGreaterThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdGreaterThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdGreaterThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3420,19 +4130,28 @@ Results are computed per component.
 %5 = spirv.FOrdLessThanEqual %2, %3 : vector<4xf32>
 ```
 """
-function FOrdLessThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdLessThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdLessThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdLessThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3454,19 +4173,28 @@ Results are computed per component.
 %5 = spirv.FOrdLessThan %2, %3 : vector<4xf32>
 ```
 """
-function FOrdLessThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdLessThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdLessThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdLessThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3488,19 +4216,28 @@ Results are computed per component.
 %5 = spirv.FOrdNotEqual %2, %3 : vector<4xf32>
 ```
 """
-function FOrdNotEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FOrdNotEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FOrdNotEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FOrdNotEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3524,19 +4261,28 @@ sign of Operand 1.
 %5 = spirv.FRemOp %2, %3 : vector<4xf32>
 ```
 """
-function FRem(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FRem(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FRem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FRem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3557,19 +4303,28 @@ Results are computed per component.
 %5 = spirv.FRemOp %2, %3 : vector<4xf32>
 ```
 """
-function FSub(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FSub(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FSub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FSub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3591,19 +4346,28 @@ Results are computed per component.
 %5 = spirv.FUnordEqual %2, %3 : vector<4xf32>
 ```
 """
-function FUnordEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3625,19 +4389,28 @@ Results are computed per component.
 %5 = spirv.FUnordGreaterThanEqual %2, %3 : vector<4xf32>
 ```
 """
-function FUnordGreaterThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordGreaterThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordGreaterThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordGreaterThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3659,19 +4432,28 @@ Results are computed per component.
 %5 = spirv.FUnordGreaterThan %2, %3 : vector<4xf32>
 ```
 """
-function FUnordGreaterThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordGreaterThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordGreaterThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordGreaterThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3693,19 +4475,28 @@ Results are computed per component.
 %5 = spirv.FUnordLessThanEqual %2, %3 : vector<4xf32>
 ```
 """
-function FUnordLessThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordLessThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordLessThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordLessThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3727,19 +4518,28 @@ Results are computed per component.
 %5 = spirv.FUnordLessThan %2, %3 : vector<4xf32>
 ```
 """
-function FUnordLessThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordLessThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordLessThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordLessThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3761,19 +4561,28 @@ Results are computed per component.
 %5 = spirv.FUnordNotEqual %2, %3 : vector<4xf32>
 ```
 """
-function FUnordNotEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function FUnordNotEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.FUnordNotEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FUnordNotEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3829,21 +4638,39 @@ spirv.func @restrict_pointee(%arg0: !spirv.ptr<!spirv.ptr<i32,
     #spirv.decoration<RestrictPointer> }) -> () \"None\" { ... }
 ```
 """
-function func(; function_type, arg_attrs=nothing, res_attrs=nothing, sym_name, function_control, linkage_attributes=nothing, body::Region, location=Location())
+function func(;
+    function_type,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    sym_name,
+    function_control,
+    linkage_attributes=nothing,
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("function_type", function_type), NamedAttribute("sym_name", sym_name), NamedAttribute("function_control", function_control), ]
+    attributes = NamedAttribute[
+        NamedAttribute("function_type", function_type),
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("function_control", function_control),
+    ]
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    !isnothing(linkage_attributes) && push!(attributes, NamedAttribute("linkage_attributes", linkage_attributes))
-    
-    IR.create_operation(
-        "spirv.func", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(linkage_attributes) &&
+        push!(attributes, NamedAttribute("linkage_attributes", linkage_attributes))
+
+    return IR.create_operation(
+        "spirv.func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3870,21 +4697,32 @@ spirv.FunctionCall @f_void(%arg0) : (i32) ->  ()
 %0 = spirv.FunctionCall @f_iadd(%arg0, %arg1) : (i32, i32) -> i32
 ```
 """
-function FunctionCall(arguments::Vector{Value}; return_value=nothing::Union{Nothing, IR.Type}, callee, arg_attrs=nothing, res_attrs=nothing, location=Location())
+function FunctionCall(
+    arguments::Vector{Value};
+    return_value=nothing::Union{Nothing,IR.Type},
+    callee,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[arguments..., ]
+    operands = Value[arguments...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("callee", callee), ]
+    attributes = NamedAttribute[NamedAttribute("callee", callee),]
     !isnothing(return_value) && push!(op_ty_results, return_value)
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    
-    IR.create_operation(
-        "spirv.FunctionCall", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.FunctionCall",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3909,19 +4747,25 @@ per component.
 %3 = spirv.GL.Acos %1 : vector<3xf16>
 ```
 """
-function GL_Acos(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Acos(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Acos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Acos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3944,19 +4788,25 @@ per component.
 %3 = spirv.GL.Acosh %1 : vector<3xf16>
 ```
 """
-function GL_Acosh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Acosh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Acosh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Acosh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3981,19 +4831,25 @@ per component.
 %3 = spirv.GL.Asin %1 : vector<3xf16>
 ```
 """
-function GL_Asin(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Asin(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Asin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Asin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4015,19 +4871,25 @@ per component.
 %3 = spirv.GL.Asinh %1 : vector<3xf16>
 ```
 """
-function GL_Asinh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Asinh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Asinh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Asinh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4052,19 +4914,25 @@ per component.
 %3 = spirv.GL.Atan %1 : vector<3xf16>
 ```
 """
-function GL_Atan(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Atan(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Atan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Atan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4087,19 +4955,25 @@ per component.
 %3 = spirv.GL.Atanh %1 : vector<3xf16>
 ```
 """
-function GL_Atanh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Atanh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Atanh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Atanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4122,19 +4996,25 @@ per component.
 %3 = spirv.GL.Ceil %1 : vector<3xf16>
 ```
 """
-function GL_Ceil(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Ceil(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Ceil", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Ceil",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4156,19 +5036,23 @@ per component.
 %3 = spirv.GL.Cos %1 : vector<3xf16>
 ```
 """
-function GL_Cos(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Cos(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Cos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Cos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4190,19 +5074,25 @@ per component.
 %3 = spirv.GL.Cosh %1 : vector<3xf16>
 ```
 """
-function GL_Cosh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Cosh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Cosh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Cosh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4228,19 +5118,25 @@ Result Type and the type of all operands must be the same type.
 %3 = spirv.GL.Cross %0, %1 : vector<3xf16>
 ```
 """
-function GL_Cross(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Cross(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Cross", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Cross",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4259,19 +5155,25 @@ Result Type must be a scalar of the same type as the component type of the opera
 %2 = spirv.GL.Distance %0, %1 : vector<3xf32>, vector<3xf32> -> f32
 ```
 """
-function GL_Distance(p0::Value, p1::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Distance(
+    p0::Value, p1::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[p0, p1, ]
+    operands = Value[p0, p1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Distance", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Distance",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4298,19 +5200,25 @@ per component.
 %3 = spirv.GL.Exp2 %1 : vector<3xf16>
 ```
 """
-function GL_Exp2(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Exp2(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Exp2", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Exp2",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4332,19 +5240,23 @@ computed per component.\";
 %3 = spirv.GL.Exp %1 : vector<3xf16>
 ```
 """
-function GL_Exp(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Exp(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Exp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Exp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4366,19 +5278,25 @@ per component.
 %3 = spirv.GL.FAbs %1 : vector<3xf16>
 ```
 """
-function GL_FAbs(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FAbs(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FAbs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FAbs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4408,17 +5326,21 @@ fclamp-op ::= ssa-id `=` `spirv.GL.FClamp` ssa-use, ssa-use, ssa-use `:`
 ```
 """
 function GL_FClamp(x::Value, y::Value, z::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[x, y, z, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.FClamp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FClamp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4441,19 +5363,25 @@ type. Results are computed per component.
 %3 = spirv.GL.FMax %0, %1 : vector<3xf16>
 ```
 """
-function GL_FMax(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FMax(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4476,19 +5404,25 @@ computed per component.
 %3 = spirv.GL.FMin %0, %1 : vector<3xf16>
 ```
 """
-function GL_FMin(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FMin(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4510,19 +5444,29 @@ Result Type and the type of all operands must be the same type. Results are comp
 %0 = spirv.GL.FMix %x : vector<4xf32>, %y : vector<4xf32>, %a : vector<4xf32> -> vector<4xf32>
 ```
 """
-function GL_FMix(x::Value, y::Value, a::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FMix(
+    x::Value,
+    y::Value,
+    a::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, y, a, ]
+    operands = Value[x, y, a]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FMix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FMix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4544,19 +5488,25 @@ per component.
 %3 = spirv.GL.FSign %1 : vector<3xf16>
 ```
 """
-function GL_FSign(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FSign(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FSign", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FSign",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4571,19 +5521,25 @@ integer vector types. Result Type and operand types must have the
 same number of components with the same component width. Results are
 computed per component.
 """
-function GL_FindILsb(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FindILsb(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FindILsb", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FindILsb",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4601,19 +5557,25 @@ computed per component.
 
 This instruction is currently limited to 32-bit width components.
 """
-function GL_FindSMsb(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FindSMsb(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FindSMsb", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FindSMsb",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4630,19 +5592,25 @@ computed per component.
 
 This instruction is currently limited to 32-bit width components.
 """
-function GL_FindUMsb(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_FindUMsb(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.FindUMsb", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FindUMsb",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4665,19 +5633,25 @@ per component.
 %3 = spirv.GL.Floor %1 : vector<3xf16>
 ```
 """
-function GL_Floor(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Floor(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Floor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Floor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4717,17 +5691,21 @@ fma-op ::= ssa-id `=` `spirv.GL.Fma` ssa-use, ssa-use, ssa-use `:`
 ```
 """
 function GL_Fma(x::Value, y::Value, z::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[x, y, z, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.Fma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Fma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4753,19 +5731,25 @@ Result Type and the type of x must be the same type. Results are computed per co
 %result = spirv.GL.Sqrt %x : vector<3xf16>
 ```
 """
-function GL_Fract(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Fract(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Fract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Fract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4798,17 +5782,21 @@ floating-point.
 ```
 """
 function GL_FrexpStruct(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.FrexpStruct", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.FrexpStruct",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4830,19 +5818,25 @@ per component.
 %3 = spirv.GL.InverseSqrt %1 : vector<3xf16>
 ```
 """
-function GL_InverseSqrt(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_InverseSqrt(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.InverseSqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.InverseSqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4880,19 +5874,25 @@ component.
 %y = spirv.GL.Ldexp %x : vector<3xf32>, %exp : vector<3xi32> -> vector<3xf32>
 ```
 """
-function GL_Ldexp(x::Value, exp::Value; y=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Ldexp(
+    x::Value, exp::Value; y=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, exp, ]
+    operands = Value[x, exp]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(y) && push!(op_ty_results, y)
-    
-    IR.create_operation(
-        "spirv.GL.Ldexp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Ldexp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4912,19 +5912,25 @@ Result Type must be a scalar of the same type as the component type of x.
 %3 = spirv.GL.Length %1 : f32 -> f32
 ```
 """
-function GL_Length(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Length(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Length", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Length",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4953,19 +5959,25 @@ per component.
 %3 = spirv.GL.Log2 %1 : vector<3xf16>
 ```
 """
-function GL_Log2(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Log2(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Log2", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Log2",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4988,19 +6000,23 @@ per component.
 %3 = spirv.GL.Log %1 : vector<3xf16>
 ```
 """
-function GL_Log(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Log(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Log", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Log",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5020,19 +6036,25 @@ Result Type and the type of x must be the same type.
 %3 = spirv.GL.Normalize %1 : vector<4xf16>
 ```
 """
-function GL_Normalize(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Normalize(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Normalize", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Normalize",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5057,19 +6079,25 @@ Result Type must be a 32-bit integer type.
 %1 = spirv.GL.PackHalf2x16 %0 : vector<2xf32> -> i32
 ```
 """
-function GL_PackHalf2x16(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_PackHalf2x16(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.PackHalf2x16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.PackHalf2x16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5093,19 +6121,25 @@ computed per component.
 %3 = spirv.GL.Pow %0, %1 : vector<3xf16>
 ```
 """
-function GL_Pow(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Pow(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Pow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Pow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5129,19 +6163,25 @@ Result Type and the type of all operands must be the same type.
 %3 = spirv.GL.Reflect %0, %1 : vector<3xf32>
 ```
 """
-function GL_Reflect(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Reflect(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Reflect", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Reflect",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5165,19 +6205,25 @@ per component.
 %3 = spirv.GL.RoundEven %1 : vector<3xf16>
 ```
 """
-function GL_RoundEven(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_RoundEven(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.RoundEven", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.RoundEven",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5202,19 +6248,25 @@ per component.
 %3 = spirv.GL.Round %1 : vector<3xf16>
 ```
 """
-function GL_Round(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Round(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Round", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Round",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5235,19 +6287,25 @@ with the same component width. Results are computed per component.
 %3 = spirv.GL.SAbs %1 : vector<3xi16>
 ```
 """
-function GL_SAbs(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_SAbs(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.SAbs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.SAbs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5276,17 +6334,21 @@ uclamp-op ::= ssa-id `=` `spirv.GL.UClamp` ssa-use, ssa-use, ssa-use `:`
 ```
 """
 function GL_SClamp(x::Value, y::Value, z::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[x, y, z, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.SClamp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.SClamp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5308,19 +6370,25 @@ component.
 %3 = spirv.GL.SMax %0, %1 : vector<3xi16>
 ```
 """
-function GL_SMax(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_SMax(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.SMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.SMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5342,19 +6410,25 @@ component.
 %3 = spirv.GL.SMin %0, %1 : vector<3xi16>
 ```
 """
-function GL_SMin(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_SMin(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.SMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.SMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5375,19 +6449,25 @@ with the same component width. Results are computed per component.
 %3 = spirv.GL.SSign %1 : vector<3xi16>
 ```
 """
-function GL_SSign(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_SSign(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.SSign", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.SSign",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5409,19 +6489,23 @@ per component.
 %3 = spirv.GL.Sin %1 : vector<3xf16>
 ```
 """
-function GL_Sin(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Sin(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Sin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Sin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5443,19 +6527,25 @@ per component.
 %3 = spirv.GL.Sinh %1 : vector<3xf16>
 ```
 """
-function GL_Sinh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Sinh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Sinh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Sinh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5477,19 +6567,25 @@ per component.
 %3 = spirv.GL.Sqrt %1 : vector<3xf16>
 ```
 """
-function GL_Sqrt(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Sqrt(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Sqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Sqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5511,19 +6607,23 @@ per component.
 %3 = spirv.GL.Tan %1 : vector<3xf16>
 ```
 """
-function GL_Tan(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Tan(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Tan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Tan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5545,19 +6645,25 @@ per component.
 %3 = spirv.GL.Tanh %1 : vector<3xf16>
 ```
 """
-function GL_Tanh(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_Tanh(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.Tanh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.Tanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5586,17 +6692,21 @@ uclamp-op ::= ssa-id `=` `spirv.GL.UClamp` ssa-use, ssa-use, ssa-use `:`
 ```
 """
 function GL_UClamp(x::Value, y::Value, z::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[x, y, z, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[x, y, z]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.UClamp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.UClamp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5618,19 +6728,25 @@ component.
 %3 = spirv.GL.UMax %0, %1 : vector<3xi16>
 ```
 """
-function GL_UMax(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_UMax(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.UMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.UMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5652,19 +6768,25 @@ component.
 %3 = spirv.GL.UMin %0, %1 : vector<3xi16>
 ```
 """
-function GL_UMin(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function GL_UMin(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GL.UMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.UMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5694,17 +6816,21 @@ Result Type must be a vector of 2 components whose type is 32-bit floating point
 ```
 """
 function GL_UnpackHalf2x16(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GL.UnpackHalf2x16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GL.UnpackHalf2x16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5731,17 +6857,21 @@ Workgroup, CrossWorkgroup, or Function.
 ```
 """
 function GenericCastToPtrExplicit(pointer::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[pointer, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GenericCastToPtrExplicit", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GenericCastToPtrExplicit",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5765,17 +6895,21 @@ Result Type and Pointer must point to the same type.
 ```
 """
 function GenericCastToPtr(pointer::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[pointer, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.GenericCastToPtr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GenericCastToPtr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5819,24 +6953,42 @@ spirv.GlobalVariable @var2 bind(1, 2) : !spirv.ptr<f32, Uniform>
 spirv.GlobalVariable @var3 built_in(\"GlobalInvocationId\") : !spirv.ptr<vector<3xi32>, Input>
 ```
 """
-function GlobalVariable(; type, sym_name, initializer=nothing, location_=nothing, binding=nothing, descriptor_set=nothing, builtin=nothing, linkage_attributes=nothing, location=Location())
+function GlobalVariable(;
+    type,
+    sym_name,
+    initializer=nothing,
+    location_=nothing,
+    binding=nothing,
+    descriptor_set=nothing,
+    builtin=nothing,
+    linkage_attributes=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("type", type), NamedAttribute("sym_name", sym_name), ]
+    attributes = NamedAttribute[
+        NamedAttribute("type", type), NamedAttribute("sym_name", sym_name)
+    ]
     !isnothing(initializer) && push!(attributes, NamedAttribute("initializer", initializer))
     !isnothing(location_) && push!(attributes, NamedAttribute("location", location_))
     !isnothing(binding) && push!(attributes, NamedAttribute("binding", binding))
-    !isnothing(descriptor_set) && push!(attributes, NamedAttribute("descriptor_set", descriptor_set))
+    !isnothing(descriptor_set) &&
+        push!(attributes, NamedAttribute("descriptor_set", descriptor_set))
     !isnothing(builtin) && push!(attributes, NamedAttribute("builtin", builtin))
-    !isnothing(linkage_attributes) && push!(attributes, NamedAttribute("linkage_attributes", linkage_attributes))
-    
-    IR.create_operation(
-        "spirv.GlobalVariable", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(linkage_attributes) &&
+        push!(attributes, NamedAttribute("linkage_attributes", linkage_attributes))
+
+    return IR.create_operation(
+        "spirv.GlobalVariable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5872,19 +7024,29 @@ same for all invocations in the group.
   vector<4xf32>, vector<3xi32>
 ```
 """
-function GroupBroadcast(value::Value, localid::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupBroadcast(
+    value::Value,
+    localid::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, localid, ]
+    operands = Value[value, localid]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupBroadcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupBroadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5911,19 +7073,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupFAdd <Workgroup> <Reduce> %value : f32
 ```
 """
-function GroupFAdd(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupFAdd(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupFAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupFAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5950,19 +7125,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupFMax <Workgroup> <Reduce> %value : f32
 ```
 """
-function GroupFMax(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupFMax(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupFMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupFMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -5989,19 +7177,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupFMin <Workgroup> <Reduce> %value : f32
 ```
 """
-function GroupFMin(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupFMin(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupFMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupFMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6029,19 +7230,32 @@ The type of \'X\' must be the same as \'Result Type\'.
 %0 = spirv.KHR.GroupFMul <Workgroup> <Reduce> %value : f32
 ```
 """
-function KHR_GroupFMul(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function KHR_GroupFMul(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.KHR.GroupFMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.GroupFMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6068,19 +7282,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupIAdd <Workgroup> <Reduce> %value : i32
 ```
 """
-function GroupIAdd(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupIAdd(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupIAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupIAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6107,19 +7334,32 @@ The type of \'X\' must be the same as \'Result Type\'.
 %0 = spirv.KHR.GroupIMul <Workgroup> <Reduce> %value : i32
 ```
 """
-function KHR_GroupIMul(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function KHR_GroupIMul(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.KHR.GroupIMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.GroupIMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6150,19 +7390,28 @@ all dynamic instances that are program-ordered before X\'.
 %1 = spirv.GroupNonUniformAllEqual <Subgroup> %vector_value : vector<4xf32>, i1
 ```
 """
-function GroupNonUniformAllEqual(value::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformAllEqual(
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformAllEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformAllEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6189,19 +7438,28 @@ all dynamic instances that are program-ordered before X\'.
 %0 = spirv.GroupNonUniformAll \"Subgroup\" %predicate : i1
 ```
 """
-function GroupNonUniformAll(predicate::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformAll(
+    predicate::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, ]
+    operands = Value[predicate,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformAll", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformAll",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6228,19 +7486,28 @@ all dynamic instances that are program-ordered before X\'.
 %0 = spirv.GroupNonUniformAny \"Subgroup\" %predicate : i1
 ```
 """
-function GroupNonUniformAny(predicate::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformAny(
+    predicate::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, ]
+    operands = Value[predicate,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformAny", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformAny",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6275,18 +7542,27 @@ all dynamic instances that are program-ordered before X\'.
 %count = spirv.GroupNonUniformBallotBitCount <Subgroup> <Reduce> %val : vector<4xi32> -> i32
 ```
 """
-function GroupNonUniformBallotBitCount(value::Value; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBallotBitCount(
+    value::Value; result::IR.Type, execution_scope, group_operation, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBallotBitCount", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBallotBitCount",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6316,18 +7592,24 @@ to represent all bits of the group invocations.
 %0 = spirv.GroupNonUniformBallotFindLSB <Subgroup> %vector : vector<4xi32>, i32
 ```
 """
-function GroupNonUniformBallotFindLSB(value::Value; result::IR.Type, execution_scope, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBallotFindLSB(
+    value::Value; result::IR.Type, execution_scope, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBallotFindLSB", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBallotFindLSB",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6357,18 +7639,24 @@ to represent all bits of the group invocations.
 %0 = spirv.GroupNonUniformBallotFindMSB <Subgroup> %vector : vector<4xi32>, i32
 ```
 """
-function GroupNonUniformBallotFindMSB(value::Value; result::IR.Type, execution_scope, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBallotFindMSB(
+    value::Value; result::IR.Type, execution_scope, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBallotFindMSB", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBallotFindMSB",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6393,18 +7681,24 @@ Predicate must be a Boolean type.
 %0 = spirv.GroupNonUniformBallot <Subgroup> %predicate : vector<4xi32>
 ```
 """
-function GroupNonUniformBallot(predicate::Value; result::IR.Type, execution_scope, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[predicate, ]
+function GroupNonUniformBallot(
+    predicate::Value; result::IR.Type, execution_scope, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[predicate,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBallot", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBallot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6439,19 +7733,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformBitwiseAnd(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBitwiseAnd(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBitwiseAnd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBitwiseAnd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6486,19 +7794,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformBitwiseOr(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBitwiseOr(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBitwiseOr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBitwiseOr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6533,19 +7855,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformBitwiseXor(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformBitwiseXor(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBitwiseXor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBitwiseXor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6578,19 +7914,29 @@ greater than or equal to the size of the group.
   vector<4xf32>, i32
 ```
 """
-function GroupNonUniformBroadcast(value::Value, id::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformBroadcast(
+    value::Value,
+    id::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, id, ]
+    operands = Value[value, id]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformBroadcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformBroadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6607,19 +7953,25 @@ Execution must be Workgroup or Subgroup Scope.
 %0 = spirv.GroupNonUniformElect : i1
 ```
 """
-function GroupNonUniformElect(; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformElect(;
+    result=nothing::Union{Nothing,IR.Type}, execution_scope, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformElect", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformElect",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -6655,19 +8007,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformFAdd <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xf32>, i32 -> vector<4xf32>
 ```
 """
-function GroupNonUniformFAdd(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformFAdd(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformFAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformFAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6706,19 +8072,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformFMax <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xf32>, i32 -> vector<4xf32>
 ```
 """
-function GroupNonUniformFMax(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformFMax(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformFMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformFMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6757,19 +8137,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformFMin <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xf32>, i32 -> vector<4xf32>
 ```
 """
-function GroupNonUniformFMin(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformFMin(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformFMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformFMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6805,19 +8199,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformFMul <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xf32>, i32 -> vector<4xf32>
 ```
 """
-function GroupNonUniformFMul(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformFMul(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformFMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformFMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6851,19 +8259,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformIAdd <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformIAdd(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformIAdd(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformIAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformIAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6897,19 +8319,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformIMul <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformIMul(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformIMul(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformIMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformIMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6944,19 +8380,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi1>, i32 -> vector<4xi1>
 ```
 """
-function GroupNonUniformLogicalAnd(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformLogicalAnd(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformLogicalAnd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformLogicalAnd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -6991,19 +8441,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi1>, i32 -> vector<4xi1>
 ```
 """
-function GroupNonUniformLogicalOr(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformLogicalOr(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformLogicalOr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformLogicalOr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7038,19 +8502,33 @@ executing this instruction results in undefined behavior.
        %vector cluster_size(%four) : vector<4xi1>, i32 -> vector<4xi1>
 ```
 """
-function GroupNonUniformLogicalXor(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformLogicalXor(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformLogicalXor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformLogicalXor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7098,20 +8576,31 @@ SubGroupSize, executing this instruction results in undefined behavior.
      clustersize(%four) : f32, i32, i32 -> f32
 ```
 """
-function GroupNonUniformRotateKHR(value::Value, delta::Value, cluster_size=nothing::Union{Nothing, Value}; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformRotateKHR(
+    value::Value,
+    delta::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, delta, ]
+    operands = Value[value, delta]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(cluster_size) && push!(operands, cluster_size)
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformRotateKHR", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformRotateKHR",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7145,19 +8634,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformSMax <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformSMax(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformSMax(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformSMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformSMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7191,19 +8694,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformSMin <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformSMin(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformSMin(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformSMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformSMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7232,19 +8749,29 @@ invocation or greater than or equal to the size of the group.
 %0 = spirv.GroupNonUniformShuffleDown <Subgroup> %val, %delta : f32, i32
 ```
 """
-function GroupNonUniformShuffleDown(value::Value, delta::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformShuffleDown(
+    value::Value,
+    delta::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, delta, ]
+    operands = Value[value, delta]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformShuffleDown", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformShuffleDown",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7271,19 +8798,29 @@ greater than or equal to the size of the group.
 %0 = spirv.GroupNonUniformShuffle <Subgroup> %val, %id : f32, i32
 ```
 """
-function GroupNonUniformShuffle(value::Value, id::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformShuffle(
+    value::Value,
+    id::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, id, ]
+    operands = Value[value, id]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformShuffle", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformShuffle",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7311,19 +8848,29 @@ the selected lane is inactive.
 %0 = spirv.GroupNonUniformShuffleUp <Subgroup> %val, %delta : f32, i32
 ```
 """
-function GroupNonUniformShuffleUp(value::Value, delta::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformShuffleUp(
+    value::Value,
+    delta::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, delta, ]
+    operands = Value[value, delta]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformShuffleUp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformShuffleUp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7351,19 +8898,29 @@ equal to the size of the group.
 %0 = spirv.GroupNonUniformShuffleXor <Subgroup> %val, %mask : f32, i32
 ```
 """
-function GroupNonUniformShuffleXor(value::Value, mask::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, location=Location())
+function GroupNonUniformShuffleXor(
+    value::Value,
+    mask::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, mask, ]
+    operands = Value[value, mask]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), ]
+    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformShuffleXor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformShuffleXor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7398,19 +8955,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformUMax <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformUMax(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformUMax(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformUMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformUMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7445,19 +9016,33 @@ executing this instruction results in undefined behavior.
 %1 = spirv.GroupNonUniformUMin <Subgroup> <ClusteredReduce> %vector cluster_size(%four) : vector<4xi32>, i32 -> vector<4xi32>
 ```
 """
-function GroupNonUniformUMin(value::Value, cluster_size=nothing::Union{Nothing, Value}; result::IR.Type, execution_scope, group_operation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, ]
+function GroupNonUniformUMin(
+    value::Value,
+    cluster_size=nothing::Union{Nothing,Value};
+    result::IR.Type,
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(cluster_size) && push!(operands, cluster_size)
-    
-    IR.create_operation(
-        "spirv.GroupNonUniformUMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupNonUniformUMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7485,19 +9070,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupSMax <Workgroup> <Reduce> %value : i32
 ```
 """
-function GroupSMax(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupSMax(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupSMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupSMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7525,19 +9123,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupSMin <Workgroup> <Reduce> %value : i32
 ```
 """
-function GroupSMin(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupSMin(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupSMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupSMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7564,19 +9175,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupUMax <Workgroup> <Reduce> %value : i32
 ```
 """
-function GroupUMax(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupUMax(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupUMax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupUMax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7604,19 +9228,32 @@ The type of X must be the same as Result Type.
 %0 = spirv.GroupUMin <Workgroup> <Reduce> %value : i32
 ```
 """
-function GroupUMin(x::Value; result=nothing::Union{Nothing, IR.Type}, execution_scope, group_operation, location=Location())
+function GroupUMin(
+    x::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    execution_scope,
+    group_operation,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
+    operands = Value[x,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("group_operation", group_operation), ]
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("group_operation", group_operation),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.GroupUMin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.GroupUMin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7650,17 +9287,21 @@ the component width, and 0 otherwise.
 ```
 """
 function IAddCarry(operand1::Value, operand2::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand1, operand2, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.IAddCarry", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IAddCarry",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7687,19 +9328,28 @@ Results are computed per component.
 
 ```
 """
-function IAdd(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function IAdd(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.IAdd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7721,19 +9371,28 @@ Results are computed per component.
 %5 = spirv.IEqual %2, %3 : vector<4xi32>
 ```
 """
-function IEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function IEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.IEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7760,19 +9419,28 @@ Results are computed per component.
 
 ```
 """
-function IMul(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function IMul(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.IMul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IMul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -7800,18 +9468,28 @@ instructions). If `Semantics` is `None`, `Memory` is ignored.
 spirv.ControlBarrierArrive <Workgroup> <Device> <Acquire|UniformMemory>
 ```
 """
-function INTEL_ControlBarrierArrive(; execution_scope, memory_scope, memory_semantics, location=Location())
+function INTEL_ControlBarrierArrive(;
+    execution_scope, memory_scope, memory_semantics, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("memory_scope", memory_scope), NamedAttribute("memory_semantics", memory_semantics), ]
-    
-    IR.create_operation(
-        "spirv.INTEL.ControlBarrierArrive", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("memory_semantics", memory_semantics),
+    ]
+
+    return IR.create_operation(
+        "spirv.INTEL.ControlBarrierArrive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7842,18 +9520,28 @@ instructions). If `Semantics` is `None`, `Memory` is ignored.
 spirv.ControlBarrierWait <Workgroup> <Device> <Acquire|UniformMemory>
 ```
 """
-function INTEL_ControlBarrierWait(; execution_scope, memory_scope, memory_semantics, location=Location())
+function INTEL_ControlBarrierWait(;
+    execution_scope, memory_scope, memory_semantics, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("execution_scope", execution_scope), NamedAttribute("memory_scope", memory_scope), NamedAttribute("memory_semantics", memory_semantics), ]
-    
-    IR.create_operation(
-        "spirv.INTEL.ControlBarrierWait", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("execution_scope", execution_scope),
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("memory_semantics", memory_semantics),
+    ]
+
+    return IR.create_operation(
+        "spirv.INTEL.ControlBarrierWait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7877,17 +9565,21 @@ Results are computed per component.
 ```
 """
 function INTEL_ConvertBF16ToF(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.INTEL.ConvertBF16ToF", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.INTEL.ConvertBF16ToF",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7913,17 +9605,21 @@ Results are computed per component.
 ```
 """
 function INTEL_ConvertFToBF16(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.INTEL.ConvertFToBF16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.INTEL.ConvertFToBF16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -7959,17 +9655,21 @@ subgroup-block-read-INTEL-op ::= ssa-id `=` `spirv.INTEL.SubgroupBlockRead`
 ```
 """
 function INTEL_SubgroupBlockRead(ptr::Value; value::IR.Type, location=Location())
-    op_ty_results = IR.Type[value, ]
-    operands = Value[ptr, ]
+    op_ty_results = IR.Type[value,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.INTEL.SubgroupBlockRead", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.INTEL.SubgroupBlockRead",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8005,16 +9705,20 @@ spirv.INTEL.SubgroupBlockWrite \"StorageBuffer\" %ptr, %value : i32
 """
 function INTEL_SubgroupBlockWrite(ptr::Value, value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, value, ]
+    operands = Value[ptr, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.INTEL.SubgroupBlockWrite", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.INTEL.SubgroupBlockWrite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8037,19 +9741,28 @@ Results are computed per component.
 
 ```
 """
-function INotEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function INotEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.INotEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.INotEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8085,17 +9798,21 @@ otherwise.
 ```
 """
 function ISubBorrow(operand1::Value, operand2::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand1, operand2, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ISubBorrow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ISubBorrow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8122,19 +9839,28 @@ Results are computed per component.
 
 ```
 """
-function ISub(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ISub(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ISub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ISub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8166,19 +9892,32 @@ Image Operands encodes what operands follow, as per Image Operands.
 %0 = spirv.ImageDrefGather %1, %2, %3 [\"NonPrivateTexel\"] : !spirv.sampled_image<!spirv.image<i32, Dim2D, NoDepth, NonArrayed, SingleSampled, NoSampler, Unknown>>, vector<4xf32>, f32 -> vector<4xi32>
 ```
 """
-function ImageDrefGather(sampled_image::Value, coordinate::Value, dref::Value, operand_arguments::Vector{Value}; result::IR.Type, image_operands=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[sampled_image, coordinate, dref, operand_arguments..., ]
+function ImageDrefGather(
+    sampled_image::Value,
+    coordinate::Value,
+    dref::Value,
+    operand_arguments::Vector{Value};
+    result::IR.Type,
+    image_operands=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[sampled_image, coordinate, dref, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageDrefGather", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageDrefGather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8205,19 +9944,31 @@ Image Operands encodes what operands follow, as per Image Operands.
 %0 = spirv.ImageFetch %1, %2 : !spirv.image<f32, Dim2D, NoDepth, NonArrayed, SingleSampled, NeedSampler, R32f>, vector<2xsi32> -> vector<4xf32>
 ```
 """
-function ImageFetch(image::Value, coordinate::Value, operand_arguments::Vector{Value}; result::IR.Type, image_operands=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[image, coordinate, operand_arguments..., ]
+function ImageFetch(
+    image::Value,
+    coordinate::Value,
+    operand_arguments::Vector{Value};
+    result::IR.Type,
+    image_operands=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[image, coordinate, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageFetch", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageFetch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8237,19 +9988,25 @@ same as Result Type.
 %0 = spirv.Image %1 : !spirv.sampled_image<!spirv.image<f32, Cube, NoDepth, NonArrayed, SingleSampled, NoSampler, Unknown>>
 ```
 """
-function Image(sampled_image::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function Image(
+    sampled_image::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[sampled_image, ]
+    operands = Value[sampled_image,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.Image", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Image",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8288,17 +10045,21 @@ See the client API specification for additional image type restrictions.
 ```
 """
 function ImageQuerySize(image::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[image, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[image,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ImageQuerySize", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ImageQuerySize",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8335,19 +10096,31 @@ Image Operands encodes what operands follow, as per Image Operands.
 %0 = spirv.ImageRead %1, %2 : !spirv.image<f32, Dim2D, NoDepth, NonArrayed, SingleSampled, NoSampler, R32f>, vector<2xsi32> -> vector<4xf32>
 ```
 """
-function ImageRead(image::Value, coordinate::Value, operand_arguments::Vector{Value}; result::IR.Type, image_operands=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[image, coordinate, operand_arguments..., ]
+function ImageRead(
+    image::Value,
+    coordinate::Value,
+    operand_arguments::Vector{Value};
+    result::IR.Type,
+    image_operands=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[image, coordinate, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageRead", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageRead",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8382,18 +10155,29 @@ Either Lod or Grad image operands must be present.
   vector<2xf32> (f32) -> vector<4xf32>
 ```
 """
-function ImageSampleExplicitLod(sampled_image::Value, coordinate::Value, operand_arguments::Vector{Value}; result::IR.Type, image_operands, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[sampled_image, coordinate, operand_arguments..., ]
+function ImageSampleExplicitLod(
+    sampled_image::Value,
+    coordinate::Value,
+    operand_arguments::Vector{Value};
+    result::IR.Type,
+    image_operands,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[sampled_image, coordinate, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("image_operands", image_operands), ]
-    
-    IR.create_operation(
-        "spirv.ImageSampleExplicitLod", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("image_operands", image_operands),]
+
+    return IR.create_operation(
+        "spirv.ImageSampleExplicitLod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8434,19 +10218,31 @@ code motion.
   vector<3xf32> -> vector<4xf32>
 ```
 """
-function ImageSampleImplicitLod(sampled_image::Value, coordinate::Value, operand_arguments::Vector{Value}; result::IR.Type, image_operands=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[sampled_image, coordinate, operand_arguments..., ]
+function ImageSampleImplicitLod(
+    sampled_image::Value,
+    coordinate::Value,
+    operand_arguments::Vector{Value};
+    result::IR.Type,
+    image_operands=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[sampled_image, coordinate, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageSampleImplicitLod", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageSampleImplicitLod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8490,20 +10286,33 @@ code motion.
   vector<4xf16>, f32 -> f32
 ```
 """
-function ImageSampleProjDrefImplicitLod(sampled_image::Value, coordinate::Value, dref::Value, operand_arguments::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, image_operands=nothing, location=Location())
+function ImageSampleProjDrefImplicitLod(
+    sampled_image::Value,
+    coordinate::Value,
+    dref::Value,
+    operand_arguments::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    image_operands=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[sampled_image, coordinate, dref, operand_arguments..., ]
+    operands = Value[sampled_image, coordinate, dref, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageSampleProjDrefImplicitLod", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageSampleProjDrefImplicitLod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8537,19 +10346,31 @@ Image Operands encodes what operands follow, as per Image Operands.
 spirv.ImageWrite %0, %1, %2 : !spirv.image<f32, Dim2D, NoDepth, NonArrayed, SingleSampled, NoSampler, Rgba16>, vector<2xsi32>, vector<4xf32>
 ```
 """
-function ImageWrite(image::Value, coordinate::Value, texel::Value, operand_arguments::Vector{Value}; image_operands=nothing, location=Location())
+function ImageWrite(
+    image::Value,
+    coordinate::Value,
+    texel::Value,
+    operand_arguments::Vector{Value};
+    image_operands=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[image, coordinate, texel, operand_arguments..., ]
+    operands = Value[image, coordinate, texel, operand_arguments...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(image_operands) && push!(attributes, NamedAttribute("image_operands", image_operands))
-    
-    IR.create_operation(
-        "spirv.ImageWrite", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(image_operands) &&
+        push!(attributes, NamedAttribute("image_operands", image_operands))
+
+    return IR.create_operation(
+        "spirv.ImageWrite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8569,18 +10390,28 @@ func @inbounds_ptr_access_chain(%arg0: !spirv.ptr<f32, CrossWorkgroup>, %arg1 : 
 }
 ```
 """
-function InBoundsPtrAccessChain(base_ptr::Value, element::Value, indices::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base_ptr, element, indices..., ]
+function InBoundsPtrAccessChain(
+    base_ptr::Value,
+    element::Value,
+    indices::Vector{Value};
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base_ptr, element, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.InBoundsPtrAccessChain", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.InBoundsPtrAccessChain",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8601,19 +10432,23 @@ Results are computed per component.
 %3 = spirv.IsInf %1: vector<4xi32>
 ```
 """
-function IsInf(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function IsInf(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.IsInf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IsInf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8634,19 +10469,23 @@ Results are computed per component.
 %3 = spirv.IsNan %1: vector<4xi32>
 ```
 """
-function IsNan(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function IsNan(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.IsNan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.IsNan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8669,16 +10508,20 @@ spirv.KHR.AssumeTrue %arg
 """
 function KHR_AssumeTrue(condition::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[condition, ]
+    operands = Value[condition,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.KHR.AssumeTrue", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.AssumeTrue",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8697,19 +10540,27 @@ The type attribute must be a cooperative matrix type.
        !spirv.coopmatrix<8x16xi32, Subgroup, MatrixA>
 ```
 """
-function KHR_CooperativeMatrixLength(; result=nothing::Union{Nothing, IR.Type}, cooperative_matrix_type, location=Location())
+function KHR_CooperativeMatrixLength(;
+    result=nothing::Union{Nothing,IR.Type}, cooperative_matrix_type, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("cooperative_matrix_type", cooperative_matrix_type), ]
+    attributes = NamedAttribute[NamedAttribute(
+        "cooperative_matrix_type", cooperative_matrix_type
+    ),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.KHR.CooperativeMatrixLength", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.CooperativeMatrixLength",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8760,20 +10611,33 @@ support this optionality in the SPIR-V dialect.
          -> !spirv.KHR.coopmatrix<8x8xf32, Subgroup, MatrixAcc>
 ```
 """
-function KHR_CooperativeMatrixLoad(pointer::Value, stride::Value; result::IR.Type, matrix_layout, memory_operand=nothing, alignment=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[pointer, stride, ]
+function KHR_CooperativeMatrixLoad(
+    pointer::Value,
+    stride::Value;
+    result::IR.Type,
+    matrix_layout,
+    memory_operand=nothing,
+    alignment=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[pointer, stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("matrix_layout", matrix_layout), ]
-    !isnothing(memory_operand) && push!(attributes, NamedAttribute("memory_operand", memory_operand))
+    attributes = NamedAttribute[NamedAttribute("matrix_layout", matrix_layout),]
+    !isnothing(memory_operand) &&
+        push!(attributes, NamedAttribute("memory_operand", memory_operand))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "spirv.KHR.CooperativeMatrixLoad", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.CooperativeMatrixLoad",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8854,20 +10718,32 @@ cooperative-matrixmuladd-op ::= ssa-id `=` `spirv.KHR.CooperativeMatrixMulAdd`
     !spirv.coopmatrix<8x4xi32, Subgroup, MatrixAcc>
 ```
 """
-function KHR_CooperativeMatrixMulAdd(a::Value, b::Value, c::Value; result=nothing::Union{Nothing, IR.Type}, matrix_operands=nothing, location=Location())
+function KHR_CooperativeMatrixMulAdd(
+    a::Value,
+    b::Value,
+    c::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    matrix_operands=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, c, ]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(matrix_operands) && push!(attributes, NamedAttribute("matrix_operands", matrix_operands))
-    
-    IR.create_operation(
-        "spirv.KHR.CooperativeMatrixMulAdd", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(matrix_operands) &&
+        push!(attributes, NamedAttribute("matrix_operands", matrix_operands))
+
+    return IR.create_operation(
+        "spirv.KHR.CooperativeMatrixMulAdd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -8916,20 +10792,33 @@ support this optionality in the SPIR-V dialect.
     !spirv.ptr<f32, StorageBuffer>, !spirv.coopmatrix<8x8xf32, Subgroup, MatrixAcc>, i64
 ```
 """
-function KHR_CooperativeMatrixStore(pointer::Value, object::Value, stride::Value; matrix_layout, memory_operand=nothing, alignment=nothing, location=Location())
+function KHR_CooperativeMatrixStore(
+    pointer::Value,
+    object::Value,
+    stride::Value;
+    matrix_layout,
+    memory_operand=nothing,
+    alignment=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[pointer, object, stride, ]
+    operands = Value[pointer, object, stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("matrix_layout", matrix_layout), ]
-    !isnothing(memory_operand) && push!(attributes, NamedAttribute("memory_operand", memory_operand))
+    attributes = NamedAttribute[NamedAttribute("matrix_layout", matrix_layout),]
+    !isnothing(memory_operand) &&
+        push!(attributes, NamedAttribute("memory_operand", memory_operand))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "spirv.KHR.CooperativeMatrixStore", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.CooperativeMatrixStore",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -8964,17 +10853,21 @@ subgroup-ballot-op ::= ssa-id `=` `spirv.KHR.SubgroupBallot`
 ```
 """
 function KHR_SubgroupBallot(predicate::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[predicate, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[predicate,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.KHR.SubgroupBallot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.KHR.SubgroupBallot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9007,12 +10900,16 @@ function Kill(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Kill", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Kill",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9049,20 +10946,31 @@ load-op ::= ssa-id ` = spirv.Load ` storage-class ssa-use
 %3 = spirv.Load \"Function\" %0 [\"Aligned\", 4] : f32
 ```
 """
-function Load(ptr::Value; value::IR.Type, memory_access=nothing, alignment=nothing, location=Location())
-    op_ty_results = IR.Type[value, ]
-    operands = Value[ptr, ]
+function Load(
+    ptr::Value;
+    value::IR.Type,
+    memory_access=nothing,
+    alignment=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[value,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(memory_access) && push!(attributes, NamedAttribute("memory_access", memory_access))
+    !isnothing(memory_access) &&
+        push!(attributes, NamedAttribute("memory_access", memory_access))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "spirv.Load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9084,19 +10992,28 @@ Results are computed per component.
 %2 = spirv.LogicalAnd %0, %1 : vector<4xi1>
 ```
 """
-function LogicalAnd(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function LogicalAnd(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.LogicalAnd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.LogicalAnd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9118,19 +11035,28 @@ Results are computed per component.
 %2 = spirv.LogicalEqual %0, %1 : vector<4xi1>
 ```
 """
-function LogicalEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function LogicalEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.LogicalEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.LogicalEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9152,19 +11078,28 @@ Results are computed per component.
 %2 = spirv.LogicalNotEqual %0, %1 : vector<4xi1>
 ```
 """
-function LogicalNotEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function LogicalNotEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.LogicalNotEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.LogicalNotEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9184,19 +11119,25 @@ Results are computed per component.
 %2 = spirv.LogicalNot %0 : vector<4xi1>
 ```
 """
-function LogicalNot(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function LogicalNot(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.LogicalNot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.LogicalNot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9218,19 +11159,28 @@ Results are computed per component.
 %2 = spirv.LogicalOr %0, %1 : vector<4xi1>
 ```
 """
-function LogicalOr(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function LogicalOr(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.LogicalOr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.LogicalOr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9265,18 +11215,24 @@ Values defined inside the loop regions cannot be directly used
 outside of them; however, the loop region can yield values. These values are
 yielded using a `spirv.mlir.merge` op and returned as a result of the loop op.
 """
-function mlir_loop(; results::Vector{IR.Type}, loop_control, body::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
+function mlir_loop(;
+    results::Vector{IR.Type}, loop_control, body::Region, location=Location()
+)
+    op_ty_results = IR.Type[results...,]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("loop_control", loop_control), ]
-    
-    IR.create_operation(
-        "spirv.mlir.loop", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("loop_control", loop_control),]
+
+    return IR.create_operation(
+        "spirv.mlir.loop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9302,18 +11258,24 @@ of components as the number of columns in LeftMatrix.
     !spirv.matrix<4 x vector<4xf32>>
 ```
 """
-function MatrixTimesMatrix(leftmatrix::Value, rightmatrix::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[leftmatrix, rightmatrix, ]
+function MatrixTimesMatrix(
+    leftmatrix::Value, rightmatrix::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[leftmatrix, rightmatrix]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.MatrixTimesMatrix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.MatrixTimesMatrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9335,19 +11297,28 @@ Scalar must have the same type as the Component Type in Result Type.
 
 ```
 """
-function MatrixTimesScalar(matrix::Value, scalar::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function MatrixTimesScalar(
+    matrix::Value,
+    scalar::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[matrix, scalar, ]
+    operands = Value[matrix, scalar]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.MatrixTimesScalar", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.MatrixTimesScalar",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9367,18 +11338,24 @@ Vector must be a vector with the same Component Type as the Component Type in Re
     !spirv.matrix<3 x vector<2xf32>>, vector<3xf32> -> vector<2xf32>
 ```
 """
-function MatrixTimesVector(matrix::Value, vector::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[matrix, vector, ]
+function MatrixTimesVector(
+    matrix::Value, vector::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[matrix, vector]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.MatrixTimesVector", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.MatrixTimesVector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9410,13 +11387,20 @@ function MemoryBarrier(; memory_scope, memory_semantics, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("memory_scope", memory_scope), NamedAttribute("memory_semantics", memory_semantics), ]
-    
-    IR.create_operation(
-        "spirv.MemoryBarrier", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("memory_scope", memory_scope),
+        NamedAttribute("memory_semantics", memory_semantics),
+    ]
+
+    return IR.create_operation(
+        "spirv.MemoryBarrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9434,16 +11418,20 @@ to the outside, as values that were sunk into the region cannot otherwise escape
 """
 function mlir_merge(operands::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.mlir.merge", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.mlir.merge",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9490,20 +11478,34 @@ spirv.module Logical Vulkan
 }
 ```
 """
-function module_(; addressing_model, memory_model, vce_triple=nothing, sym_name=nothing, region_0::Region, location=Location())
+function module_(;
+    addressing_model,
+    memory_model,
+    vce_triple=nothing,
+    sym_name=nothing,
+    region_0::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region_0, ]
+    owned_regions = Region[region_0,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("addressing_model", addressing_model), NamedAttribute("memory_model", memory_model), ]
+    attributes = NamedAttribute[
+        NamedAttribute("addressing_model", addressing_model),
+        NamedAttribute("memory_model", memory_model),
+    ]
     !isnothing(vce_triple) && push!(attributes, NamedAttribute("vce_triple", vce_triple))
     !isnothing(sym_name) && push!(attributes, NamedAttribute("sym_name", sym_name))
-    
-    IR.create_operation(
-        "spirv.module", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.module",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9525,19 +11527,23 @@ must equal the component width in Result Type.
 %3 = spirv.Not %1 : vector<4xi32>
 ```
 """
-function Not(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function Not(operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.Not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9560,19 +11566,28 @@ Results are computed per component.
 %5 = spirv.Ordered %2, %3 : vector<4xf32>
 ```
 """
-function Ordered(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function Ordered(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.Ordered", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Ordered",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9615,18 +11630,28 @@ func @ptr_access_chain(%arg0: !spirv.ptr<f32, CrossWorkgroup>, %arg1 : i64) -> (
 }
 ```
 """
-function PtrAccessChain(base_ptr::Value, element::Value, indices::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base_ptr, element, indices..., ]
+function PtrAccessChain(
+    base_ptr::Value,
+    element::Value,
+    indices::Vector{Value};
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base_ptr, element, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.PtrAccessChain", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.PtrAccessChain",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9650,17 +11675,21 @@ Result Type and Pointer must point to the same type.
 ```
 """
 function PtrCastToGeneric(pointer::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[pointer, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[pointer,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.PtrCastToGeneric", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.PtrCastToGeneric",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9683,17 +11712,21 @@ the same as the specialization constant.
 TODO Add support for composite specialization constants.
 """
 function mlir_referenceof(; reference::IR.Type, spec_const, location=Location())
-    op_ty_results = IR.Type[reference, ]
+    op_ty_results = IR.Type[reference,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("spec_const", spec_const), ]
-    
-    IR.create_operation(
-        "spirv.mlir.referenceof", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("spec_const", spec_const),]
+
+    return IR.create_operation(
+        "spirv.mlir.referenceof",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9714,12 +11747,16 @@ function Return(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Return", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Return",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9740,16 +11777,20 @@ spirv.ReturnValue %0 : f32
 """
 function ReturnValue(value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.ReturnValue", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ReturnValue",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9772,17 +11813,21 @@ Results are computed per component.
 ```
 """
 function SConvert(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.SConvert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SConvert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9806,19 +11851,28 @@ if Operand 2 is 0.
 
 ```
 """
-function SDiv(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SDiv(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SDiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SDiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9861,20 +11915,31 @@ is undefined.
 %r = spirv.SDotAccSat %a, %b, %acc : vector<4xi8> -> i32
 ```
 """
-function SDotAccSat(vector1::Value, vector2::Value, accumulator::Value; result=nothing::Union{Nothing, IR.Type}, format=nothing, location=Location())
+function SDotAccSat(
+    vector1::Value,
+    vector2::Value,
+    accumulator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    format=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector1, vector2, accumulator, ]
+    operands = Value[vector1, vector2, accumulator]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.SDotAccSat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SDotAccSat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9912,19 +11977,25 @@ overflow and underflow.
 %r = spirv.SDot %a, %b : vector<4xi8> -> i32
 ```
 """
-function SDot(vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector1, vector2, ]
+function SDot(
+    vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector1, vector2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.SDot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SDot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -9946,19 +12017,28 @@ Results are computed per component.
 %5 = spirv.SGreaterThanEqual %2, %3 : vector<4xi32>
 ```
 """
-function SGreaterThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SGreaterThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SGreaterThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SGreaterThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -9981,19 +12061,28 @@ Results are computed per component.
 
 ```
 """
-function SGreaterThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SGreaterThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SGreaterThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SGreaterThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10015,19 +12104,28 @@ Results are computed per component.
 %5 = spirv.SLessThanEqual %2, %3 : vector<4xi32>
 ```
 """
-function SLessThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SLessThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SLessThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SLessThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10050,19 +12148,28 @@ Results are computed per component.
 
 ```
 """
-function SLessThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SLessThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SLessThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SLessThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10088,19 +12195,28 @@ sign of Operand 2.
 
 ```
 """
-function SMod(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SMod(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SMod", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SMod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10129,18 +12245,24 @@ Member 1 of the result gets the high-order bits of the multiplication.
 %2 = spirv.SMulExtended %0, %1 : !spirv.struct<(vector<2xi32>, vector<2xi32>)>
 ```
 """
-function SMulExtended(operand1::Value, operand2::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand1, operand2, ]
+function SMulExtended(
+    operand1::Value, operand2::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.SMulExtended", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SMulExtended",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10164,19 +12286,25 @@ must equal the component width in Result Type.
 %3 = spirv.SNegate %2 : vector<4xi32>
 ```
 """
-function SNegate(operand::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SNegate(
+    operand::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SNegate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SNegate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10202,19 +12330,28 @@ sign of Operand 1.
 
 ```
 """
-function SRem(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function SRem(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.SRem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SRem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10259,20 +12396,31 @@ is undefined.
 %r = spirv.SUDotAccSat %a, %b, %acc : vector<4xi8> -> i32
 ```
 """
-function SUDotAccSat(vector1::Value, vector2::Value, accumulator::Value; result=nothing::Union{Nothing, IR.Type}, format=nothing, location=Location())
+function SUDotAccSat(
+    vector1::Value,
+    vector2::Value,
+    accumulator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    format=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector1, vector2, accumulator, ]
+    operands = Value[vector1, vector2, accumulator]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.SUDotAccSat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SUDotAccSat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10312,19 +12460,25 @@ avoid overflow and underflow.
 %r = spirv.SUDot %a, %b : vector<4xi8> -> i32
 ```
 """
-function SUDot(vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector1, vector2, ]
+function SUDot(
+    vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector1, vector2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.SUDot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SUDot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10354,19 +12508,29 @@ from Object 2.
 %3 = spirv.Select %0, %1, %2 : vector<3xi1>, vector<3xf32>
 ```
 """
-function Select(condition::Value, true_value::Value, false_value::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function Select(
+    condition::Value,
+    true_value::Value,
+    false_value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[condition, true_value, false_value, ]
+    operands = Value[condition, true_value, false_value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.Select", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10395,18 +12559,24 @@ Values defined inside the selection regions cannot be directly used
 outside of them; however, the selection region can yield values. These values are
 yielded using a `spirv.mlir.merge` op and returned as a result of the selection op.
 """
-function mlir_selection(; results::Vector{IR.Type}, selection_control, body::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
+function mlir_selection(;
+    results::Vector{IR.Type}, selection_control, body::Region, location=Location()
+)
+    op_ty_results = IR.Type[results...,]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("selection_control", selection_control), ]
-    
-    IR.create_operation(
-        "spirv.mlir.selection", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("selection_control", selection_control),]
+
+    return IR.create_operation(
+        "spirv.mlir.selection",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10435,19 +12605,28 @@ Results are computed per component.
 %5 = spirv.ShiftLeftLogical %3, %4 : vector<3xi32>, vector<3xi16>
 ```
 """
-function ShiftLeftLogical(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ShiftLeftLogical(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ShiftLeftLogical", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ShiftLeftLogical",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10473,19 +12652,28 @@ Results are computed per component.
 %5 = spirv.ShiftRightArithmetic %3, %4 : vector<3xi32>, vector<3xi16>
 ```
 """
-function ShiftRightArithmetic(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ShiftRightArithmetic(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ShiftRightArithmetic", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ShiftRightArithmetic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10512,19 +12700,28 @@ Results are computed per component.
 %5 = spirv.ShiftRightLogical %3, %4 : vector<3xi32>, vector<3xi16>
 ```
 """
-function ShiftRightLogical(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ShiftRightLogical(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ShiftRightLogical", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ShiftRightLogical",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10569,13 +12766,21 @@ function SpecConstantComposite(; type, sym_name, constituents, location=Location
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("type", type), NamedAttribute("sym_name", sym_name), NamedAttribute("constituents", constituents), ]
-    
-    IR.create_operation(
-        "spirv.SpecConstantComposite", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("type", type),
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("constituents", constituents),
+    ]
+
+    return IR.create_operation(
+        "spirv.SpecConstantComposite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10615,13 +12820,19 @@ function SpecConstant(; sym_name, default_value, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("default_value", default_value), ]
-    
-    IR.create_operation(
-        "spirv.SpecConstant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("default_value", default_value)
+    ]
+
+    return IR.create_operation(
+        "spirv.SpecConstant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10695,17 +12906,21 @@ TODO Add capability-specific ops when supported.
 ```
 """
 function SpecConstantOperation(; result::IR.Type, body::Region, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.SpecConstantOperation", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.SpecConstantOperation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10738,20 +12953,27 @@ spirv.Store \"Function\" %0, %1 [\"Volatile\"] : f32
 spirv.Store \"Function\" %0, %1 [\"Aligned\", 4] : f32
 ```
 """
-function Store(ptr::Value, value::Value; memory_access=nothing, alignment=nothing, location=Location())
+function Store(
+    ptr::Value, value::Value; memory_access=nothing, alignment=nothing, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, value, ]
+    operands = Value[ptr, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(memory_access) && push!(attributes, NamedAttribute("memory_access", memory_access))
+    !isnothing(memory_access) &&
+        push!(attributes, NamedAttribute("memory_access", memory_access))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "spirv.Store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10775,17 +12997,21 @@ Matrix must have of type of OpTypeMatrix.
 ```
 """
 function Transpose(matrix::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[matrix, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[matrix,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Transpose", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10809,17 +13035,21 @@ Results are computed per component.
 ```
 """
 function UConvert(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.UConvert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UConvert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10842,19 +13072,28 @@ if Operand 2 is 0.
 %5 = spirv.UDiv %2, %3 : vector<4xi32>
 ```
 """
-function UDiv(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function UDiv(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.UDiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UDiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10899,20 +13138,31 @@ is undefined.
 %r = spirv.UDotAccSat %a, %b, %acc : vector<4xi8> -> i32
 ```
 """
-function UDotAccSat(vector1::Value, vector2::Value, accumulator::Value; result=nothing::Union{Nothing, IR.Type}, format=nothing, location=Location())
+function UDotAccSat(
+    vector1::Value,
+    vector2::Value,
+    accumulator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    format=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector1, vector2, accumulator, ]
+    operands = Value[vector1, vector2, accumulator]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.UDotAccSat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UDotAccSat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -10952,19 +13202,25 @@ overflow and underflow.
 %r = spirv.UDot %a, %b : vector<4xi8> -> i32
 ```
 """
-function UDot(vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector1, vector2, ]
+function UDot(
+    vector1::Value, vector2::Value; result::IR.Type, format=nothing, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector1, vector2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(format) && push!(attributes, NamedAttribute("format", format))
-    
-    IR.create_operation(
-        "spirv.UDot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UDot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -10986,19 +13242,28 @@ Results are computed per component.
 %5 = spirv.UGreaterThanEqual %2, %3 : vector<4xi32>
 ```
 """
-function UGreaterThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function UGreaterThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.UGreaterThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UGreaterThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11020,19 +13285,28 @@ Results are computed per component.
 %5 = spirv.UGreaterThan %2, %3 : vector<4xi32>
 ```
 """
-function UGreaterThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function UGreaterThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.UGreaterThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UGreaterThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11054,19 +13328,28 @@ Results are computed per component.
 %5 = spirv.ULessThanEqual %2, %3 : vector<4xi32>
 ```
 """
-function ULessThanEqual(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ULessThanEqual(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ULessThanEqual", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ULessThanEqual",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11088,19 +13371,28 @@ Results are computed per component.
 %5 = spirv.ULessThan %2, %3 : vector<4xi32>
 ```
 """
-function ULessThan(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function ULessThan(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.ULessThan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.ULessThan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11123,19 +13415,28 @@ if Operand 2 is 0.
 %5 = spirv.UMod %2, %3 : vector<4xi32>
 ```
 """
-function UMod(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function UMod(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.UMod", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UMod",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11165,18 +13466,24 @@ Member 1 of the result gets the high-order bits of the multiplication.
 %2 = spirv.UMulExtended %0, %1 : !spirv.struct<(vector<2xi32>, vector<2xi32>)>
 ```
 """
-function UMulExtended(operand1::Value, operand2::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand1, operand2, ]
+function UMulExtended(
+    operand1::Value, operand2::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.UMulExtended", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.UMulExtended",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11197,17 +13504,21 @@ abstract, or opaque values.
 ```
 """
 function Undef(; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Undef", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Undef",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11230,19 +13541,28 @@ Results are computed per component.
 %5 = spirv.Unordered %2, %3 : vector<4xf32>
 ```
 """
-function Unordered(operand1::Value, operand2::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function Unordered(
+    operand1::Value,
+    operand2::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand1, operand2, ]
+    operands = Value[operand1, operand2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.Unordered", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Unordered",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11257,12 +13577,16 @@ function Unreachable(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.Unreachable", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Unreachable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11308,19 +13632,28 @@ where `init` specifies initializer.
   !spirv.ptr<!spirv.ptr<f32, PhysicalStorageBuffer>, Function>
 ```
 """
-function Variable(initializer=nothing::Union{Nothing, Value}; pointer::IR.Type, storage_class, location=Location())
-    op_ty_results = IR.Type[pointer, ]
+function Variable(
+    initializer=nothing::Union{Nothing,Value};
+    pointer::IR.Type,
+    storage_class,
+    location=Location(),
+)
+    op_ty_results = IR.Type[pointer,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("storage_class", storage_class), ]
+    attributes = NamedAttribute[NamedAttribute("storage_class", storage_class),]
     !isnothing(initializer) && push!(operands, initializer)
-    
-    IR.create_operation(
-        "spirv.Variable", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.Variable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11346,19 +13679,25 @@ or equal to the number of components in Vector.
 %2 = spirv.VectorExtractDynamic %0[%1] : vector<8xf32>, i32
 ```
 """
-function VectorExtractDynamic(vector::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function VectorExtractDynamic(
+    vector::Value, index::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, index, ]
+    operands = Value[vector, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.VectorExtractDynamic", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.VectorExtractDynamic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11386,19 +13725,29 @@ or equal to the number of components in Vector.
 %2 = spirv.VectorInsertDynamic %scalar %0[%1] : f32, vector<8xf32>, i32
 ```
 """
-function VectorInsertDynamic(vector::Value, component::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function VectorInsertDynamic(
+    vector::Value,
+    component::Value,
+    index::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, component, index, ]
+    operands = Value[vector, component, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "spirv.VectorInsertDynamic", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.VectorInsertDynamic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -11438,18 +13787,24 @@ operands, or using an OpUndef for one of the Vector operands.
   vector<4xf32>, vector<2xf32> -> vector<3xf32>
 ```
 """
-function VectorShuffle(vector1::Value, vector2::Value; result::IR.Type, components, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector1, vector2, ]
+function VectorShuffle(
+    vector1::Value, vector2::Value; result::IR.Type, components, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector1, vector2]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("components", components), ]
-    
-    IR.create_operation(
-        "spirv.VectorShuffle", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("components", components),]
+
+    return IR.create_operation(
+        "spirv.VectorShuffle",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11474,18 +13829,24 @@ components in Result Type.
 %result = spirv.VectorTimesMatrix %vector, %matrix : vector<4xf32>, !spirv.matrix<4 x vector<4xf32>> -> vector<4xf32>
 ```
 """
-function VectorTimesMatrix(vector::Value, matrix::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector, matrix, ]
+function VectorTimesMatrix(
+    vector::Value, matrix::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector, matrix]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.VectorTimesMatrix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.VectorTimesMatrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11507,18 +13868,24 @@ Scalar must have the same type as the Component Type in Result Type.
 %0 = spirv.VectorTimesScalar %vector, %scalar : vector<4xf32>
 ```
 """
-function VectorTimesScalar(vector::Value, scalar::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector, scalar, ]
+function VectorTimesScalar(
+    vector::Value, scalar::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector, scalar]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.VectorTimesScalar", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.VectorTimesScalar",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -11540,16 +13907,20 @@ spirv.mlir.yield %0
 """
 function mlir_yield(operand::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "spirv.mlir.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "spirv.mlir.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # spirv

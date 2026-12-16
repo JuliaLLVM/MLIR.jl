@@ -1,6 +1,7 @@
 module xevm
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -45,19 +46,47 @@ Notes:
                 : (!llvm.ptr<1>, i32, i32, i32, i32, i32) -> vector<8xi16>
 ```
 """
-function blockload2d(ptr::Value, base_width::Value, base_height::Value, base_pitch::Value, x::Value, y::Value; res::IR.Type, elem_size_in_bits, tile_width, tile_height, v_blocks, transpose, pack_register, cache_control=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptr, base_width, base_height, base_pitch, x, y, ]
+function blockload2d(
+    ptr::Value,
+    base_width::Value,
+    base_height::Value,
+    base_pitch::Value,
+    x::Value,
+    y::Value;
+    res::IR.Type,
+    elem_size_in_bits,
+    tile_width,
+    tile_height,
+    v_blocks,
+    transpose,
+    pack_register,
+    cache_control=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptr, base_width, base_height, base_pitch, x, y]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("elem_size_in_bits", elem_size_in_bits), NamedAttribute("tile_width", tile_width), NamedAttribute("tile_height", tile_height), NamedAttribute("v_blocks", v_blocks), NamedAttribute("transpose", transpose), NamedAttribute("pack_register", pack_register), ]
-    !isnothing(cache_control) && push!(attributes, NamedAttribute("cache_control", cache_control))
-    
-    IR.create_operation(
-        "xevm.blockload2d", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("elem_size_in_bits", elem_size_in_bits),
+        NamedAttribute("tile_width", tile_width),
+        NamedAttribute("tile_height", tile_height),
+        NamedAttribute("v_blocks", v_blocks),
+        NamedAttribute("transpose", transpose),
+        NamedAttribute("pack_register", pack_register),
+    ]
+    !isnothing(cache_control) &&
+        push!(attributes, NamedAttribute("cache_control", cache_control))
+
+    return IR.create_operation(
+        "xevm.blockload2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -88,19 +117,42 @@ from a larger base matrix residing in global memory. The parameters are:
     : (!llvm.ptr<1>, i32, i32, i32, i32, i32)
 ```
 """
-function blockprefetch2d(ptr::Value, base_width::Value, base_height::Value, base_pitch::Value, x::Value, y::Value; elem_size_in_bits, tile_width, tile_height, v_blocks, cache_control=nothing, location=Location())
+function blockprefetch2d(
+    ptr::Value,
+    base_width::Value,
+    base_height::Value,
+    base_pitch::Value,
+    x::Value,
+    y::Value;
+    elem_size_in_bits,
+    tile_width,
+    tile_height,
+    v_blocks,
+    cache_control=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, base_width, base_height, base_pitch, x, y, ]
+    operands = Value[ptr, base_width, base_height, base_pitch, x, y]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("elem_size_in_bits", elem_size_in_bits), NamedAttribute("tile_width", tile_width), NamedAttribute("tile_height", tile_height), NamedAttribute("v_blocks", v_blocks), ]
-    !isnothing(cache_control) && push!(attributes, NamedAttribute("cache_control", cache_control))
-    
-    IR.create_operation(
-        "xevm.blockprefetch2d", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("elem_size_in_bits", elem_size_in_bits),
+        NamedAttribute("tile_width", tile_width),
+        NamedAttribute("tile_height", tile_height),
+        NamedAttribute("v_blocks", v_blocks),
+    ]
+    !isnothing(cache_control) &&
+        push!(attributes, NamedAttribute("cache_control", cache_control))
+
+    return IR.create_operation(
+        "xevm.blockprefetch2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -136,19 +188,41 @@ larger matrix residing in global memory. The parameters are:
     : (!llvm.ptr<1>, i32, i32, i32, i32, i32, vector<8xi32>)
 ```
 """
-function blockstore2d(ptr::Value, base_width::Value, base_height::Value, base_pitch::Value, x::Value, y::Value, stored_val::Value; elem_size_in_bits, tile_width, tile_height, cache_control=nothing, location=Location())
+function blockstore2d(
+    ptr::Value,
+    base_width::Value,
+    base_height::Value,
+    base_pitch::Value,
+    x::Value,
+    y::Value,
+    stored_val::Value;
+    elem_size_in_bits,
+    tile_width,
+    tile_height,
+    cache_control=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, base_width, base_height, base_pitch, x, y, stored_val, ]
+    operands = Value[ptr, base_width, base_height, base_pitch, x, y, stored_val]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("elem_size_in_bits", elem_size_in_bits), NamedAttribute("tile_width", tile_width), NamedAttribute("tile_height", tile_height), ]
-    !isnothing(cache_control) && push!(attributes, NamedAttribute("cache_control", cache_control))
-    
-    IR.create_operation(
-        "xevm.blockstore2d", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("elem_size_in_bits", elem_size_in_bits),
+        NamedAttribute("tile_width", tile_width),
+        NamedAttribute("tile_height", tile_height),
+    ]
+    !isnothing(cache_control) &&
+        push!(attributes, NamedAttribute("cache_control", cache_control))
+
+    return IR.create_operation(
+        "xevm.blockstore2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -179,19 +253,33 @@ Parameters:
          : (vector<8xi16>, vector<8xi32>, vector<8xf32>) -> vector<8xf32>
 ```
 """
-function mma(a::Value, b::Value, c=nothing::Union{Nothing, Value}; d::IR.Type, shape, types, location=Location())
-    op_ty_results = IR.Type[d, ]
-    operands = Value[a, b, ]
+function mma(
+    a::Value,
+    b::Value,
+    c=nothing::Union{Nothing,Value};
+    d::IR.Type,
+    shape,
+    types,
+    location=Location(),
+)
+    op_ty_results = IR.Type[d,]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("shape", shape), NamedAttribute("types", types), ]
+    attributes = NamedAttribute[
+        NamedAttribute("shape", shape), NamedAttribute("types", types)
+    ]
     !isnothing(c) && push!(operands, c)
-    
-    IR.create_operation(
-        "xevm.mma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "xevm.mma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -211,14 +299,18 @@ function memfence(; scope, addrspace=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("scope", scope), ]
+    attributes = NamedAttribute[NamedAttribute("scope", scope),]
     !isnothing(addrspace) && push!(attributes, NamedAttribute("addrspace", addrspace))
-    
-    IR.create_operation(
-        "xevm.memfence", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "xevm.memfence",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -232,17 +324,22 @@ Work-item issues a prefetch from global memory to cache:
 """
 function prefetch(ptr::Value; cache_control=nothing, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, ]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(cache_control) && push!(attributes, NamedAttribute("cache_control", cache_control))
-    
-    IR.create_operation(
-        "xevm.prefetch", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(cache_control) &&
+        push!(attributes, NamedAttribute("cache_control", cache_control))
+
+    return IR.create_operation(
+        "xevm.prefetch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # xevm

@@ -1,6 +1,7 @@
 module polynomial
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -25,19 +26,25 @@ and the polynomialModulus of the ring.
 %2 = polynomial.add %0, %1 : !polynomial.polynomial<#ring>
 ```
 """
-function add(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function add(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "polynomial.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -54,19 +61,23 @@ end
 %1 = polynomial.constant float<0.5 + 1.3e06 x**2> : !float_poly_ty
 ```
 """
-function constant(; output=nothing::Union{Nothing, IR.Type}, value, location=Location())
+function constant(; output=nothing::Union{Nothing,IR.Type}, value, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
+    attributes = NamedAttribute[NamedAttribute("value", value),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "polynomial.constant", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -92,17 +103,21 @@ all higher-degree terms have coefficient zero.
 ```
 """
 function from_tensor(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "polynomial.from_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.from_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -121,18 +136,22 @@ encoding attribute of the tensor.
 The choice of primitive root may be optionally specified.
 """
 function intt(input::Value; output::IR.Type, root=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(root) && push!(attributes, NamedAttribute("root", root))
-    
-    IR.create_operation(
-        "polynomial.intt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.intt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -154,18 +173,24 @@ coefficient type of the polynomial\'s ring attribute.
 %1, %2 = polynomial.leading_term %0 : !polynomial.polynomial<#ring> -> (index, i32)
 ```
 """
-function leading_term(input::Value; degree::IR.Type, coefficient::IR.Type, location=Location())
-    op_ty_results = IR.Type[degree, coefficient, ]
-    operands = Value[input, ]
+function leading_term(
+    input::Value; degree::IR.Type, coefficient::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[degree, coefficient]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "polynomial.leading_term", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.leading_term",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -181,19 +206,28 @@ the coefficients of the polynomial. For some rings, this results in
 optimized lowerings that involve rotations and rescaling of the
 coefficients of the input.
 """
-function monic_monomial_mul(input::Value, monomialDegree::Value; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function monic_monomial_mul(
+    input::Value,
+    monomialDegree::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, monomialDegree, ]
+    operands = Value[input, monomialDegree]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "polynomial.monic_monomial_mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.monic_monomial_mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -217,17 +251,21 @@ the `coefficient` input type.
 ```
 """
 function monomial(coefficient::Value, degree::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[coefficient, degree, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[coefficient, degree]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "polynomial.monomial", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.monomial",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -253,19 +291,25 @@ and the polynomialModulus of the ring.
 %2 = polynomial.mul %0, %1 : !polynomial.polynomial<#ring>
 ```
 """
-function mul(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function mul(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "polynomial.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -291,19 +335,28 @@ coefficientType.
 %2 = polynomial.mul_scalar %0, %1 : !polynomial.polynomial<#ring>, i32
 ```
 """
-function mul_scalar(polynomial::Value, scalar::Value; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function mul_scalar(
+    polynomial::Value,
+    scalar::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[polynomial, scalar, ]
+    operands = Value[polynomial, scalar]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "polynomial.mul_scalar", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.mul_scalar",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -325,18 +378,22 @@ the list of \$n\$ evaluations
 The choice of primitive root may be optionally specified.
 """
 function ntt(input::Value; output::IR.Type, root=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(root) && push!(attributes, NamedAttribute("root", root))
-    
-    IR.create_operation(
-        "polynomial.ntt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.ntt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -362,19 +419,25 @@ and the polynomialModulus of the ring.
 %2 = polynomial.sub %0, %1 : !polynomial.polynomial<#ring>
 ```
 """
-function sub(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function sub(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "polynomial.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -406,17 +469,21 @@ attribute\'s polynomialModulus, including zeroes.
 ```
 """
 function to_tensor(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "polynomial.to_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "polynomial.to_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # polynomial

@@ -1,6 +1,7 @@
 module nvgpu
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -53,21 +54,40 @@ nvgpu.device_async_wait %token2
   memref<4x5xf32> to memref<2x7x5xf32, 3>
 ```
 """
-function device_async_copy(dst::Value, dstIndices::Vector{Value}, src::Value, srcIndices::Vector{Value}, srcElements=nothing::Union{Nothing, Value}; asyncToken::IR.Type, dstElements, bypassL1=nothing, location=Location())
-    op_ty_results = IR.Type[asyncToken, ]
-    operands = Value[dst, dstIndices..., src, srcIndices..., ]
+function device_async_copy(
+    dst::Value,
+    dstIndices::Vector{Value},
+    src::Value,
+    srcIndices::Vector{Value},
+    srcElements=nothing::Union{Nothing,Value};
+    asyncToken::IR.Type,
+    dstElements,
+    bypassL1=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[asyncToken,]
+    operands = Value[dst, dstIndices..., src, srcIndices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dstElements", dstElements), ]
+    attributes = NamedAttribute[NamedAttribute("dstElements", dstElements),]
     !isnothing(srcElements) && push!(operands, srcElements)
-    push!(attributes, operandsegmentsizes([1, length(dstIndices), 1, length(srcIndices), Int(!isnothing(srcElements)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, length(dstIndices), 1, length(srcIndices), Int(!isnothing(srcElements))
+        ]),
+    )
     !isnothing(bypassL1) && push!(attributes, NamedAttribute("bypassL1", bypassL1))
-    
-    IR.create_operation(
-        "nvgpu.device_async_copy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvgpu.device_async_copy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -91,18 +111,24 @@ Groups are executed in the order they are created.
 %0 = nvgpu.device_async_create_group
   ```
 """
-function device_async_create_group(inputTokens::Vector{Value}; asyncToken::IR.Type, location=Location())
-    op_ty_results = IR.Type[asyncToken, ]
-    operands = Value[inputTokens..., ]
+function device_async_create_group(
+    inputTokens::Vector{Value}; asyncToken::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[asyncToken,]
+    operands = Value[inputTokens...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvgpu.device_async_create_group", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvgpu.device_async_create_group",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -123,17 +149,21 @@ nvgpu.device_async_wait %0
 """
 function device_async_wait(asyncDependencies::Value; numGroups=nothing, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies, ]
+    operands = Value[asyncDependencies,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(numGroups) && push!(attributes, NamedAttribute("numGroups", numGroups))
-    
-    IR.create_operation(
-        "nvgpu.device_async_wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvgpu.device_async_wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -155,18 +185,31 @@ https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#warp-level-mat
   memref<?x?xf16, 3> -> vector<4x2xf16>
 ```
 """
-function ldmatrix(srcMemref::Value, indices::Vector{Value}; res::IR.Type, transpose, numTiles, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[srcMemref, indices..., ]
+function ldmatrix(
+    srcMemref::Value,
+    indices::Vector{Value};
+    res::IR.Type,
+    transpose,
+    numTiles,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[srcMemref, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("transpose", transpose), NamedAttribute("numTiles", numTiles), ]
-    
-    IR.create_operation(
-        "nvgpu.ldmatrix", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("transpose", transpose), NamedAttribute("numTiles", numTiles)
+    ]
+
+    return IR.create_operation(
+        "nvgpu.ldmatrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -194,20 +237,35 @@ nvgpu.mma.sp.sync (%a, %b, %c) metadata (%meta) {mmaShape = [16, 8, 32]} :
   (vector<4x2xf16>, vector<2x2xf16>, vector<2x2xf16>) -> vector<2x2xf16>
 ```
 """
-function mma_sp_sync(matrixA::Value, matrixB::Value, matrixC::Value, sparseMetadata::Value; res::IR.Type, mmaShape, sparsitySelector=nothing, tf32Enabled=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[matrixA, matrixB, matrixC, sparseMetadata, ]
+function mma_sp_sync(
+    matrixA::Value,
+    matrixB::Value,
+    matrixC::Value,
+    sparseMetadata::Value;
+    res::IR.Type,
+    mmaShape,
+    sparsitySelector=nothing,
+    tf32Enabled=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[matrixA, matrixB, matrixC, sparseMetadata]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mmaShape", mmaShape), ]
-    !isnothing(sparsitySelector) && push!(attributes, NamedAttribute("sparsitySelector", sparsitySelector))
+    attributes = NamedAttribute[NamedAttribute("mmaShape", mmaShape),]
+    !isnothing(sparsitySelector) &&
+        push!(attributes, NamedAttribute("sparsitySelector", sparsitySelector))
     !isnothing(tf32Enabled) && push!(attributes, NamedAttribute("tf32Enabled", tf32Enabled))
-    
-    IR.create_operation(
-        "nvgpu.mma.sp.sync", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvgpu.mma.sp.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -233,19 +291,31 @@ This operation is meant to follow the semantic of described here:
     (vector<4x2xf16>, vector<2x2xf16>, vector<2x2xf32>) -> vector<2x2xf32>
 ```
 """
-function mma_sync(matrixA::Value, matrixB::Value, matrixC::Value; res::IR.Type, mmaShape, tf32Enabled=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[matrixA, matrixB, matrixC, ]
+function mma_sync(
+    matrixA::Value,
+    matrixB::Value,
+    matrixC::Value;
+    res::IR.Type,
+    mmaShape,
+    tf32Enabled=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[matrixA, matrixB, matrixC]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mmaShape", mmaShape), ]
+    attributes = NamedAttribute[NamedAttribute("mmaShape", mmaShape),]
     !isnothing(tf32Enabled) && push!(attributes, NamedAttribute("tf32Enabled", tf32Enabled))
-    
-    IR.create_operation(
-        "nvgpu.mma.sync", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvgpu.mma.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # nvgpu

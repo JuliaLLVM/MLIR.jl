@@ -22,7 +22,10 @@ let version = string(MLIR_VERSION.major)
     end
 
     # `using .vXX: dialect1, dialect2, ...` (generated modules don't export their dialects)
-    @eval $(Expr(:using, Expr(:(:), Expr(:., :., nameof(mod)), map(name -> Expr(:., name), dialects)...)))
+    @eval $(Expr(
+        :using,
+        Expr(:(:), Expr(:., :., nameof(mod)), map(name -> Expr(:., name), dialects)...),
+    ))
 end
 
 end # module Dialects

@@ -27,9 +27,7 @@ end
 Returns true if two string references are equal, false otherwise.
 """
 function mlirStringRefEqual(string, other)
-    @ccall (mlir_c).mlirStringRefEqual(
-        string::MlirStringRef, other::MlirStringRef
-    )::Bool
+    @ccall (mlir_c).mlirStringRefEqual(string::MlirStringRef, other::MlirStringRef)::Bool
 end
 
 # typedef void ( * MlirStringCallback ) ( MlirStringRef , void * )
@@ -174,9 +172,7 @@ end
 Creates an MLIR context with an explicit setting of the multithreading setting and transfers its ownership to the caller.
 """
 function mlirContextCreateWithThreading(threadingEnabled)
-    @ccall (mlir_c).mlirContextCreateWithThreading(
-        threadingEnabled::Bool
-    )::MlirContext
+    @ccall (mlir_c).mlirContextCreateWithThreading(threadingEnabled::Bool)::MlirContext
 end
 
 """
@@ -234,9 +230,7 @@ end
 Returns whether the context allows unregistered dialects.
 """
 function mlirContextGetAllowUnregisteredDialects(context)
-    @ccall (mlir_c).mlirContextGetAllowUnregisteredDialects(
-        context::MlirContext
-    )::Bool
+    @ccall (mlir_c).mlirContextGetAllowUnregisteredDialects(context::MlirContext)::Bool
 end
 
 """
@@ -245,9 +239,7 @@ end
 Returns the number of dialects registered with the given context. A registered dialect will be loaded if needed by the parser.
 """
 function mlirContextGetNumRegisteredDialects(context)
-    @ccall (mlir_c).mlirContextGetNumRegisteredDialects(
-        context::MlirContext
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirContextGetNumRegisteredDialects(context::MlirContext)::Cptrdiff_t
 end
 
 """
@@ -338,9 +330,7 @@ end
 Gets the thread pool of the context when enabled multithreading, otherwise an assertion is raised.
 """
 function mlirContextGetThreadPool(context)
-    @ccall (mlir_c).mlirContextGetThreadPool(
-        context::MlirContext
-    )::MlirLlvmThreadPool
+    @ccall (mlir_c).mlirContextGetThreadPool(context::MlirContext)::MlirLlvmThreadPool
 end
 
 """
@@ -367,9 +357,7 @@ end
 Checks if two dialects that belong to the same context are equal. Dialects from different contexts will not compare equal.
 """
 function mlirDialectEqual(dialect1, dialect2)
-    @ccall (mlir_c).mlirDialectEqual(
-        dialect1::MlirDialect, dialect2::MlirDialect
-    )::Bool
+    @ccall (mlir_c).mlirDialectEqual(dialect1::MlirDialect, dialect2::MlirDialect)::Bool
 end
 
 """
@@ -387,9 +375,7 @@ end
 Returns the namespace associated with the provided dialect handle.
 """
 function mlirDialectHandleGetNamespace(arg1)
-    @ccall (mlir_c).mlirDialectHandleGetNamespace(
-        arg1::MlirDialectHandle
-    )::MlirStringRef
+    @ccall (mlir_c).mlirDialectHandleGetNamespace(arg1::MlirDialectHandle)::MlirStringRef
 end
 
 """
@@ -516,9 +502,7 @@ end
 Getter for start\\_line of FileLineColRange.
 """
 function mlirLocationFileLineColRangeGetStartLine(location)
-    @ccall (mlir_c).mlirLocationFileLineColRangeGetStartLine(
-        location::MlirLocation
-    )::Cint
+    @ccall (mlir_c).mlirLocationFileLineColRangeGetStartLine(location::MlirLocation)::Cint
 end
 
 """
@@ -527,9 +511,7 @@ end
 Getter for start\\_column of FileLineColRange.
 """
 function mlirLocationFileLineColRangeGetStartColumn(location)
-    @ccall (mlir_c).mlirLocationFileLineColRangeGetStartColumn(
-        location::MlirLocation
-    )::Cint
+    @ccall (mlir_c).mlirLocationFileLineColRangeGetStartColumn(location::MlirLocation)::Cint
 end
 
 """
@@ -538,9 +520,7 @@ end
 Getter for end\\_line of FileLineColRange.
 """
 function mlirLocationFileLineColRangeGetEndLine(location)
-    @ccall (mlir_c).mlirLocationFileLineColRangeGetEndLine(
-        location::MlirLocation
-    )::Cint
+    @ccall (mlir_c).mlirLocationFileLineColRangeGetEndLine(location::MlirLocation)::Cint
 end
 
 """
@@ -549,9 +529,7 @@ end
 Getter for end\\_column of FileLineColRange.
 """
 function mlirLocationFileLineColRangeGetEndColumn(location)
-    @ccall (mlir_c).mlirLocationFileLineColRangeGetEndColumn(
-        location::MlirLocation
-    )::Cint
+    @ccall (mlir_c).mlirLocationFileLineColRangeGetEndColumn(location::MlirLocation)::Cint
 end
 
 """
@@ -589,9 +567,7 @@ end
 Getter for callee of CallSite.
 """
 function mlirLocationCallSiteGetCallee(location)
-    @ccall (mlir_c).mlirLocationCallSiteGetCallee(
-        location::MlirLocation
-    )::MlirLocation
+    @ccall (mlir_c).mlirLocationCallSiteGetCallee(location::MlirLocation)::MlirLocation
 end
 
 """
@@ -600,9 +576,7 @@ end
 Getter for caller of CallSite.
 """
 function mlirLocationCallSiteGetCaller(location)
-    @ccall (mlir_c).mlirLocationCallSiteGetCaller(
-        location::MlirLocation
-    )::MlirLocation
+    @ccall (mlir_c).mlirLocationCallSiteGetCaller(location::MlirLocation)::MlirLocation
 end
 
 """
@@ -663,9 +637,7 @@ end
 Getter for metadata of Fused.
 """
 function mlirLocationFusedGetMetadata(location)
-    @ccall (mlir_c).mlirLocationFusedGetMetadata(
-        location::MlirLocation
-    )::MlirAttribute
+    @ccall (mlir_c).mlirLocationFusedGetMetadata(location::MlirLocation)::MlirAttribute
 end
 
 """
@@ -1010,9 +982,7 @@ end
 Always print operations in the generic form.
 """
 function mlirOpPrintingFlagsPrintGenericOpForm(flags)
-    @ccall (mlir_c).mlirOpPrintingFlagsPrintGenericOpForm(
-        flags::MlirOpPrintingFlags
-    )::Cvoid
+    @ccall (mlir_c).mlirOpPrintingFlagsPrintGenericOpForm(flags::MlirOpPrintingFlags)::Cvoid
 end
 
 """
@@ -1032,9 +1002,7 @@ end
 Use local scope when printing the operation. This allows for using the printer in a more localized and thread-safe setting, but may not necessarily be identical to what the IR will look like when dumping the full module.
 """
 function mlirOpPrintingFlagsUseLocalScope(flags)
-    @ccall (mlir_c).mlirOpPrintingFlagsUseLocalScope(
-        flags::MlirOpPrintingFlags
-    )::Cvoid
+    @ccall (mlir_c).mlirOpPrintingFlagsUseLocalScope(flags::MlirOpPrintingFlags)::Cvoid
 end
 
 """
@@ -1043,9 +1011,7 @@ end
 Do not verify the operation when using custom operation printers.
 """
 function mlirOpPrintingFlagsAssumeVerified(flags)
-    @ccall (mlir_c).mlirOpPrintingFlagsAssumeVerified(
-        flags::MlirOpPrintingFlags
-    )::Cvoid
+    @ccall (mlir_c).mlirOpPrintingFlagsAssumeVerified(flags::MlirOpPrintingFlags)::Cvoid
 end
 
 """
@@ -1072,9 +1038,7 @@ end
 Destroys printing flags created with [`mlirBytecodeWriterConfigCreate`](@ref).
 """
 function mlirBytecodeWriterConfigDestroy(config)
-    @ccall (mlir_c).mlirBytecodeWriterConfigDestroy(
-        config::MlirBytecodeWriterConfig
-    )::Cvoid
+    @ccall (mlir_c).mlirBytecodeWriterConfigDestroy(config::MlirBytecodeWriterConfig)::Cvoid
 end
 
 """
@@ -1096,9 +1060,7 @@ Creates an operation and transfers ownership to the caller. Note that caller own
 This call can fail under the following conditions, in which case, it will return a null operation and emit diagnostics: - Result type inference is enabled and cannot be performed.
 """
 function mlirOperationCreate(state)
-    @ccall (mlir_c).mlirOperationCreate(
-        state::Ptr{MlirOperationState}
-    )::MlirOperation
+    @ccall (mlir_c).mlirOperationCreate(state::Ptr{MlirOperationState})::MlirOperation
 end
 
 """
@@ -1228,9 +1190,7 @@ end
 Returns `pos`-th region attached to the operation.
 """
 function mlirOperationGetRegion(op, pos)
-    @ccall (mlir_c).mlirOperationGetRegion(
-        op::MlirOperation, pos::Cptrdiff_t
-    )::MlirRegion
+    @ccall (mlir_c).mlirOperationGetRegion(op::MlirOperation, pos::Cptrdiff_t)::MlirRegion
 end
 
 """
@@ -1257,9 +1217,7 @@ end
 Returns `pos`-th operand of the operation.
 """
 function mlirOperationGetOperand(op, pos)
-    @ccall (mlir_c).mlirOperationGetOperand(
-        op::MlirOperation, pos::Cptrdiff_t
-    )::MlirValue
+    @ccall (mlir_c).mlirOperationGetOperand(op::MlirOperation, pos::Cptrdiff_t)::MlirValue
 end
 
 """
@@ -1299,9 +1257,7 @@ end
 Returns `pos`-th result of the operation.
 """
 function mlirOperationGetResult(op, pos)
-    @ccall (mlir_c).mlirOperationGetResult(
-        op::MlirOperation, pos::Cptrdiff_t
-    )::MlirValue
+    @ccall (mlir_c).mlirOperationGetResult(op::MlirOperation, pos::Cptrdiff_t)::MlirValue
 end
 
 """
@@ -1319,9 +1275,7 @@ end
 Returns `pos`-th successor of the operation.
 """
 function mlirOperationGetSuccessor(op, pos)
-    @ccall (mlir_c).mlirOperationGetSuccessor(
-        op::MlirOperation, pos::Cptrdiff_t
-    )::MlirBlock
+    @ccall (mlir_c).mlirOperationGetSuccessor(op::MlirOperation, pos::Cptrdiff_t)::MlirBlock
 end
 
 """
@@ -1374,9 +1328,7 @@ end
 Returns the number of discardable attributes attached to the operation.
 """
 function mlirOperationGetNumDiscardableAttributes(op)
-    @ccall (mlir_c).mlirOperationGetNumDiscardableAttributes(
-        op::MlirOperation
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirOperationGetNumDiscardableAttributes(op::MlirOperation)::Cptrdiff_t
 end
 
 """
@@ -1564,9 +1516,7 @@ end
 Moves the given operation immediately after the other operation in its parent block. The given operation may be owned by the caller or by its current block. The other operation must belong to a block. In any case, the ownership is transferred to the block of the other operation.
 """
 function mlirOperationMoveAfter(op, other)
-    @ccall (mlir_c).mlirOperationMoveAfter(
-        op::MlirOperation, other::MlirOperation
-    )::Cvoid
+    @ccall (mlir_c).mlirOperationMoveAfter(op::MlirOperation, other::MlirOperation)::Cvoid
 end
 
 """
@@ -1575,9 +1525,7 @@ end
 Moves the given operation immediately before the other operation in its parent block. The given operation may be owner by the caller or by its current block. The other operation must belong to a block. In any case, the ownership is transferred to the block of the other operation.
 """
 function mlirOperationMoveBefore(op, other)
-    @ccall (mlir_c).mlirOperationMoveBefore(
-        op::MlirOperation, other::MlirOperation
-    )::Cvoid
+    @ccall (mlir_c).mlirOperationMoveBefore(op::MlirOperation, other::MlirOperation)::Cvoid
 end
 
 """
@@ -1672,9 +1620,7 @@ end
 Takes a block owned by the caller and appends it to the given region.
 """
 function mlirRegionAppendOwnedBlock(region, block)
-    @ccall (mlir_c).mlirRegionAppendOwnedBlock(
-        region::MlirRegion, block::MlirBlock
-    )::Cvoid
+    @ccall (mlir_c).mlirRegionAppendOwnedBlock(region::MlirRegion, block::MlirBlock)::Cvoid
 end
 
 """
@@ -1919,9 +1865,7 @@ end
 Returns `pos`-th argument of the block.
 """
 function mlirBlockGetArgument(block, pos)
-    @ccall (mlir_c).mlirBlockGetArgument(
-        block::MlirBlock, pos::Cptrdiff_t
-    )::MlirValue
+    @ccall (mlir_c).mlirBlockGetArgument(block::MlirBlock, pos::Cptrdiff_t)::MlirValue
 end
 
 """
@@ -1950,9 +1894,7 @@ end
 Returns `pos`-th successor of the block.
 """
 function mlirBlockGetSuccessor(block, pos)
-    @ccall (mlir_c).mlirBlockGetSuccessor(
-        block::MlirBlock, pos::Cptrdiff_t
-    )::MlirBlock
+    @ccall (mlir_c).mlirBlockGetSuccessor(block::MlirBlock, pos::Cptrdiff_t)::MlirBlock
 end
 
 """
@@ -1972,9 +1914,7 @@ Returns `pos`-th predecessor of the block.
 WARNING: This getter is more expensive than the others here because the impl actually iterates the use-def chain (of block operands) anew for each indexed access.
 """
 function mlirBlockGetPredecessor(block, pos)
-    @ccall (mlir_c).mlirBlockGetPredecessor(
-        block::MlirBlock, pos::Cptrdiff_t
-    )::MlirBlock
+    @ccall (mlir_c).mlirBlockGetPredecessor(block::MlirBlock, pos::Cptrdiff_t)::MlirBlock
 end
 
 """
@@ -2125,9 +2065,7 @@ end
 Replace all uses of 'of' value with the 'with' value, updating anything in the IR that uses 'of' to use the other value instead. When this returns there are zero uses of 'of'.
 """
 function mlirValueReplaceAllUsesOfWith(of, with)
-    @ccall (mlir_c).mlirValueReplaceAllUsesOfWith(
-        of::MlirValue, with::MlirValue
-    )::Cvoid
+    @ccall (mlir_c).mlirValueReplaceAllUsesOfWith(of::MlirValue, with::MlirValue)::Cvoid
 end
 
 """
@@ -2213,9 +2151,7 @@ end
 Parses a type. The type is owned by the context.
 """
 function mlirTypeParseGet(context, type)
-    @ccall (mlir_c).mlirTypeParseGet(
-        context::MlirContext, type::MlirStringRef
-    )::MlirType
+    @ccall (mlir_c).mlirTypeParseGet(context::MlirContext, type::MlirStringRef)::MlirType
 end
 
 """
@@ -2405,9 +2341,7 @@ end
 Checks whether two identifiers are the same.
 """
 function mlirIdentifierEqual(ident, other)
-    @ccall (mlir_c).mlirIdentifierEqual(
-        ident::MlirIdentifier, other::MlirIdentifier
-    )::Bool
+    @ccall (mlir_c).mlirIdentifierEqual(ident::MlirIdentifier, other::MlirIdentifier)::Bool
 end
 
 """
@@ -2537,9 +2471,7 @@ end
 Returns `true` if the two affine expressions are equal.
 """
 function mlirAffineExprEqual(lhs, rhs)
-    @ccall (mlir_c).mlirAffineExprEqual(
-        lhs::MlirAffineExpr, rhs::MlirAffineExpr
-    )::Bool
+    @ccall (mlir_c).mlirAffineExprEqual(lhs::MlirAffineExpr, rhs::MlirAffineExpr)::Bool
 end
 
 """
@@ -2577,9 +2509,7 @@ end
 Checks whether the given affine expression is made out of only symbols and constants.
 """
 function mlirAffineExprIsSymbolicOrConstant(affineExpr)
-    @ccall (mlir_c).mlirAffineExprIsSymbolicOrConstant(
-        affineExpr::MlirAffineExpr
-    )::Bool
+    @ccall (mlir_c).mlirAffineExprIsSymbolicOrConstant(affineExpr::MlirAffineExpr)::Bool
 end
 
 """
@@ -2597,9 +2527,7 @@ end
 Returns the greatest known integral divisor of this affine expression. The result is always positive.
 """
 function mlirAffineExprGetLargestKnownDivisor(affineExpr)
-    @ccall (mlir_c).mlirAffineExprGetLargestKnownDivisor(
-        affineExpr::MlirAffineExpr
-    )::Int64
+    @ccall (mlir_c).mlirAffineExprGetLargestKnownDivisor(affineExpr::MlirAffineExpr)::Int64
 end
 
 """
@@ -2694,9 +2622,7 @@ end
 Returns the position of the given affine dimension expression.
 """
 function mlirAffineDimExprGetPosition(affineExpr)
-    @ccall (mlir_c).mlirAffineDimExprGetPosition(
-        affineExpr::MlirAffineExpr
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirAffineDimExprGetPosition(affineExpr::MlirAffineExpr)::Cptrdiff_t
 end
 
 """
@@ -2725,9 +2651,7 @@ end
 Returns the position of the given affine symbol expression.
 """
 function mlirAffineSymbolExprGetPosition(affineExpr)
-    @ccall (mlir_c).mlirAffineSymbolExprGetPosition(
-        affineExpr::MlirAffineExpr
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirAffineSymbolExprGetPosition(affineExpr::MlirAffineExpr)::Cptrdiff_t
 end
 
 """
@@ -2874,9 +2798,7 @@ end
 Returns the left hand side affine expression of the given affine binary operation expression.
 """
 function mlirAffineBinaryOpExprGetLHS(affineExpr)
-    @ccall (mlir_c).mlirAffineBinaryOpExprGetLHS(
-        affineExpr::MlirAffineExpr
-    )::MlirAffineExpr
+    @ccall (mlir_c).mlirAffineBinaryOpExprGetLHS(affineExpr::MlirAffineExpr)::MlirAffineExpr
 end
 
 """
@@ -2885,9 +2807,7 @@ end
 Returns the right hand side affine expression of the given affine binary operation expression.
 """
 function mlirAffineBinaryOpExprGetRHS(affineExpr)
-    @ccall (mlir_c).mlirAffineBinaryOpExprGetRHS(
-        affineExpr::MlirAffineExpr
-    )::MlirAffineExpr
+    @ccall (mlir_c).mlirAffineBinaryOpExprGetRHS(affineExpr::MlirAffineExpr)::MlirAffineExpr
 end
 
 """
@@ -2978,9 +2898,7 @@ end
 Creates a single constant result affine map in the context. The affine map is owned by the context.
 """
 function mlirAffineMapConstantGet(ctx, val)
-    @ccall (mlir_c).mlirAffineMapConstantGet(
-        ctx::MlirContext, val::Int64
-    )::MlirAffineMap
+    @ccall (mlir_c).mlirAffineMapConstantGet(ctx::MlirContext, val::Int64)::MlirAffineMap
 end
 
 """
@@ -3058,9 +2976,7 @@ end
 Returns the constant result of the given affine map. The function asserts that the map has a single constant result.
 """
 function mlirAffineMapGetSingleConstantResult(affineMap)
-    @ccall (mlir_c).mlirAffineMapGetSingleConstantResult(
-        affineMap::MlirAffineMap
-    )::Int64
+    @ccall (mlir_c).mlirAffineMapGetSingleConstantResult(affineMap::MlirAffineMap)::Int64
 end
 
 """
@@ -3116,9 +3032,7 @@ end
 Checks whether the given affine map represents a subset of a symbol-less permutation map.
 """
 function mlirAffineMapIsProjectedPermutation(affineMap)
-    @ccall (mlir_c).mlirAffineMapIsProjectedPermutation(
-        affineMap::MlirAffineMap
-    )::Bool
+    @ccall (mlir_c).mlirAffineMapIsProjectedPermutation(affineMap::MlirAffineMap)::Bool
 end
 
 """
@@ -3367,9 +3281,7 @@ end
 Returns `true` of the `pos`-th constraint of the set is an equality constraint, `false` otherwise.
 """
 function mlirIntegerSetIsConstraintEq(set, pos)
-    @ccall (mlir_c).mlirIntegerSetIsConstraintEq(
-        set::MlirIntegerSet, pos::Cptrdiff_t
-    )::Bool
+    @ccall (mlir_c).mlirIntegerSetIsConstraintEq(set::MlirIntegerSet, pos::Cptrdiff_t)::Bool
 end
 
 """
@@ -3726,9 +3638,7 @@ end
 Returns the namespace of the dialect with which the given opaque attribute is associated. The namespace string is owned by the context.
 """
 function mlirOpaqueAttrGetDialectNamespace(attr)
-    @ccall (mlir_c).mlirOpaqueAttrGetDialectNamespace(
-        attr::MlirAttribute
-    )::MlirStringRef
+    @ccall (mlir_c).mlirOpaqueAttrGetDialectNamespace(attr::MlirAttribute)::MlirStringRef
 end
 
 """
@@ -3764,9 +3674,7 @@ end
 Creates a string attribute in the given context containing the given string.
 """
 function mlirStringAttrGet(ctx, str)
-    @ccall (mlir_c).mlirStringAttrGet(
-        ctx::MlirContext, str::MlirStringRef
-    )::MlirAttribute
+    @ccall (mlir_c).mlirStringAttrGet(ctx::MlirContext, str::MlirStringRef)::MlirAttribute
 end
 
 """
@@ -3827,9 +3735,7 @@ end
 Returns the string reference to the root referenced symbol. The data remains live as long as the context in which the attribute lives.
 """
 function mlirSymbolRefAttrGetRootReference(attr)
-    @ccall (mlir_c).mlirSymbolRefAttrGetRootReference(
-        attr::MlirAttribute
-    )::MlirStringRef
+    @ccall (mlir_c).mlirSymbolRefAttrGetRootReference(attr::MlirAttribute)::MlirStringRef
 end
 
 """
@@ -3838,9 +3744,7 @@ end
 Returns the string reference to the leaf referenced symbol. The data remains live as long as the context in which the attribute lives.
 """
 function mlirSymbolRefAttrGetLeafReference(attr)
-    @ccall (mlir_c).mlirSymbolRefAttrGetLeafReference(
-        attr::MlirAttribute
-    )::MlirStringRef
+    @ccall (mlir_c).mlirSymbolRefAttrGetLeafReference(attr::MlirAttribute)::MlirStringRef
 end
 
 """
@@ -3849,9 +3753,7 @@ end
 Returns the number of references nested in the given symbol reference attribute.
 """
 function mlirSymbolRefAttrGetNumNestedReferences(attr)
-    @ccall (mlir_c).mlirSymbolRefAttrGetNumNestedReferences(
-        attr::MlirAttribute
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirSymbolRefAttrGetNumNestedReferences(attr::MlirAttribute)::Cptrdiff_t
 end
 
 """
@@ -3880,9 +3782,7 @@ end
 Creates a DisctinctAttr with the referenced attribute.
 """
 function mlirDisctinctAttrCreate(referencedAttr)
-    @ccall (mlir_c).mlirDisctinctAttrCreate(
-        referencedAttr::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirDisctinctAttrCreate(referencedAttr::MlirAttribute)::MlirAttribute
 end
 
 """
@@ -4116,33 +4016,23 @@ end
 Get an element of a dense array.
 """
 function mlirDenseBoolArrayGetElement(attr, pos)
-    @ccall (mlir_c).mlirDenseBoolArrayGetElement(
-        attr::MlirAttribute, pos::Cptrdiff_t
-    )::Bool
+    @ccall (mlir_c).mlirDenseBoolArrayGetElement(attr::MlirAttribute, pos::Cptrdiff_t)::Bool
 end
 
 function mlirDenseI8ArrayGetElement(attr, pos)
-    @ccall (mlir_c).mlirDenseI8ArrayGetElement(
-        attr::MlirAttribute, pos::Cptrdiff_t
-    )::Int8
+    @ccall (mlir_c).mlirDenseI8ArrayGetElement(attr::MlirAttribute, pos::Cptrdiff_t)::Int8
 end
 
 function mlirDenseI16ArrayGetElement(attr, pos)
-    @ccall (mlir_c).mlirDenseI16ArrayGetElement(
-        attr::MlirAttribute, pos::Cptrdiff_t
-    )::Int16
+    @ccall (mlir_c).mlirDenseI16ArrayGetElement(attr::MlirAttribute, pos::Cptrdiff_t)::Int16
 end
 
 function mlirDenseI32ArrayGetElement(attr, pos)
-    @ccall (mlir_c).mlirDenseI32ArrayGetElement(
-        attr::MlirAttribute, pos::Cptrdiff_t
-    )::Int32
+    @ccall (mlir_c).mlirDenseI32ArrayGetElement(attr::MlirAttribute, pos::Cptrdiff_t)::Int32
 end
 
 function mlirDenseI64ArrayGetElement(attr, pos)
-    @ccall (mlir_c).mlirDenseI64ArrayGetElement(
-        attr::MlirAttribute, pos::Cptrdiff_t
-    )::Int64
+    @ccall (mlir_c).mlirDenseI64ArrayGetElement(attr::MlirAttribute, pos::Cptrdiff_t)::Int64
 end
 
 function mlirDenseF32ArrayGetElement(attr, pos)
@@ -4394,9 +4284,7 @@ end
 Returns the single replicated value (splat) of a specific type contained by the given dense elements attribute.
 """
 function mlirDenseElementsAttrGetSplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetSplatValue(
-        attr::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirDenseElementsAttrGetSplatValue(attr::MlirAttribute)::MlirAttribute
 end
 
 function mlirDenseElementsAttrGetBoolSplatValue(attr)
@@ -4408,45 +4296,31 @@ function mlirDenseElementsAttrGetInt8SplatValue(attr)
 end
 
 function mlirDenseElementsAttrGetUInt8SplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetUInt8SplatValue(
-        attr::MlirAttribute
-    )::UInt8
+    @ccall (mlir_c).mlirDenseElementsAttrGetUInt8SplatValue(attr::MlirAttribute)::UInt8
 end
 
 function mlirDenseElementsAttrGetInt32SplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetInt32SplatValue(
-        attr::MlirAttribute
-    )::Int32
+    @ccall (mlir_c).mlirDenseElementsAttrGetInt32SplatValue(attr::MlirAttribute)::Int32
 end
 
 function mlirDenseElementsAttrGetUInt32SplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetUInt32SplatValue(
-        attr::MlirAttribute
-    )::UInt32
+    @ccall (mlir_c).mlirDenseElementsAttrGetUInt32SplatValue(attr::MlirAttribute)::UInt32
 end
 
 function mlirDenseElementsAttrGetInt64SplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetInt64SplatValue(
-        attr::MlirAttribute
-    )::Int64
+    @ccall (mlir_c).mlirDenseElementsAttrGetInt64SplatValue(attr::MlirAttribute)::Int64
 end
 
 function mlirDenseElementsAttrGetUInt64SplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetUInt64SplatValue(
-        attr::MlirAttribute
-    )::UInt64
+    @ccall (mlir_c).mlirDenseElementsAttrGetUInt64SplatValue(attr::MlirAttribute)::UInt64
 end
 
 function mlirDenseElementsAttrGetFloatSplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetFloatSplatValue(
-        attr::MlirAttribute
-    )::Cfloat
+    @ccall (mlir_c).mlirDenseElementsAttrGetFloatSplatValue(attr::MlirAttribute)::Cfloat
 end
 
 function mlirDenseElementsAttrGetDoubleSplatValue(attr)
-    @ccall (mlir_c).mlirDenseElementsAttrGetDoubleSplatValue(
-        attr::MlirAttribute
-    )::Cdouble
+    @ccall (mlir_c).mlirDenseElementsAttrGetDoubleSplatValue(attr::MlirAttribute)::Cdouble
 end
 
 function mlirDenseElementsAttrGetStringSplatValue(attr)
@@ -4789,9 +4663,7 @@ end
 Returns the dense elements attribute containing 64-bit integer indices of non-null elements in the given sparse elements attribute.
 """
 function mlirSparseElementsAttrGetIndices(attr)
-    @ccall (mlir_c).mlirSparseElementsAttrGetIndices(
-        attr::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirSparseElementsAttrGetIndices(attr::MlirAttribute)::MlirAttribute
 end
 
 """
@@ -4800,9 +4672,7 @@ end
 Returns the dense elements attribute containing the non-null elements in the given sparse elements attribute.
 """
 function mlirSparseElementsAttrGetValues(attr)
-    @ccall (mlir_c).mlirSparseElementsAttrGetValues(
-        attr::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirSparseElementsAttrGetValues(attr::MlirAttribute)::MlirAttribute
 end
 
 """
@@ -4829,9 +4699,7 @@ function mlirStridedLayoutAttrGetOffset(attr)
 end
 
 function mlirStridedLayoutAttrGetNumStrides(attr)
-    @ccall (mlir_c).mlirStridedLayoutAttrGetNumStrides(
-        attr::MlirAttribute
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirStridedLayoutAttrGetNumStrides(attr::MlirAttribute)::Cptrdiff_t
 end
 
 function mlirStridedLayoutAttrGetStride(attr, pos)
@@ -4882,9 +4750,7 @@ end
 Creates a signed integer type of the given bitwidth in the context. The type is owned by the context.
 """
 function mlirIntegerTypeSignedGet(ctx, bitwidth)
-    @ccall (mlir_c).mlirIntegerTypeSignedGet(
-        ctx::MlirContext, bitwidth::Cuint
-    )::MlirType
+    @ccall (mlir_c).mlirIntegerTypeSignedGet(ctx::MlirContext, bitwidth::Cuint)::MlirType
 end
 
 """
@@ -4893,9 +4759,7 @@ end
 Creates an unsigned integer type of the given bitwidth in the context. The type is owned by the context.
 """
 function mlirIntegerTypeUnsignedGet(ctx, bitwidth)
-    @ccall (mlir_c).mlirIntegerTypeUnsignedGet(
-        ctx::MlirContext, bitwidth::Cuint
-    )::MlirType
+    @ccall (mlir_c).mlirIntegerTypeUnsignedGet(ctx::MlirContext, bitwidth::Cuint)::MlirType
 end
 
 """
@@ -5681,9 +5545,7 @@ end
 Checks whether the "dim"-th dimension of the given vector is scalable.
 """
 function mlirVectorTypeIsDimScalable(type, dim)
-    @ccall (mlir_c).mlirVectorTypeIsDimScalable(
-        type::MlirType, dim::Cptrdiff_t
-    )::Bool
+    @ccall (mlir_c).mlirVectorTypeIsDimScalable(type::MlirType, dim::Cptrdiff_t)::Bool
 end
 
 """
@@ -6055,9 +5917,7 @@ end
 Returns the pos-th input type.
 """
 function mlirFunctionTypeGetInput(type, pos)
-    @ccall (mlir_c).mlirFunctionTypeGetInput(
-        type::MlirType, pos::Cptrdiff_t
-    )::MlirType
+    @ccall (mlir_c).mlirFunctionTypeGetInput(type::MlirType, pos::Cptrdiff_t)::MlirType
 end
 
 """
@@ -6066,9 +5926,7 @@ end
 Returns the pos-th result type.
 """
 function mlirFunctionTypeGetResult(type, pos)
-    @ccall (mlir_c).mlirFunctionTypeGetResult(
-        type::MlirType, pos::Cptrdiff_t
-    )::MlirType
+    @ccall (mlir_c).mlirFunctionTypeGetResult(type::MlirType, pos::Cptrdiff_t)::MlirType
 end
 
 """
@@ -6990,9 +6848,7 @@ end
 Sets multiple current debug types, similarly to `-debug-only=type1,type2" in the command-line tools. Note that global debug should be enabled for any output to be produced.
 """
 function mlirSetGlobalDebugTypes(types, n)
-    @ccall (mlir_c).mlirSetGlobalDebugTypes(
-        types::Ptr{Cstring}, n::Cptrdiff_t
-    )::Cvoid
+    @ccall (mlir_c).mlirSetGlobalDebugTypes(types::Ptr{Cstring}, n::Cptrdiff_t)::Cvoid
 end
 
 """
@@ -7044,9 +6900,7 @@ end
 Returns the location at which the diagnostic is reported.
 """
 function mlirDiagnosticGetLocation(diagnostic)
-    @ccall (mlir_c).mlirDiagnosticGetLocation(
-        diagnostic::MlirDiagnostic
-    )::MlirLocation
+    @ccall (mlir_c).mlirDiagnosticGetLocation(diagnostic::MlirDiagnostic)::MlirLocation
 end
 
 """
@@ -7231,9 +7085,7 @@ function mlirEmitCOpaqueTypeGetTypeID()
 end
 
 function mlirEmitCOpaqueTypeGet(ctx, value)
-    @ccall (mlir_c).mlirEmitCOpaqueTypeGet(
-        ctx::MlirContext, value::MlirStringRef
-    )::MlirType
+    @ccall (mlir_c).mlirEmitCOpaqueTypeGet(ctx::MlirContext, value::MlirStringRef)::MlirType
 end
 
 function mlirTypeIsAEmitCPointerType(type)
@@ -7383,9 +7235,7 @@ function mlirGPUObjectAttrGetWithKernels(
 end
 
 function mlirGPUObjectAttrGetTarget(mlirObjectAttr)
-    @ccall (mlir_c).mlirGPUObjectAttrGetTarget(
-        mlirObjectAttr::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirGPUObjectAttrGetTarget(mlirObjectAttr::MlirAttribute)::MlirAttribute
 end
 
 function mlirGPUObjectAttrGetFormat(mlirObjectAttr)
@@ -7393,15 +7243,11 @@ function mlirGPUObjectAttrGetFormat(mlirObjectAttr)
 end
 
 function mlirGPUObjectAttrGetObject(mlirObjectAttr)
-    @ccall (mlir_c).mlirGPUObjectAttrGetObject(
-        mlirObjectAttr::MlirAttribute
-    )::MlirStringRef
+    @ccall (mlir_c).mlirGPUObjectAttrGetObject(mlirObjectAttr::MlirAttribute)::MlirStringRef
 end
 
 function mlirGPUObjectAttrHasProperties(mlirObjectAttr)
-    @ccall (mlir_c).mlirGPUObjectAttrHasProperties(
-        mlirObjectAttr::MlirAttribute
-    )::Bool
+    @ccall (mlir_c).mlirGPUObjectAttrHasProperties(mlirObjectAttr::MlirAttribute)::Bool
 end
 
 function mlirGPUObjectAttrGetProperties(mlirObjectAttr)
@@ -7539,9 +7385,7 @@ end
 Creates an llvm.ptr type.
 """
 function mlirLLVMPointerTypeGet(ctx, addressSpace)
-    @ccall (mlir_c).mlirLLVMPointerTypeGet(
-        ctx::MlirContext, addressSpace::Cuint
-    )::MlirType
+    @ccall (mlir_c).mlirLLVMPointerTypeGet(ctx::MlirContext, addressSpace::Cuint)::MlirType
 end
 
 """
@@ -7620,9 +7464,7 @@ end
 Returns the pos-th input type.
 """
 function mlirLLVMFunctionTypeGetInput(type, pos)
-    @ccall (mlir_c).mlirLLVMFunctionTypeGetInput(
-        type::MlirType, pos::Cptrdiff_t
-    )::MlirType
+    @ccall (mlir_c).mlirLLVMFunctionTypeGetInput(type::MlirType, pos::Cptrdiff_t)::MlirType
 end
 
 """
@@ -8117,9 +7959,7 @@ end
 Creates a LLVM DIFlags attribute.
 """
 function mlirLLVMDIFlagsAttrGet(ctx, value)
-    @ccall (mlir_c).mlirLLVMDIFlagsAttrGet(
-        ctx::MlirContext, value::UInt64
-    )::MlirAttribute
+    @ccall (mlir_c).mlirLLVMDIFlagsAttrGet(ctx::MlirContext, value::UInt64)::MlirAttribute
 end
 
 """
@@ -8175,9 +8015,7 @@ end
 Creates a self-referencing LLVM DISubprogramAttr attribute.
 """
 function mlirLLVMDISubprogramAttrGetRecSelf(recId)
-    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetRecSelf(
-        recId::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetRecSelf(recId::MlirAttribute)::MlirAttribute
 end
 
 """
@@ -8253,9 +8091,7 @@ end
 Gets the line from this DISubprogramAttr.
 """
 function mlirLLVMDISubprogramAttrGetLine(diSubprogram)
-    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetLine(
-        diSubprogram::MlirAttribute
-    )::Cuint
+    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetLine(diSubprogram::MlirAttribute)::Cuint
 end
 
 """
@@ -8264,9 +8100,7 @@ end
 Gets the scope line from this DISubprogram.
 """
 function mlirLLVMDISubprogramAttrGetScopeLine(diSubprogram)
-    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetScopeLine(
-        diSubprogram::MlirAttribute
-    )::Cuint
+    @ccall (mlir_c).mlirLLVMDISubprogramAttrGetScopeLine(diSubprogram::MlirAttribute)::Cuint
 end
 
 """
@@ -8364,9 +8198,7 @@ end
 Gets the scope of this DIModuleAttr.
 """
 function mlirLLVMDIModuleAttrGetScope(diModule)
-    @ccall (mlir_c).mlirLLVMDIModuleAttrGetScope(
-        diModule::MlirAttribute
-    )::MlirAttribute
+    @ccall (mlir_c).mlirLLVMDIModuleAttrGetScope(diModule::MlirAttribute)::MlirAttribute
 end
 
 """
@@ -8417,9 +8249,7 @@ function mlirLinalgInferConvolutionDimensions(op)
 end
 
 function mlirLinalgGetIndexingMapsAttribute(op)
-    @ccall (mlir_c).mlirLinalgGetIndexingMapsAttribute(
-        op::MlirOperation
-    )::MlirAttribute
+    @ccall (mlir_c).mlirLinalgGetIndexingMapsAttribute(op::MlirOperation)::MlirAttribute
 end
 
 function mlirGetDialectHandle__linalg__()
@@ -8731,9 +8561,7 @@ end
 Returns the integral bitwidth that the storage type of the given quantized type can represent exactly.
 """
 function mlirQuantizedTypeGetStorageTypeIntegralWidth(type)
-    @ccall (mlir_c).mlirQuantizedTypeGetStorageTypeIntegralWidth(
-        type::MlirType
-    )::Cuint
+    @ccall (mlir_c).mlirQuantizedTypeGetStorageTypeIntegralWidth(type::MlirType)::Cuint
 end
 
 """
@@ -8753,9 +8581,7 @@ end
 Returns the element type of the given quantized type as another quantized type.
 """
 function mlirQuantizedTypeGetQuantizedElementType(type)
-    @ccall (mlir_c).mlirQuantizedTypeGetQuantizedElementType(
-        type::MlirType
-    )::MlirType
+    @ccall (mlir_c).mlirQuantizedTypeGetQuantizedElementType(type::MlirType)::MlirType
 end
 
 """
@@ -8934,9 +8760,7 @@ end
 Returns the number of axes in the given quantized per-axis type.
 """
 function mlirUniformQuantizedPerAxisTypeGetNumDims(type)
-    @ccall (mlir_c).mlirUniformQuantizedPerAxisTypeGetNumDims(
-        type::MlirType
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirUniformQuantizedPerAxisTypeGetNumDims(type::MlirType)::Cptrdiff_t
 end
 
 """
@@ -9283,9 +9107,7 @@ end
 Checks if the given string is a valid smt::IntPredicate.
 """
 function mlirSMTAttrCheckIntPredicate(ctx, str)
-    @ccall (mlir_c).mlirSMTAttrCheckIntPredicate(
-        ctx::MlirContext, str::MlirStringRef
-    )::Bool
+    @ccall (mlir_c).mlirSMTAttrCheckIntPredicate(ctx::MlirContext, str::MlirStringRef)::Bool
 end
 
 """
@@ -9370,9 +9192,7 @@ end
 Checks whether the given attribute is a `sparse\\_tensor.encoding` attribute.
 """
 function mlirAttributeIsASparseTensorEncodingAttr(attr)
-    @ccall (mlir_c).mlirAttributeIsASparseTensorEncodingAttr(
-        attr::MlirAttribute
-    )::Bool
+    @ccall (mlir_c).mlirAttributeIsASparseTensorEncodingAttr(attr::MlirAttribute)::Bool
 end
 
 """
@@ -9402,9 +9222,7 @@ end
 Returns the level-rank of the `sparse\\_tensor.encoding` attribute.
 """
 function mlirSparseTensorEncodingGetLvlRank(attr)
-    @ccall (mlir_c).mlirSparseTensorEncodingGetLvlRank(
-        attr::MlirAttribute
-    )::Cptrdiff_t
+    @ccall (mlir_c).mlirSparseTensorEncodingGetLvlRank(attr::MlirAttribute)::Cptrdiff_t
 end
 
 """
@@ -9457,9 +9275,7 @@ end
 Returns the position bitwidth of the `sparse\\_tensor.encoding` attribute.
 """
 function mlirSparseTensorEncodingAttrGetPosWidth(attr)
-    @ccall (mlir_c).mlirSparseTensorEncodingAttrGetPosWidth(
-        attr::MlirAttribute
-    )::Cint
+    @ccall (mlir_c).mlirSparseTensorEncodingAttrGetPosWidth(attr::MlirAttribute)::Cint
 end
 
 """
@@ -9468,9 +9284,7 @@ end
 Returns the coordinate bitwidth of the `sparse\\_tensor.encoding` attribute.
 """
 function mlirSparseTensorEncodingAttrGetCrdWidth(attr)
-    @ccall (mlir_c).mlirSparseTensorEncodingAttrGetCrdWidth(
-        attr::MlirAttribute
-    )::Cint
+    @ccall (mlir_c).mlirSparseTensorEncodingAttrGetCrdWidth(attr::MlirAttribute)::Cint
 end
 
 """
@@ -9722,9 +9536,7 @@ function mlirTransformParamTypeGetTypeID()
 end
 
 function mlirTransformParamTypeGet(ctx, type)
-    @ccall (mlir_c).mlirTransformParamTypeGet(
-        ctx::MlirContext, type::MlirType
-    )::MlirType
+    @ccall (mlir_c).mlirTransformParamTypeGet(ctx::MlirContext, type::MlirType)::MlirType
 end
 
 function mlirTransformParamTypeGetType(type)
@@ -10087,9 +9899,7 @@ end
 Get the MLIR context referenced by the rewriter.
 """
 function mlirRewriterBaseGetContext(rewriter)
-    @ccall (mlir_c).mlirRewriterBaseGetContext(
-        rewriter::MlirRewriterBase
-    )::MlirContext
+    @ccall (mlir_c).mlirRewriterBaseGetContext(rewriter::MlirRewriterBase)::MlirContext
 end
 
 """
@@ -10098,9 +9908,7 @@ end
 Reset the insertion point to no location. Creating an operation without a set insertion point is an error, but this can still be useful when the current insertion point a builder refers to is being removed.
 """
 function mlirRewriterBaseClearInsertionPoint(rewriter)
-    @ccall (mlir_c).mlirRewriterBaseClearInsertionPoint(
-        rewriter::MlirRewriterBase
-    )::Cvoid
+    @ccall (mlir_c).mlirRewriterBaseClearInsertionPoint(rewriter::MlirRewriterBase)::Cvoid
 end
 
 """
@@ -10164,9 +9972,7 @@ end
 Return the block the current insertion point belongs to. Note that the insertion point is not necessarily the end of the block.
 """
 function mlirRewriterBaseGetInsertionBlock(rewriter)
-    @ccall (mlir_c).mlirRewriterBaseGetInsertionBlock(
-        rewriter::MlirRewriterBase
-    )::MlirBlock
+    @ccall (mlir_c).mlirRewriterBaseGetInsertionBlock(rewriter::MlirRewriterBase)::MlirBlock
 end
 
 """
@@ -10532,9 +10338,7 @@ struct MlirPDLPatternModule
 end
 
 function mlirPDLPatternModuleFromModule(op)
-    @ccall (mlir_c).mlirPDLPatternModuleFromModule(
-        op::MlirModule
-    )::MlirPDLPatternModule
+    @ccall (mlir_c).mlirPDLPatternModuleFromModule(op::MlirModule)::MlirPDLPatternModule
 end
 
 function mlirPDLPatternModuleDestroy(op)
@@ -10599,9 +10403,7 @@ const LLVMFatalErrorHandler = Ptr{Cvoid}
 Install a fatal error handler. By default, if LLVM detects a fatal error, it will call exit(1). This may not be appropriate in many contexts. For example, doing exit(1) will bypass many crash reporting/tracing system tools. This function allows you to install a callback that will be invoked prior to the call to exit(1).
 """
 function LLVMInstallFatalErrorHandler(Handler)
-    @ccall (mlir_c).LLVMInstallFatalErrorHandler(
-        Handler::LLVMFatalErrorHandler
-    )::Cvoid
+    @ccall (mlir_c).LLVMInstallFatalErrorHandler(Handler::LLVMFatalErrorHandler)::Cvoid
 end
 
 """
@@ -11359,9 +11161,7 @@ See http://llvm.org/docs/LangRef.html#parameter-attributes and http://llvm.org/d
 NB: Attribute names and/or id are subject to change without going through the C API deprecation cycle.
 """
 function LLVMGetEnumAttributeKindForName(Name, SLen)
-    @ccall (mlir_c).LLVMGetEnumAttributeKindForName(
-        Name::Cstring, SLen::Csize_t
-    )::Cuint
+    @ccall (mlir_c).LLVMGetEnumAttributeKindForName(Name::Cstring, SLen::Csize_t)::Cuint
 end
 
 function LLVMGetLastEnumAttributeKind()
@@ -11577,9 +11377,7 @@ The identifier of M.
 Module::getModuleIdentifier()
 """
 function LLVMGetModuleIdentifier(M, Len)
-    @ccall (mlir_c).LLVMGetModuleIdentifier(
-        M::LLVMModuleRef, Len::Ptr{Csize_t}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetModuleIdentifier(M::LLVMModuleRef, Len::Ptr{Csize_t})::Cstring
 end
 
 """
@@ -11614,9 +11412,7 @@ The original source file name of M
 Module::getSourceFileName()
 """
 function LLVMGetSourceFileName(M, Len)
-    @ccall (mlir_c).LLVMGetSourceFileName(
-        M::LLVMModuleRef, Len::Ptr{Csize_t}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetSourceFileName(M::LLVMModuleRef, Len::Ptr{Csize_t})::Cstring
 end
 
 """
@@ -11664,9 +11460,7 @@ Set the data layout for a module.
 Module::setDataLayout()
 """
 function LLVMSetDataLayout(M, DataLayoutStr)
-    @ccall (mlir_c).LLVMSetDataLayout(
-        M::LLVMModuleRef, DataLayoutStr::Cstring
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetDataLayout(M::LLVMModuleRef, DataLayoutStr::Cstring)::Cvoid
 end
 
 """
@@ -11713,9 +11507,7 @@ end
 Destroys module flags metadata entries.
 """
 function LLVMDisposeModuleFlagsMetadata(Entries)
-    @ccall (mlir_c).LLVMDisposeModuleFlagsMetadata(
-        Entries::Ptr{LLVMModuleFlagEntry}
-    )::Cvoid
+    @ccall (mlir_c).LLVMDisposeModuleFlagsMetadata(Entries::Ptr{LLVMModuleFlagEntry})::Cvoid
 end
 
 """
@@ -11839,9 +11631,7 @@ Get inline assembly for a module.
 Module::getModuleInlineAsm()
 """
 function LLVMGetModuleInlineAsm(M, Len)
-    @ccall (mlir_c).LLVMGetModuleInlineAsm(
-        M::LLVMModuleRef, Len::Ptr{Csize_t}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetModuleInlineAsm(M::LLVMModuleRef, Len::Ptr{Csize_t})::Cstring
 end
 
 """
@@ -11946,9 +11736,7 @@ Get the function type of the inline assembly snippet. The same type that was pas
 [`LLVMGetInlineAsm`](@ref)
 """
 function LLVMGetInlineAsmFunctionType(InlineAsmVal)
-    @ccall (mlir_c).LLVMGetInlineAsmFunctionType(
-        InlineAsmVal::LLVMValueRef
-    )::LLVMTypeRef
+    @ccall (mlir_c).LLVMGetInlineAsmFunctionType(InlineAsmVal::LLVMValueRef)::LLVMTypeRef
 end
 
 """
@@ -11957,9 +11745,7 @@ end
 Get if the inline asm snippet has side effects
 """
 function LLVMGetInlineAsmHasSideEffects(InlineAsmVal)
-    @ccall (mlir_c).LLVMGetInlineAsmHasSideEffects(
-        InlineAsmVal::LLVMValueRef
-    )::LLVMBool
+    @ccall (mlir_c).LLVMGetInlineAsmHasSideEffects(InlineAsmVal::LLVMValueRef)::LLVMBool
 end
 
 """
@@ -11968,9 +11754,7 @@ end
 Get if the inline asm snippet needs an aligned stack
 """
 function LLVMGetInlineAsmNeedsAlignedStack(InlineAsmVal)
-    @ccall (mlir_c).LLVMGetInlineAsmNeedsAlignedStack(
-        InlineAsmVal::LLVMValueRef
-    )::LLVMBool
+    @ccall (mlir_c).LLVMGetInlineAsmNeedsAlignedStack(InlineAsmVal::LLVMValueRef)::LLVMBool
 end
 
 """
@@ -12104,9 +11888,7 @@ Obtain the number of operands for named metadata in a module.
 llvm::Module::getNamedMetadata()
 """
 function LLVMGetNamedMetadataNumOperands(M, Name)
-    @ccall (mlir_c).LLVMGetNamedMetadataNumOperands(
-        M::LLVMModuleRef, Name::Cstring
-    )::Cuint
+    @ccall (mlir_c).LLVMGetNamedMetadataNumOperands(M::LLVMModuleRef, Name::Cstring)::Cuint
 end
 
 """
@@ -12148,9 +11930,7 @@ Return the directory of the debug location for this value, which must be an llvm
 llvm::Instruction::getDebugLoc(), llvm::GlobalVariable::getDebugInfo(), llvm::Function::getSubprogram()
 """
 function LLVMGetDebugLocDirectory(Val, Length)
-    @ccall (mlir_c).LLVMGetDebugLocDirectory(
-        Val::LLVMValueRef, Length::Ptr{Cuint}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetDebugLocDirectory(Val::LLVMValueRef, Length::Ptr{Cuint})::Cstring
 end
 
 """
@@ -12162,9 +11942,7 @@ Return the filename of the debug location for this value, which must be an llvm:
 llvm::Instruction::getDebugLoc(), llvm::GlobalVariable::getDebugInfo(), llvm::Function::getSubprogram()
 """
 function LLVMGetDebugLocFilename(Val, Length)
-    @ccall (mlir_c).LLVMGetDebugLocFilename(
-        Val::LLVMValueRef, Length::Ptr{Cuint}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetDebugLocFilename(Val::LLVMValueRef, Length::Ptr{Cuint})::Cstring
 end
 
 """
@@ -12216,9 +11994,7 @@ The returned value corresponds to a llvm::Function value.
 llvm::Module::getFunction()
 """
 function LLVMGetNamedFunction(M, Name)
-    @ccall (mlir_c).LLVMGetNamedFunction(
-        M::LLVMModuleRef, Name::Cstring
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetNamedFunction(M::LLVMModuleRef, Name::Cstring)::LLVMValueRef
 end
 
 """
@@ -12384,9 +12160,7 @@ function LLVMInt128TypeInContext(C)
 end
 
 function LLVMIntTypeInContext(C, NumBits)
-    @ccall (mlir_c).LLVMIntTypeInContext(
-        C::LLVMContextRef, NumBits::Cuint
-    )::LLVMTypeRef
+    @ccall (mlir_c).LLVMIntTypeInContext(C::LLVMContextRef, NumBits::Cuint)::LLVMTypeRef
 end
 
 """
@@ -12626,9 +12400,7 @@ Create an empty structure in a context having a specified name.
 llvm::StructType::create()
 """
 function LLVMStructCreateNamed(C, Name)
-    @ccall (mlir_c).LLVMStructCreateNamed(
-        C::LLVMContextRef, Name::Cstring
-    )::LLVMTypeRef
+    @ccall (mlir_c).LLVMStructCreateNamed(C::LLVMContextRef, Name::Cstring)::LLVMTypeRef
 end
 
 """
@@ -12694,9 +12466,7 @@ Get the type of the element at a given index in the structure.
 llvm::StructType::getTypeAtIndex()
 """
 function LLVMStructGetTypeAtIndex(StructTy, i)
-    @ccall (mlir_c).LLVMStructGetTypeAtIndex(
-        StructTy::LLVMTypeRef, i::Cuint
-    )::LLVMTypeRef
+    @ccall (mlir_c).LLVMStructGetTypeAtIndex(StructTy::LLVMTypeRef, i::Cuint)::LLVMTypeRef
 end
 
 """
@@ -12952,9 +12722,7 @@ Get the pointer value for the associated ConstantPtrAuth constant.
 llvm::ConstantPtrAuth::getPointer
 """
 function LLVMGetConstantPtrAuthPointer(PtrAuth)
-    @ccall (mlir_c).LLVMGetConstantPtrAuthPointer(
-        PtrAuth::LLVMValueRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetConstantPtrAuthPointer(PtrAuth::LLVMValueRef)::LLVMValueRef
 end
 
 """
@@ -12978,9 +12746,7 @@ Get the discriminator value for the associated ConstantPtrAuth constant.
 llvm::ConstantPtrAuth::getDiscriminator
 """
 function LLVMGetConstantPtrAuthDiscriminator(PtrAuth)
-    @ccall (mlir_c).LLVMGetConstantPtrAuthDiscriminator(
-        PtrAuth::LLVMValueRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetConstantPtrAuthDiscriminator(PtrAuth::LLVMValueRef)::LLVMValueRef
 end
 
 """
@@ -13098,9 +12864,7 @@ Obtain the number of type parameters for this target extension type.
 llvm::TargetExtType::getNumTypeParameters()
 """
 function LLVMGetTargetExtTypeNumTypeParams(TargetExtTy)
-    @ccall (mlir_c).LLVMGetTargetExtTypeNumTypeParams(
-        TargetExtTy::LLVMTypeRef
-    )::Cuint
+    @ccall (mlir_c).LLVMGetTargetExtTypeNumTypeParams(TargetExtTy::LLVMTypeRef)::Cuint
 end
 
 """
@@ -13176,9 +12940,7 @@ Obtain the string name of a value.
 llvm::Value::getName()
 """
 function LLVMGetValueName2(Val, Length)
-    @ccall (mlir_c).LLVMGetValueName2(
-        Val::LLVMValueRef, Length::Ptr{Csize_t}
-    )::Cstring
+    @ccall (mlir_c).LLVMGetValueName2(Val::LLVMValueRef, Length::Ptr{Csize_t})::Cstring
 end
 
 """
@@ -13923,9 +13685,7 @@ Obtain a constant for a floating point value parsed from a string.
 A similar API, [`LLVMConstRealOfStringAndSize`](@ref) is also available. It should be used if the input string's length is known.
 """
 function LLVMConstRealOfString(RealTy, Text)
-    @ccall (mlir_c).LLVMConstRealOfString(
-        RealTy::LLVMTypeRef, Text::Cstring
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMConstRealOfString(RealTy::LLVMTypeRef, Text::Cstring)::LLVMValueRef
 end
 
 """
@@ -14166,15 +13926,11 @@ Get element of a constant aggregate (struct, array or vector) at the specified i
 llvm::Constant::getAggregateElement()
 """
 function LLVMGetAggregateElement(C, Idx)
-    @ccall (mlir_c).LLVMGetAggregateElement(
-        C::LLVMValueRef, Idx::Cuint
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetAggregateElement(C::LLVMValueRef, Idx::Cuint)::LLVMValueRef
 end
 
 function LLVMGetElementAsConstant(C, idx)
-    @ccall (mlir_c).LLVMGetElementAsConstant(
-        C::LLVMValueRef, idx::Cuint
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetElementAsConstant(C::LLVMValueRef, idx::Cuint)::LLVMValueRef
 end
 
 """
@@ -14390,9 +14146,7 @@ function LLVMConstShuffleVector(VectorAConstant, VectorBConstant, MaskConstant)
 end
 
 function LLVMBlockAddress(F, BB)
-    @ccall (mlir_c).LLVMBlockAddress(
-        F::LLVMValueRef, BB::LLVMBasicBlockRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMBlockAddress(F::LLVMValueRef, BB::LLVMBasicBlockRef)::LLVMValueRef
 end
 
 """
@@ -14401,9 +14155,7 @@ end
 Gets the function associated with a given BlockAddress constant value.
 """
 function LLVMGetBlockAddressFunction(BlockAddr)
-    @ccall (mlir_c).LLVMGetBlockAddressFunction(
-        BlockAddr::LLVMValueRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetBlockAddressFunction(BlockAddr::LLVMValueRef)::LLVMValueRef
 end
 
 """
@@ -14473,9 +14225,7 @@ function LLVMGetVisibility(Global)
 end
 
 function LLVMSetVisibility(Global, Viz)
-    @ccall (mlir_c).LLVMSetVisibility(
-        Global::LLVMValueRef, Viz::LLVMVisibility
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetVisibility(Global::LLVMValueRef, Viz::LLVMVisibility)::Cvoid
 end
 
 function LLVMGetDLLStorageClass(Global)
@@ -14724,9 +14474,7 @@ function LLVMSetGlobalConstant(GlobalVar, IsConstant)
 end
 
 function LLVMGetThreadLocalMode(GlobalVar)
-    @ccall (mlir_c).LLVMGetThreadLocalMode(
-        GlobalVar::LLVMValueRef
-    )::LLVMThreadLocalMode
+    @ccall (mlir_c).LLVMGetThreadLocalMode(GlobalVar::LLVMValueRef)::LLVMThreadLocalMode
 end
 
 function LLVMSetThreadLocalMode(GlobalVar, Mode)
@@ -14840,9 +14588,7 @@ end
 Set the target value of an alias.
 """
 function LLVMAliasSetAliasee(Alias, Aliasee)
-    @ccall (mlir_c).LLVMAliasSetAliasee(
-        Alias::LLVMValueRef, Aliasee::LLVMValueRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMAliasSetAliasee(Alias::LLVMValueRef, Aliasee::LLVMValueRef)::Cvoid
 end
 
 """
@@ -14956,9 +14702,7 @@ Retrieves the name of an intrinsic.
 llvm::Intrinsic::getName()
 """
 function LLVMIntrinsicGetName(ID, NameLength)
-    @ccall (mlir_c).LLVMIntrinsicGetName(
-        ID::Cuint, NameLength::Ptr{Csize_t}
-    )::Cstring
+    @ccall (mlir_c).LLVMIntrinsicGetName(ID::Cuint, NameLength::Ptr{Csize_t})::Cstring
 end
 
 """
@@ -15086,9 +14830,7 @@ end
 Sets the prefix data for the function. Only valid on functions. See https://llvm.org/docs/LangRef.html#prefix-data
 """
 function LLVMSetPrefixData(Fn, prefixData)
-    @ccall (mlir_c).LLVMSetPrefixData(
-        Fn::LLVMValueRef, prefixData::LLVMValueRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetPrefixData(Fn::LLVMValueRef, prefixData::LLVMValueRef)::Cvoid
 end
 
 """
@@ -15115,9 +14857,7 @@ end
 Sets the prologue data for the function. Only valid on functions. See https://llvm.org/docs/LangRef.html#prologue-data
 """
 function LLVMSetPrologueData(Fn, prologueData)
-    @ccall (mlir_c).LLVMSetPrologueData(
-        Fn::LLVMValueRef, prologueData::LLVMValueRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetPrologueData(Fn::LLVMValueRef, prologueData::LLVMValueRef)::Cvoid
 end
 
 """
@@ -15519,9 +15259,7 @@ The passed [`LLVMValueRef`](@ref) pointer should point to enough memory to hold 
 * `Dest`: Destination array for operands.
 """
 function LLVMGetMDNodeOperands(V, Dest)
-    @ccall (mlir_c).LLVMGetMDNodeOperands(
-        V::LLVMValueRef, Dest::Ptr{LLVMValueRef}
-    )::Cvoid
+    @ccall (mlir_c).LLVMGetMDNodeOperands(V::LLVMValueRef, Dest::Ptr{LLVMValueRef})::Cvoid
 end
 
 """
@@ -15790,9 +15528,7 @@ end
 Go backwards in a basic block iterator.
 """
 function LLVMGetPreviousBasicBlock(BB)
-    @ccall (mlir_c).LLVMGetPreviousBasicBlock(
-        BB::LLVMBasicBlockRef
-    )::LLVMBasicBlockRef
+    @ccall (mlir_c).LLVMGetPreviousBasicBlock(BB::LLVMBasicBlockRef)::LLVMBasicBlockRef
 end
 
 """
@@ -15874,9 +15610,7 @@ Append a basic block to the end of a function using the global context.
 llvm::BasicBlock::Create()
 """
 function LLVMAppendBasicBlock(Fn, Name)
-    @ccall (mlir_c).LLVMAppendBasicBlock(
-        Fn::LLVMValueRef, Name::Cstring
-    )::LLVMBasicBlockRef
+    @ccall (mlir_c).LLVMAppendBasicBlock(Fn::LLVMValueRef, Name::Cstring)::LLVMBasicBlockRef
 end
 
 """
@@ -16159,9 +15893,7 @@ This is only valid for instructions that correspond to llvm::ICmpInst.
 llvm::ICmpInst::setSameSign()
 """
 function LLVMSetICmpSameSign(Inst, SameSign)
-    @ccall (mlir_c).LLVMSetICmpSameSign(
-        Inst::LLVMValueRef, SameSign::LLVMBool
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetICmpSameSign(Inst::LLVMValueRef, SameSign::LLVMBool)::Cvoid
 end
 
 """
@@ -16241,9 +15973,7 @@ Obtain the next DbgRecord in the sequence or NULL if there are no more.
 llvm::Instruction::getDbgRecordRange()
 """
 function LLVMGetNextDbgRecord(DbgRecord)
-    @ccall (mlir_c).LLVMGetNextDbgRecord(
-        DbgRecord::LLVMDbgRecordRef
-    )::LLVMDbgRecordRef
+    @ccall (mlir_c).LLVMGetNextDbgRecord(DbgRecord::LLVMDbgRecordRef)::LLVMDbgRecordRef
 end
 
 """
@@ -16255,9 +15985,7 @@ Obtain the previous DbgRecord in the sequence or NULL if there are no more.
 llvm::Instruction::getDbgRecordRange()
 """
 function LLVMGetPreviousDbgRecord(DbgRecord)
-    @ccall (mlir_c).LLVMGetPreviousDbgRecord(
-        DbgRecord::LLVMDbgRecordRef
-    )::LLVMDbgRecordRef
+    @ccall (mlir_c).LLVMGetPreviousDbgRecord(DbgRecord::LLVMDbgRecordRef)::LLVMDbgRecordRef
 end
 
 """
@@ -16428,9 +16156,7 @@ This only works on llvm::CallInst instructions.
 llvm::CallInst::setTailCall()
 """
 function LLVMSetTailCall(CallInst, IsTailCall)
-    @ccall (mlir_c).LLVMSetTailCall(
-        CallInst::LLVMValueRef, IsTailCall::LLVMBool
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetTailCall(CallInst::LLVMValueRef, IsTailCall::LLVMBool)::Cvoid
 end
 
 """
@@ -16498,9 +16224,7 @@ This only works on llvm::InvokeInst instructions.
 llvm::InvokeInst::setNormalDest()
 """
 function LLVMSetNormalDest(InvokeInst, B)
-    @ccall (mlir_c).LLVMSetNormalDest(
-        InvokeInst::LLVMValueRef, B::LLVMBasicBlockRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetNormalDest(InvokeInst::LLVMValueRef, B::LLVMBasicBlockRef)::Cvoid
 end
 
 """
@@ -16514,9 +16238,7 @@ Works on llvm::InvokeInst, llvm::CleanupReturnInst, and llvm::CatchSwitchInst in
 llvm::InvokeInst::setUnwindDest(), llvm::CleanupReturnInst::setUnwindDest(), llvm::CatchSwitchInst::setUnwindDest()
 """
 function LLVMSetUnwindDest(InvokeInst, B)
-    @ccall (mlir_c).LLVMSetUnwindDest(
-        InvokeInst::LLVMValueRef, B::LLVMBasicBlockRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetUnwindDest(InvokeInst::LLVMValueRef, B::LLVMBasicBlockRef)::Cvoid
 end
 
 """
@@ -16648,9 +16370,7 @@ This only works on llvm::SwitchInst instructions.
 llvm::SwitchInst::getDefaultDest()
 """
 function LLVMGetSwitchDefaultDest(SwitchInstr)
-    @ccall (mlir_c).LLVMGetSwitchDefaultDest(
-        SwitchInstr::LLVMValueRef
-    )::LLVMBasicBlockRef
+    @ccall (mlir_c).LLVMGetSwitchDefaultDest(SwitchInstr::LLVMValueRef)::LLVMBasicBlockRef
 end
 
 """
@@ -16744,9 +16464,7 @@ end
 Obtain an incoming value to a PHI node as an [`LLVMValueRef`](@ref).
 """
 function LLVMGetIncomingValue(PhiNode, Index)
-    @ccall (mlir_c).LLVMGetIncomingValue(
-        PhiNode::LLVMValueRef, Index::Cuint
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetIncomingValue(PhiNode::LLVMValueRef, Index::Cuint)::LLVMValueRef
 end
 
 """
@@ -16878,9 +16596,7 @@ Get location information used by debugging information.
 llvm::IRBuilder::getCurrentDebugLocation()
 """
 function LLVMGetCurrentDebugLocation2(Builder)
-    @ccall (mlir_c).LLVMGetCurrentDebugLocation2(
-        Builder::LLVMBuilderRef
-    )::LLVMMetadataRef
+    @ccall (mlir_c).LLVMGetCurrentDebugLocation2(Builder::LLVMBuilderRef)::LLVMMetadataRef
 end
 
 """
@@ -16940,9 +16656,7 @@ Get the dafult floating-point math metadata for a given builder.
 llvm::IRBuilder::getDefaultFPMathTag()
 """
 function LLVMBuilderGetDefaultFPMathTag(Builder)
-    @ccall (mlir_c).LLVMBuilderGetDefaultFPMathTag(
-        Builder::LLVMBuilderRef
-    )::LLVMMetadataRef
+    @ccall (mlir_c).LLVMBuilderGetDefaultFPMathTag(Builder::LLVMBuilderRef)::LLVMMetadataRef
 end
 
 """
@@ -16990,9 +16704,7 @@ end
 Deprecated: Returning the NULL location will crash. Use [`LLVMGetCurrentDebugLocation2`](@ref) instead.
 """
 function LLVMGetCurrentDebugLocation(Builder)
-    @ccall (mlir_c).LLVMGetCurrentDebugLocation(
-        Builder::LLVMBuilderRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMGetCurrentDebugLocation(Builder::LLVMBuilderRef)::LLVMValueRef
 end
 
 function LLVMBuildRetVoid(arg1)
@@ -17010,9 +16722,7 @@ function LLVMBuildAggregateRet(arg1, RetVals, N)
 end
 
 function LLVMBuildBr(arg1, Dest)
-    @ccall (mlir_c).LLVMBuildBr(
-        arg1::LLVMBuilderRef, Dest::LLVMBasicBlockRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMBuildBr(arg1::LLVMBuilderRef, Dest::LLVMBasicBlockRef)::LLVMValueRef
 end
 
 function LLVMBuildCondBr(arg1, If, Then, Else)
@@ -17099,9 +16809,7 @@ function LLVMBuildUnreachable(arg1)
 end
 
 function LLVMBuildResume(B, Exn)
-    @ccall (mlir_c).LLVMBuildResume(
-        B::LLVMBuilderRef, Exn::LLVMValueRef
-    )::LLVMValueRef
+    @ccall (mlir_c).LLVMBuildResume(B::LLVMBuilderRef, Exn::LLVMValueRef)::LLVMValueRef
 end
 
 function LLVMBuildLandingPad(B, Ty, PersFn, NumClauses, Name)
@@ -17177,9 +16885,7 @@ function LLVMGetClause(LandingPad, Idx)
 end
 
 function LLVMAddClause(LandingPad, ClauseVal)
-    @ccall (mlir_c).LLVMAddClause(
-        LandingPad::LLVMValueRef, ClauseVal::LLVMValueRef
-    )::Cvoid
+    @ccall (mlir_c).LLVMAddClause(LandingPad::LLVMValueRef, ClauseVal::LLVMValueRef)::Cvoid
 end
 
 function LLVMIsCleanup(LandingPad)
@@ -17474,9 +17180,7 @@ function LLVMGetExact(DivOrShrInst)
 end
 
 function LLVMSetExact(DivOrShrInst, IsExact)
-    @ccall (mlir_c).LLVMSetExact(
-        DivOrShrInst::LLVMValueRef, IsExact::LLVMBool
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetExact(DivOrShrInst::LLVMValueRef, IsExact::LLVMBool)::Cvoid
 end
 
 """
@@ -17553,9 +17257,7 @@ end
 Sets the disjoint flag for the instruction. Only valid for or instructions.
 """
 function LLVMSetIsDisjoint(Inst, IsDisjoint)
-    @ccall (mlir_c).LLVMSetIsDisjoint(
-        Inst::LLVMValueRef, IsDisjoint::LLVMBool
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetIsDisjoint(Inst::LLVMValueRef, IsDisjoint::LLVMBool)::Cvoid
 end
 
 function LLVMBuildMalloc(arg1, Ty, Name)
@@ -17740,9 +17442,7 @@ function LLVMSetWeak(CmpXchgInst, IsWeak)
 end
 
 function LLVMGetOrdering(MemoryAccessInst)
-    @ccall (mlir_c).LLVMGetOrdering(
-        MemoryAccessInst::LLVMValueRef
-    )::LLVMAtomicOrdering
+    @ccall (mlir_c).LLVMGetOrdering(MemoryAccessInst::LLVMValueRef)::LLVMAtomicOrdering
 end
 
 function LLVMSetOrdering(MemoryAccessInst, Ordering)
@@ -17752,9 +17452,7 @@ function LLVMSetOrdering(MemoryAccessInst, Ordering)
 end
 
 function LLVMGetAtomicRMWBinOp(AtomicRMWInst)
-    @ccall (mlir_c).LLVMGetAtomicRMWBinOp(
-        AtomicRMWInst::LLVMValueRef
-    )::LLVMAtomicRMWBinOp
+    @ccall (mlir_c).LLVMGetAtomicRMWBinOp(AtomicRMWInst::LLVMValueRef)::LLVMAtomicRMWBinOp
 end
 
 function LLVMSetAtomicRMWBinOp(AtomicRMWInst, BinOp)
@@ -18142,9 +17840,7 @@ Get the mask value at position Elt in the mask of a ShuffleVector instruction.
 the result of [`LLVMGetUndefMaskElem`](@ref)() if the mask value is poison at that position.
 """
 function LLVMGetMaskValue(ShuffleVectorInst, Elt)
-    @ccall (mlir_c).LLVMGetMaskValue(
-        ShuffleVectorInst::LLVMValueRef, Elt::Cuint
-    )::Cint
+    @ccall (mlir_c).LLVMGetMaskValue(ShuffleVectorInst::LLVMValueRef, Elt::Cuint)::Cint
 end
 
 function LLVMIsAtomicSingleThread(AtomicInst)
@@ -18181,9 +17877,7 @@ end
 Sets the synchronization scope ID of an atomic instruction.
 """
 function LLVMSetAtomicSyncScopeID(AtomicInst, SSID)
-    @ccall (mlir_c).LLVMSetAtomicSyncScopeID(
-        AtomicInst::LLVMValueRef, SSID::Cuint
-    )::Cvoid
+    @ccall (mlir_c).LLVMSetAtomicSyncScopeID(AtomicInst::LLVMValueRef, SSID::Cuint)::Cvoid
 end
 
 function LLVMGetCmpXchgSuccessOrdering(CmpXchgInst)
@@ -18324,9 +18018,7 @@ Initializes, executes on the provided module, and finalizes all of the passes sc
 llvm::PassManager::run(Module&)
 """
 function LLVMRunPassManager(PM, M)
-    @ccall (mlir_c).LLVMRunPassManager(
-        PM::LLVMPassManagerRef, M::LLVMModuleRef
-    )::LLVMBool
+    @ccall (mlir_c).LLVMRunPassManager(PM::LLVMPassManagerRef, M::LLVMModuleRef)::LLVMBool
 end
 
 """
@@ -18338,9 +18030,7 @@ Initializes all of the function passes scheduled in the function pass manager. R
 llvm::FunctionPassManager::doInitialization
 """
 function LLVMInitializeFunctionPassManager(FPM)
-    @ccall (mlir_c).LLVMInitializeFunctionPassManager(
-        FPM::LLVMPassManagerRef
-    )::LLVMBool
+    @ccall (mlir_c).LLVMInitializeFunctionPassManager(FPM::LLVMPassManagerRef)::LLVMBool
 end
 
 """
@@ -18366,9 +18056,7 @@ Finalizes all of the function passes scheduled in the function pass manager. Ret
 llvm::FunctionPassManager::doFinalization
 """
 function LLVMFinalizeFunctionPassManager(FPM)
-    @ccall (mlir_c).LLVMFinalizeFunctionPassManager(
-        FPM::LLVMPassManagerRef
-    )::LLVMBool
+    @ccall (mlir_c).LLVMFinalizeFunctionPassManager(FPM::LLVMPassManagerRef)::LLVMBool
 end
 
 """
@@ -18460,9 +18148,7 @@ This functions permanently adds the symbol `symbolName` with the value `symbolVa
 sys::DynamicLibrary::AddSymbol()
 """
 function LLVMAddSymbol(symbolName, symbolValue)
-    @ccall (mlir_c).LLVMAddSymbol(
-        symbolName::Cstring, symbolValue::Ptr{Cvoid}
-    )::Cvoid
+    @ccall (mlir_c).LLVMAddSymbol(symbolName::Cstring, symbolValue::Ptr{Cvoid})::Cvoid
 end
 
 """

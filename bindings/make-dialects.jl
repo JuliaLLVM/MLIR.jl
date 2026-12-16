@@ -2,6 +2,7 @@ using Pkg
 import BinaryBuilderBase:
     PkgSpec, Prefix, temp_prefix, setup_dependencies, cleanup_dependencies, destdir
 using ArgParse
+using JuliaFormatter: format
 
 s = ArgParseSettings()
 #! format: off
@@ -132,10 +133,7 @@ function mlir_dialects(version::VersionNumber)
         td_files=["Linalg/IR/LinalgOps.td", "Linalg/IR/LinalgStructuredOps.td"],
     )
 
-    dialects["llvm"] = (;
-        output_file="LLVMIR.jl",
-        td_files=["LLVMIR/LLVMOps.td"],
-    )
+    dialects["llvm"] = (; output_file="LLVMIR.jl", td_files=["LLVMIR/LLVMOps.td"])
     if v"16" <= version
         push!(dialects["llvm"].td_files, "LLVMIR/LLVMIntrinsicOps.td")
     end
@@ -190,7 +188,7 @@ function mlir_dialects(version::VersionNumber)
 
     # dialect added in v19, but ops added in v21
     if v"21" <= version
-        dialects["ptr"] = (; output_file = "Ptr.jl", td_files = ["Ptr/IR/PtrOps.td"])
+        dialects["ptr"] = (; output_file="Ptr.jl", td_files=["Ptr/IR/PtrOps.td"])
     end
 
     if version < v"20"
@@ -344,13 +342,15 @@ for llvm_version in llvm_versions
         include_dir = joinpath(project_prefix, "include")
 
         if build_local
-            run(`$(Base.julia_cmd()) --project=$(joinpath(@__DIR__, "..", "deps")) $(joinpath(@__DIR__, "..", "deps", "build_local.jl")) --llvm-version=$(llvm_version) --install-dir=$project_prefix --disable-cleanup --debug`)
+            run(
+                `$(Base.julia_cmd()) --project=$(joinpath(@__DIR__, "..", "deps")) $(joinpath(@__DIR__, "..", "deps", "build_local.jl")) --llvm-version=$(llvm_version) --install-dir=$project_prefix --disable-cleanup --debug`,
+            )
         end
 
         # generate MLIR dialect bindings
         mkpath(joinpath(@__DIR__, "..", "src", "Dialects", string(llvm_version.major)))
 
-        for (dialect_name, (binding, tds)) in sort(mlir_dialects(llvm_version), by=first)
+        for (dialect_name, (binding, tds)) in sort(mlir_dialects(llvm_version); by=first)
             tempfiles = map(tds) do td
                 tempfile, _ = mktemp()
                 tdpath = joinpath(include_dir, "mlir", "Dialect", td)
@@ -380,6 +380,8 @@ for llvm_version in llvm_versions
                 end
                 println(io, "end # $dialect_name")
             end
+            # format like the rest of the repository (see `.JuliaFormatter.toml`)
+            format(output)
 
             println("- Generated \"$binding\" from $(join(tds, ",", " and "))")
         end

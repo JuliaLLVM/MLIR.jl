@@ -1,6 +1,7 @@
 module arm_neon
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -15,17 +16,21 @@ Source:
 https://developer.arm.com/architectures/instruction-sets/simd-isas/neon/intrinsics
 """
 function intr_smull(a::Value, b::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[a, b, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_neon.intr.smull", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_neon.intr.smull",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -42,17 +47,21 @@ res[i] := a[i] + dot_product(b[i, ...], c[i, ...])
 ```
 """
 function _2d_sdot(a::Value, b::Value, c::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[a, b, c, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_neon.2d.sdot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_neon.2d.sdot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -67,17 +76,21 @@ Source:
 https://developer.arm.com/architectures/instruction-sets/simd-isas/neon/intrinsics
 """
 function intr_sdot(a::Value, b::Value, c::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[a, b, c, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_neon.intr.sdot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_neon.intr.sdot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # arm_neon

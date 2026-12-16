@@ -1,6 +1,7 @@
 module x86vector
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -20,17 +21,21 @@ and store the results in `dst`.
 ```
 """
 function avx_bcst_to_f32_packed(a::Value; dst::IR.Type, location=Location())
-    op_ty_results = IR.Type[dst, ]
-    operands = Value[a, ]
+    op_ty_results = IR.Type[dst,]
+    operands = Value[a,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "x86vector.avx.bcst_to_f32.packed", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.bcst_to_f32.packed",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -50,17 +55,21 @@ memory locations starting at location `__A` to packed single-precision
 ```
 """
 function avx_cvt_packed_even_indexed_to_f32(a::Value; dst::IR.Type, location=Location())
-    op_ty_results = IR.Type[dst, ]
-    operands = Value[a, ]
+    op_ty_results = IR.Type[dst,]
+    operands = Value[a,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "x86vector.avx.cvt.packed.even.indexed_to_f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.cvt.packed.even.indexed_to_f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -82,17 +91,21 @@ packed BF16 (16-bit) floating-point elements, and store the results in `dst`.
 ```
 """
 function avx512_cvt_packed_f32_to_bf16(a::Value; dst::IR.Type, location=Location())
-    op_ty_results = IR.Type[dst, ]
-    operands = Value[a, ]
+    op_ty_results = IR.Type[dst,]
+    operands = Value[a,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "x86vector.avx512.cvt.packed.f32_to_bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx512.cvt.packed.f32_to_bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -112,17 +125,21 @@ memory locations starting at location `__A` to packed single-precision
 ```
 """
 function avx_cvt_packed_odd_indexed_to_f32(a::Value; dst::IR.Type, location=Location())
-    op_ty_results = IR.Type[dst, ]
-    operands = Value[a, ]
+    op_ty_results = IR.Type[dst,]
+    operands = Value[a,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "x86vector.avx.cvt.packed.odd.indexed_to_f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.cvt.packed.odd.indexed_to_f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -144,19 +161,25 @@ elements with elements in `src`, and store the results in `dst`.
 %dst = x86vector.avx512.dot %src, %a, %b : vector<32xbf16> -> vector<16xf32>
 ```
 """
-function avx512_dot(src::Value, a::Value, b::Value; dst=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx512_dot(
+    src::Value, a::Value, b::Value; dst=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, a, b, ]
+    operands = Value[src, a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dst) && push!(op_ty_results, dst)
-    
-    IR.create_operation(
-        "x86vector.avx512.dot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx512.dot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -179,19 +202,25 @@ store the packed 32-bit results in `dst`.
 %dst = x86vector.avx.dot.i8 %w, %a, %b : vector<32xi8> -> vector<8xi32>
 ```
 """
-function avx_dot_i8(w::Value, a::Value, b::Value; dst=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx_dot_i8(
+    w::Value, a::Value, b::Value; dst=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[w, a, b, ]
+    operands = Value[w, a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dst) && push!(op_ty_results, dst)
-    
-    IR.create_operation(
-        "x86vector.avx.dot.i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.dot.i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -213,19 +242,25 @@ dot product of the two source vectors.
 %d = arith.addf %1, %2 : f32
 ```
 """
-function avx_intr_dot(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx_intr_dot(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "x86vector.avx.intr.dot", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.intr.dot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -244,21 +279,33 @@ Contiguously store the active integer/floating-point elements in `a` (those
 with their respective bit set in writemask `k`) to `dst`, and pass through the
 remaining elements from `src`.
 """
-function avx512_mask_compress(k::Value, a::Value, src=nothing::Union{Nothing, Value}; dst=nothing::Union{Nothing, IR.Type}, constant_src=nothing, location=Location())
+function avx512_mask_compress(
+    k::Value,
+    a::Value,
+    src=nothing::Union{Nothing,Value};
+    dst=nothing::Union{Nothing,IR.Type},
+    constant_src=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[k, a, ]
+    operands = Value[k, a]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(src) && push!(operands, src)
     !isnothing(dst) && push!(op_ty_results, dst)
-    !isnothing(constant_src) && push!(attributes, NamedAttribute("constant_src", constant_src))
-    
-    IR.create_operation(
-        "x86vector.avx512.mask.compress", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(constant_src) &&
+        push!(attributes, NamedAttribute("constant_src", constant_src))
+
+    return IR.create_operation(
+        "x86vector.avx512.mask.compress",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -276,19 +323,31 @@ Round packed floating-point elements in `a` to the number of fraction bits
 specified by `imm`, and store the results in `dst` using writemask `k`
 (elements are copied from src when the corresponding mask bit is not set).
 """
-function avx512_mask_rndscale(src::Value, k::Value, a::Value, imm::Value, rounding::Value; dst=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx512_mask_rndscale(
+    src::Value,
+    k::Value,
+    a::Value,
+    imm::Value,
+    rounding::Value;
+    dst=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, k, a, imm, rounding, ]
+    operands = Value[src, k, a, imm, rounding]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dst) && push!(op_ty_results, dst)
-    
-    IR.create_operation(
-        "x86vector.avx512.mask.rndscale", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx512.mask.rndscale",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -306,36 +365,51 @@ Scale the packed floating-point elements in `a` using values from `b`, and
 store the results in `dst` using writemask `k` (elements are copied from src
 when the corresponding mask bit is not set).
 """
-function avx512_mask_scalef(src::Value, a::Value, b::Value, k::Value, rounding::Value; dst=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx512_mask_scalef(
+    src::Value,
+    a::Value,
+    b::Value,
+    k::Value,
+    rounding::Value;
+    dst=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, a, b, k, rounding, ]
+    operands = Value[src, a, b, k, rounding]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dst) && push!(op_ty_results, dst)
-    
-    IR.create_operation(
-        "x86vector.avx512.mask.scalef", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx512.mask.scalef",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
-
-function avx_rsqrt(a::Value; b=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx_rsqrt(a::Value; b=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[a, ]
+    operands = Value[a,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(b) && push!(op_ty_results, b)
-    
-    IR.create_operation(
-        "x86vector.avx.rsqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx.rsqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -355,20 +429,30 @@ specified by `k1` and `k2`. A match in corresponding elements of `a` and
 `b` is indicated by a set bit in the corresponding bit of the mask
 registers.
 """
-function avx512_vp2intersect(a::Value, b::Value; k1=nothing::Union{Nothing, IR.Type}, k2=nothing::Union{Nothing, IR.Type}, location=Location())
+function avx512_vp2intersect(
+    a::Value,
+    b::Value;
+    k1=nothing::Union{Nothing,IR.Type},
+    k2=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(k1) && push!(op_ty_results, k1)
     !isnothing(k2) && push!(op_ty_results, k2)
-    
-    IR.create_operation(
-        "x86vector.avx512.vp2intersect", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "x86vector.avx512.vp2intersect",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 end # x86vector

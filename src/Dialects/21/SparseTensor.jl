@@ -1,6 +1,7 @@
 module sparse_tensor
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -33,20 +34,33 @@ The returned iteration space can then be iterated over by
  ->!sparse_tensor.iter_space<#COO, lvls = 1>
 ```
 """
-function extract_iteration_space(tensor::Value, parentIter=nothing::Union{Nothing, Value}; extractedSpace=nothing::Union{Nothing, IR.Type}, loLvl, hiLvl, location=Location())
+function extract_iteration_space(
+    tensor::Value,
+    parentIter=nothing::Union{Nothing,Value};
+    extractedSpace=nothing::Union{Nothing,IR.Type},
+    loLvl,
+    hiLvl,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("loLvl", loLvl), NamedAttribute("hiLvl", hiLvl), ]
+    attributes = NamedAttribute[
+        NamedAttribute("loLvl", loLvl), NamedAttribute("hiLvl", hiLvl)
+    ]
     !isnothing(parentIter) && push!(operands, parentIter)
     !isnothing(extractedSpace) && push!(op_ty_results, extractedSpace)
-    
-    IR.create_operation(
-        "sparse_tensor.extract_iteration_space", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.extract_iteration_space",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -63,19 +77,28 @@ pointed to by a sparse iterator from a sparse tensor.
      : tensor<?x?xf32, #CSR>, !sparse_tensor.iterator<#CSR, lvl = 1>
 ```
 """
-function extract_value(tensor::Value, iterator::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function extract_value(
+    tensor::Value,
+    iterator::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, iterator, ]
+    operands = Value[tensor, iterator]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.extract_value", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.extract_value",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -141,18 +164,29 @@ func.func @nested_iterate(%sp : tensor<4x8xf32, #COO>) {
 
 ```
 """
-function iterate(iterSpace::Value, initArgs::Vector{Value}; results::Vector{IR.Type}, crdUsedLvls, region::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[iterSpace, initArgs..., ]
-    owned_regions = Region[region, ]
+function iterate(
+    iterSpace::Value,
+    initArgs::Vector{Value};
+    results::Vector{IR.Type},
+    crdUsedLvls,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[iterSpace, initArgs...]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("crdUsedLvls", crdUsedLvls), ]
-    
-    IR.create_operation(
-        "sparse_tensor.iterate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("crdUsedLvls", crdUsedLvls),]
+
+    return IR.create_operation(
+        "sparse_tensor.iterate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -190,18 +224,24 @@ test to verify data integrity.
 //                   |0.0, 0.0, 0.0, 0.0|
 ```
 """
-function assemble(levels::Vector{Value}, values::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[levels..., values, ]
+function assemble(
+    levels::Vector{Value}, values::Value; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[levels..., values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.assemble", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.assemble",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -311,20 +351,36 @@ because we never use its values, only its sparse structure:
 } -> tensor<?x?xf64, #CSR>
 ```
 """
-function binary(x::Value, y::Value; output::IR.Type, left_identity=nothing, right_identity=nothing, overlapRegion::Region, leftRegion::Region, rightRegion::Region, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[x, y, ]
-    owned_regions = Region[overlapRegion, leftRegion, rightRegion, ]
+function binary(
+    x::Value,
+    y::Value;
+    output::IR.Type,
+    left_identity=nothing,
+    right_identity=nothing,
+    overlapRegion::Region,
+    leftRegion::Region,
+    rightRegion::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[x, y]
+    owned_regions = Region[overlapRegion, leftRegion, rightRegion]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(left_identity) && push!(attributes, NamedAttribute("left_identity", left_identity))
-    !isnothing(right_identity) && push!(attributes, NamedAttribute("right_identity", right_identity))
-    
-    IR.create_operation(
-        "sparse_tensor.binary", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(left_identity) &&
+        push!(attributes, NamedAttribute("left_identity", left_identity))
+    !isnothing(right_identity) &&
+        push!(attributes, NamedAttribute("right_identity", right_identity))
+
+    return IR.create_operation(
+        "sparse_tensor.binary",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -397,19 +453,33 @@ case %it1, %it2 {
 }
 ```
 """
-function coiterate(iterSpaces::Vector{Value}, initArgs::Vector{Value}; results::Vector{IR.Type}, crdUsedLvls, cases, caseRegions::Vector{Region}, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[iterSpaces..., initArgs..., ]
-    owned_regions = Region[caseRegions..., ]
+function coiterate(
+    iterSpaces::Vector{Value},
+    initArgs::Vector{Value};
+    results::Vector{IR.Type},
+    crdUsedLvls,
+    cases,
+    caseRegions::Vector{Region},
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[iterSpaces..., initArgs...]
+    owned_regions = Region[caseRegions...,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("crdUsedLvls", crdUsedLvls), NamedAttribute("cases", cases), ]
-    push!(attributes, operandsegmentsizes([length(iterSpaces), length(initArgs), ]))
-    
-    IR.create_operation(
-        "sparse_tensor.coiterate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("crdUsedLvls", crdUsedLvls), NamedAttribute("cases", cases)
+    ]
+    push!(attributes, operandsegmentsizes([length(iterSpaces), length(initArgs)]))
+
+    return IR.create_operation(
+        "sparse_tensor.coiterate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -437,19 +507,32 @@ done \"in place\", and referencing the old SSA value is undefined behavior.
   : memref<?xf64>, memref<?xi1>, memref<?xindex>, tensor<4x4xf64, #CSR>
 ```
 """
-function compress(values::Value, filled::Value, added::Value, count::Value, tensor::Value, lvlCoords::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function compress(
+    values::Value,
+    filled::Value,
+    added::Value,
+    count::Value,
+    tensor::Value,
+    lvlCoords::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[values, filled, added, count, tensor, lvlCoords..., ]
+    operands = Value[values, filled, added, count, tensor, lvlCoords...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.compress", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.compress",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -473,17 +556,21 @@ can be dynamically-sized.
 ```
 """
 function concatenate(inputs::Vector{Value}; result::IR.Type, dimension, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[inputs..., ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
-    
-    IR.create_operation(
-        "sparse_tensor.concatenate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
+
+    return IR.create_operation(
+        "sparse_tensor.concatenate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -527,17 +614,21 @@ Examples:
 ```
 """
 function convert(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.convert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.convert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -554,18 +645,30 @@ to the affine maps defined by \$encoder.
                    : index, index, index, index
 ```
 """
-function crd_translate(in_crds::Vector{Value}; out_crds::Vector{IR.Type}, direction, encoder, location=Location())
-    op_ty_results = IR.Type[out_crds..., ]
-    operands = Value[in_crds..., ]
+function crd_translate(
+    in_crds::Vector{Value};
+    out_crds::Vector{IR.Type},
+    direction,
+    encoder,
+    location=Location(),
+)
+    op_ty_results = IR.Type[out_crds...,]
+    operands = Value[in_crds...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("direction", direction), NamedAttribute("encoder", encoder), ]
-    
-    IR.create_operation(
-        "sparse_tensor.crd_translate", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("direction", direction), NamedAttribute("encoder", encoder)
+    ]
+
+    return IR.create_operation(
+        "sparse_tensor.crd_translate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -603,18 +706,31 @@ user-supplied buffers without any sanity test to verify data integrity.
 // %v_len = 3
 ```
 """
-function disassemble(tensor::Value, out_levels::Vector{Value}, out_values::Value; ret_levels::Vector{IR.Type}, ret_values::IR.Type, lvl_lens::Vector{IR.Type}, val_len::IR.Type, location=Location())
-    op_ty_results = IR.Type[ret_levels..., ret_values, lvl_lens..., val_len, ]
-    operands = Value[tensor, out_levels..., out_values, ]
+function disassemble(
+    tensor::Value,
+    out_levels::Vector{Value},
+    out_values::Value;
+    ret_levels::Vector{IR.Type},
+    ret_values::IR.Type,
+    lvl_lens::Vector{IR.Type},
+    val_len::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[ret_levels..., ret_values, lvl_lens..., val_len]
+    operands = Value[tensor, out_levels..., out_values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.disassemble", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.disassemble",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -652,18 +768,29 @@ side-effecting context that sets and resets the expanded arrays.
   : tensor<4x4xf64, #CSR> to memref<?xf64>, memref<?xi1>, memref<?xindex>
 ```
 """
-function expand(tensor::Value; values::IR.Type, filled::IR.Type, added::IR.Type, count::IR.Type, location=Location())
-    op_ty_results = IR.Type[values, filled, added, count, ]
-    operands = Value[tensor, ]
+function expand(
+    tensor::Value;
+    values::IR.Type,
+    filled::IR.Type,
+    added::IR.Type,
+    count::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[values, filled, added, count]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.expand", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.expand",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -740,19 +867,30 @@ sparse_tensor.foreach in %0 {order=affine_map<(i,j)->(j,i)>}: tensor<2x3xf64> do
 
 ```
 """
-function foreach(tensor::Value, initArgs::Vector{Value}; results::Vector{IR.Type}, order=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[tensor, initArgs..., ]
-    owned_regions = Region[region, ]
+function foreach(
+    tensor::Value,
+    initArgs::Vector{Value};
+    results::Vector{IR.Type},
+    order=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[tensor, initArgs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(order) && push!(attributes, NamedAttribute("order", order))
-    
-    IR.create_operation(
-        "sparse_tensor.foreach", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.foreach",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -768,20 +906,30 @@ Example of querying the size of the coordinates array for level 0:
      : !sparse_tensor.storage_specifier<#COO>
 ```
 """
-function storage_specifier_get(specifier::Value; result=nothing::Union{Nothing, IR.Type}, specifierKind, level=nothing, location=Location())
+function storage_specifier_get(
+    specifier::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    specifierKind,
+    level=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[specifier, ]
+    operands = Value[specifier,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("specifierKind", specifierKind), ]
+    attributes = NamedAttribute[NamedAttribute("specifierKind", specifierKind),]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(level) && push!(attributes, NamedAttribute("level", level))
-    
-    IR.create_operation(
-        "sparse_tensor.storage_specifier.get", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.storage_specifier.get",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -802,19 +950,23 @@ scf.if %has_runtime {
 }
 ```
 """
-function has_runtime_library(; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function has_runtime_library(; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.has_runtime_library", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.has_runtime_library",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -846,20 +998,29 @@ Examples:
 %1 = sparse_tensor.load %0 hasInserts : tensor<16x32xf32, #CSR>
 ```
 """
-function load(tensor::Value; result=nothing::Union{Nothing, IR.Type}, hasInserts=nothing, location=Location())
+function load(
+    tensor::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    hasInserts=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(hasInserts) && push!(attributes, NamedAttribute("hasInserts", hasInserts))
-    
-    IR.create_operation(
-        "sparse_tensor.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -898,19 +1059,25 @@ If the level index is out of bounds, the behavior is undefined.
 %y = sparse_tensor.lvl %A, %c3 : tensor<4x?xf32, #BSR>
 ```
 """
-function lvl(source::Value, index::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function lvl(
+    source::Value, index::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, index, ]
+    operands = Value[source, index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.lvl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.lvl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -937,17 +1104,21 @@ sparse_tensor.new %source : !Source to tensor<1024x1024xf64, #CSR>
 ```
 """
 function new(source::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.new", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.new",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -965,19 +1136,25 @@ accurate nomenclature is used.
 %noe = sparse_tensor.number_of_entries %tensor : tensor<64x64xf64, #CSR>
 ```
 """
-function number_of_entries(tensor::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function number_of_entries(
+    tensor::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.number_of_entries", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.number_of_entries",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1002,16 +1179,20 @@ sparse_tensor.out %t, %dest : tensor<1024x1024xf64, #CSR>, !Dest
 """
 function out(tensor::Value, dest::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, dest, ]
+    operands = Value[tensor, dest]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.out", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.out",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1031,16 +1212,20 @@ sparse_tensor.print %tensor : tensor<1024x1024xf64, #CSR>
 """
 function print(tensor::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.print", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.print",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1088,9 +1273,18 @@ through the old SSA value after this operation is undefined behavior.
    : xindex, memref<?xf64>, f64
 ```
 """
-function push_back(curSize::Value, inBuffer::Value, value::Value, n=nothing::Union{Nothing, Value}; outBuffer=nothing::Union{Nothing, IR.Type}, newSize=nothing::Union{Nothing, IR.Type}, inbounds=nothing, location=Location())
+function push_back(
+    curSize::Value,
+    inBuffer::Value,
+    value::Value,
+    n=nothing::Union{Nothing,Value};
+    outBuffer=nothing::Union{Nothing,IR.Type},
+    newSize=nothing::Union{Nothing,IR.Type},
+    inbounds=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[curSize, inBuffer, value, ]
+    operands = Value[curSize, inBuffer, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -1098,12 +1292,16 @@ function push_back(curSize::Value, inBuffer::Value, value::Value, n=nothing::Uni
     !isnothing(outBuffer) && push!(op_ty_results, outBuffer)
     !isnothing(newSize) && push!(op_ty_results, newSize)
     !isnothing(inbounds) && push!(attributes, NamedAttribute("inbounds", inbounds))
-    
-    IR.create_operation(
-        "sparse_tensor.push_back", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.push_back",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1149,19 +1347,30 @@ Example of Matrix->Vector reduction using max(product(x_i), 100):
 } -> tensor<?xf64, #SparseVector>
 ```
 """
-function reduce(x::Value, y::Value, identity::Value; output=nothing::Union{Nothing, IR.Type}, region::Region, location=Location())
+function reduce(
+    x::Value,
+    y::Value,
+    identity::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, y, identity, ]
-    owned_regions = Region[region, ]
+    operands = Value[x, y, identity]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "sparse_tensor.reduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1203,17 +1412,21 @@ and their shape is consistent before and after `reinterpret_map`.
 ```
 """
 function reinterpret_map(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.reinterpret_map", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.reinterpret_map",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1236,17 +1449,21 @@ input and result COO with the same dim2lvl map.
 ```
 """
 function reorder_coo(input_coo::Value; result_coo::IR.Type, algorithm, location=Location())
-    op_ty_results = IR.Type[result_coo, ]
-    operands = Value[input_coo, ]
+    op_ty_results = IR.Type[result_coo,]
+    operands = Value[input_coo,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("algorithm", algorithm), ]
-    
-    IR.create_operation(
-        "sparse_tensor.reorder_coo", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("algorithm", algorithm),]
+
+    return IR.create_operation(
+        "sparse_tensor.reorder_coo",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1300,19 +1517,25 @@ Example of selecting lower triangle of a matrix:
 } -> tensor<?x?xf64, #CSR>
 ```
 """
-function select(x::Value; output=nothing::Union{Nothing, IR.Type}, region::Region, location=Location())
+function select(
+    x::Value; output=nothing::Union{Nothing,IR.Type}, region::Region, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
-    owned_regions = Region[region, ]
+    operands = Value[x,]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "sparse_tensor.select", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1329,20 +1552,31 @@ Example of updating the sizes of the coordinates array for level 0:
    : !sparse_tensor.storage_specifier<#COO>
 ```
 """
-function storage_specifier_set(specifier::Value, value::Value; result=nothing::Union{Nothing, IR.Type}, specifierKind, level=nothing, location=Location())
+function storage_specifier_set(
+    specifier::Value,
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    specifierKind,
+    level=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[specifier, value, ]
+    operands = Value[specifier, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("specifierKind", specifierKind), ]
+    attributes = NamedAttribute[NamedAttribute("specifierKind", specifierKind),]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(level) && push!(attributes, NamedAttribute("level", level))
-    
-    IR.create_operation(
-        "sparse_tensor.storage_specifier.set", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.storage_specifier.set",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1369,19 +1603,33 @@ sparse_tensor.sort insertion_sort_stable %n, %x { perm_map = affine_map<(i,j) ->
   : memref<?xindex>
 ```
 """
-function sort(n::Value, xy::Value, ys::Vector{Value}; perm_map, ny=nothing, algorithm, location=Location())
+function sort(
+    n::Value,
+    xy::Value,
+    ys::Vector{Value};
+    perm_map,
+    ny=nothing,
+    algorithm,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[n, xy, ys..., ]
+    operands = Value[n, xy, ys...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("perm_map", perm_map), NamedAttribute("algorithm", algorithm), ]
+    attributes = NamedAttribute[
+        NamedAttribute("perm_map", perm_map), NamedAttribute("algorithm", algorithm)
+    ]
     !isnothing(ny) && push!(attributes, NamedAttribute("ny", ny))
-    
-    IR.create_operation(
-        "sparse_tensor.sort", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.sort",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1415,19 +1663,25 @@ is subject to change in the future.
        !sparse_tensor.storage_specifier<#CSR_SLICE>
 ```
 """
-function storage_specifier_init(source=nothing::Union{Nothing, Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
+function storage_specifier_init(
+    source=nothing::Union{Nothing,Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(source) && push!(operands, source)
-    
-    IR.create_operation(
-        "sparse_tensor.storage_specifier.init", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.storage_specifier.init",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1456,19 +1710,25 @@ Writing into the result of this operation is undefined behavior.
    : tensor<64x64xf64, #COO> to memref<?xindex>
 ```
 """
-function coordinates_buffer(tensor::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function coordinates_buffer(
+    tensor::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.coordinates_buffer", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.coordinates_buffer",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1492,19 +1752,25 @@ Writing into the result of this operation is undefined behavior.
    : tensor<64x64xf64, #CSR> to memref<?xindex>
 ```
 """
-function coordinates(tensor::Value; result=nothing::Union{Nothing, IR.Type}, level, location=Location())
+function coordinates(
+    tensor::Value; result=nothing::Union{Nothing,IR.Type}, level, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("level", level), ]
+    attributes = NamedAttribute[NamedAttribute("level", level),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.coordinates", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.coordinates",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1528,19 +1794,25 @@ Writing into the result of this operation is undefined behavior.
    : tensor<64x64xf64, #CSR> to memref<?xindex>
 ```
 """
-function positions(tensor::Value; result=nothing::Union{Nothing, IR.Type}, level, location=Location())
+function positions(
+    tensor::Value; result=nothing::Union{Nothing,IR.Type}, level, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("level", level), ]
+    attributes = NamedAttribute[NamedAttribute("level", level),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.positions", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.positions",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1565,19 +1837,25 @@ with `enable-runtime-library=false`).
 // %2 = %v2
 ```
 """
-function slice_offset(slice::Value; offset=nothing::Union{Nothing, IR.Type}, dim, location=Location())
+function slice_offset(
+    slice::Value; offset=nothing::Union{Nothing,IR.Type}, dim, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[slice, ]
+    operands = Value[slice,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dim", dim), ]
+    attributes = NamedAttribute[NamedAttribute("dim", dim),]
     !isnothing(offset) && push!(op_ty_results, offset)
-    
-    IR.create_operation(
-        "sparse_tensor.slice.offset", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.slice.offset",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1603,19 +1881,25 @@ with `enable-runtime-library=false`).
 
 ```
 """
-function slice_stride(slice::Value; stride=nothing::Union{Nothing, IR.Type}, dim, location=Location())
+function slice_stride(
+    slice::Value; stride=nothing::Union{Nothing,IR.Type}, dim, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[slice, ]
+    operands = Value[slice,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dim", dim), ]
+    attributes = NamedAttribute[NamedAttribute("dim", dim),]
     !isnothing(stride) && push!(op_ty_results, stride)
-    
-    IR.create_operation(
-        "sparse_tensor.slice.stride", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.slice.stride",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1638,19 +1922,23 @@ Writing into the result of this operation is undefined behavior.
 %1 = sparse_tensor.values %0 : tensor<64x64xf64, #CSR> to memref<?xf64>
 ```
 """
-function values(tensor::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function values(tensor::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tensor, ]
+    operands = Value[tensor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "sparse_tensor.values", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.values",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1741,18 +2029,28 @@ the output, while missing values are filled with 1):
 } -> tensor<?xi64, #SparseVector>
 ```
 """
-function unary(x::Value; output::IR.Type, presentRegion::Region, absentRegion::Region, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[x, ]
-    owned_regions = Region[presentRegion, absentRegion, ]
+function unary(
+    x::Value;
+    output::IR.Type,
+    presentRegion::Region,
+    absentRegion::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[x,]
+    owned_regions = Region[presentRegion, absentRegion]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.unary", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.unary",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1777,16 +2075,20 @@ Yields a value from within a `binary`, `unary`, `reduce`,
 """
 function yield(results::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[results..., ]
+    operands = Value[results...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "sparse_tensor.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "sparse_tensor.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # sparse_tensor

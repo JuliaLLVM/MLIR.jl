@@ -282,7 +282,9 @@ function Base.parse(opm::OpPassManager, pipeline::String)
     result = LogicalResult(
         if MLIR_VERSION >= v"16"
             io = IOBuffer()
-            c_print_callback = @cfunction(API.print_callback, Cvoid, (API.MlirStringRef, Any))
+            c_print_callback = @cfunction(
+                API.print_callback, Cvoid, (API.MlirStringRef, Any)
+            )
             API.mlirParsePassPipeline(opm, pipeline, c_print_callback, Ref(io))
         else
             API.mlirParsePassPipeline(opm, pipeline)
