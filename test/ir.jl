@@ -1,14 +1,12 @@
 using MLIR.Dialects: arith, builtin
-using MLIR.IR, LLVM
+using MLIR.IR
 
 @testset "operation introspection" begin
     ctx = IR.Context()
     IR.activate(ctx)
 
     IR.get_or_load_dialect!(IR.DialectHandle(:linalg))
-    if LLVM.version() >= v"15"
-        IR.load_all_available_dialects()
-    end
+    IR.load_all_available_dialects()
     op = arith.constant(; value=true, result=IR.Type(Bool))
 
     @test IR.name(op) == "arith.constant"
@@ -23,11 +21,7 @@ end
     ctx = IR.Context()
     IR.activate(ctx)
 
-    if LLVM.version() >= v"15"
-        op = builtin.module_(; bodyRegion=IR.Region())
-    else
-        op = builtin.module_(; body=IR.Region())
-    end
+    op = builtin.module_(; bodyRegion=IR.Region())
     mod = IR.Module(op)
     op = IR.Operation(mod)
 
@@ -46,32 +40,18 @@ end
     ctx = IR.Context()
     IR.activate(ctx)
 
-    mod = if LLVM.version() >= v"15"
-        IR.load_all_available_dialects()
-        IR.get_or_load_dialect!(IR.DialectHandle(:func))
-        parse(
-            IR.Module,
-            """
-            module {
-                func.func @f() {
-                    return
-                }
+    IR.load_all_available_dialects()
+    IR.get_or_load_dialect!(IR.DialectHandle(:func))
+    mod = parse(
+        IR.Module,
+        """
+        module {
+            func.func @f() {
+                return
             }
-            """,
-        )
-    else
-        IR.get_or_load_dialect!(IR.DialectHandle(:std))
-        parse(
-            IR.Module,
-            """
-            module {
-                func @f() {
-                    std.return
-                }
-            }
-            """,
-        )
-    end
+        }
+        """,
+    )
     b = IR.body(mod)
     ops = collect(b)
     @test ops isa Vector{Operation}

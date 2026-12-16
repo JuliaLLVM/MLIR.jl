@@ -10,6 +10,6 @@ Preferences = "21216c6a-2e73-6563-6e65-726566657250"
 
 [compat]
 CEnum = "0.5, 1"
-MLIR_jll = "14,15,16,17,18,19,20,21"
+MLIR_jll = "15,16,17,18,19,20,21"
 Preferences = "1"
 julia = "1.10"

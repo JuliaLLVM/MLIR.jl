@@ -4,37 +4,24 @@ using Test
 using LLVM: LLVM
 
 function registerAllUpstreamDialects!(ctx)
-    if LLVM.version() >= v"15"
-        registry = MLIR.API.mlirDialectRegistryCreate()
-        MLIR.API.mlirRegisterAllDialects(registry)
-        MLIR.API.mlirContextAppendDialectRegistry(ctx, registry)
-        MLIR.API.mlirDialectRegistryDestroy(registry)
-    else
-        MLIR.API.mlirRegisterAllDialects(ctx)
-    end
+    registry = MLIR.API.mlirDialectRegistryCreate()
+    MLIR.API.mlirRegisterAllDialects(registry)
+    MLIR.API.mlirContextAppendDialectRegistry(ctx, registry)
+    MLIR.API.mlirDialectRegistryDestroy(registry)
 
     return nothing
 end
 
 function lowerModuleToLLVM(ctx, mod)
     pm = MLIR.API.mlirPassManagerCreate(ctx)
-    if LLVM.version() >= v"15"
-        op = "func.func"
-    else
-        op = "builtin.func"
-    end
-    opm = MLIR.API.mlirPassManagerGetNestedUnder(pm, op)
+    opm = MLIR.API.mlirPassManagerGetNestedUnder(pm, "func.func")
     if LLVM.version() >= v"17"
         MLIR.API.mlirPassManagerAddOwnedPass(
             pm, MLIR.API.mlirCreateConversionConvertFuncToLLVMPass()
         )
-    elseif LLVM.version() >= v"15"
-        MLIR.API.mlirPassManagerAddOwnedPass(
-            pm, MLIR.API.mlirCreateConversionConvertFuncToLLVM()
-        )
     else
         MLIR.API.mlirPassManagerAddOwnedPass(
-            pm, MLIR.API.mlirCreateConversionConvertStandardToLLVM()
+            pm, MLIR.API.mlirCreateConversionConvertFuncToLLVM()
         )
     end
 
@@ -63,25 +50,14 @@ end
 ctx = MLIR.IR.Context()
 registerAllUpstreamDialects!(ctx)
 
-if LLVM.version() >= v"15"
-    ir = """
-        module {
-            func.func @add(%arg0 : i32) -> i32 attributes { llvm.emit_c_interface } {
-                %res = arith.addi %arg0, %arg0 : i32
-                return %res : i32
-            }
+ir = """
+    module {
+        func.func @add(%arg0 : i32) -> i32 attributes { llvm.emit_c_interface } {
+            %res = arith.addi %arg0, %arg0 : i32
+            return %res : i32
         }
-        """
-else
-    ir = """
-        module {
-            func @add(%arg0 : i32) -> i32 attributes { llvm.emit_c_interface } {
-                %res = arith.addi %arg0, %arg0 : i32
-                return %res : i32
-            }
-        }
-        """
-end
+    }
+    """
 mod = MLIR.API.mlirModuleCreateParse(ctx, ir)
 lowerModuleToLLVM(ctx, mod)
 
