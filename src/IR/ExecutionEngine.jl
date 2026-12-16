@@ -3,7 +3,7 @@
 end
 
 """
-    ExecutionEngine(op, optLevel, sharedlibs = [])
+    ExecutionEngine(op, optLevel, sharedlibs = [], enableObjectDump = false; pic = false)
 
 Creates an ExecutionEngine for the provided ModuleOp.
 The ModuleOp is expected to be "translatable" to LLVM IR (only contains operations in dialects that implement the `LLVMTranslationDialectInterface`).
@@ -11,21 +11,29 @@ The module ownership stays with the client and can be destroyed as soon as the c
 `optLevel` is the optimization level to be used for transformation and code generation.
 LLVM passes at `optLevel` are run before code generation.
 The number and array of paths corresponding to shared libraries that will be loaded are specified via `numPaths` and `sharedLibPaths` respectively.
+`pic` is whether to generate position-independent code, which makes it possible to save it and to load it as a shared object in another process. It requires MLIR 22 or later.
 TODO(#2246): figure out other options.
 """
 function ExecutionEngine(
     mod::Module,
     optLevel::Int,
     sharedlibs::Vector{String}=String[],
-    enableObjectDump::Bool=false,
+    enableObjectDump::Bool=false;
+    pic::Bool=false,
 )
-    return ExecutionEngine(
-        mark_alloc(
-            API.mlirExecutionEngineCreate(
-                mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump
-            ),
-        ),
-    )
+    engine = if MLIR_VERSION >= v"22"
+        API.mlirExecutionEngineCreate(
+            mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump, pic
+        )
+    else
+        pic && throw(
+            ArgumentError("position-independent code (`pic`) requires MLIR 22 or later"),
+        )
+        API.mlirExecutionEngineCreate(
+            mod, optLevel, length(sharedlibs), sharedlibs, enableObjectDump
+        )
+    end
+    return ExecutionEngine(mark_alloc(engine))
 end
 
 dispose(engine::ExecutionEngine) = API.mlirExecutionEngineDestroy(engine)

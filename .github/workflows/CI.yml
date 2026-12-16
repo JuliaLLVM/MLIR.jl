@@ -30,6 +30,8 @@ jobs:
           - '1.10'
           - '1.11'
           - '1.12'
+          - '1.13'
+          - '1.14'
         os:
           - ubuntu-latest
         arch:
@@ -38,6 +40,7 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
+          include-all-prereleases: true
       - uses: julia-actions/cache@v2
         id: julia-cache
         with:

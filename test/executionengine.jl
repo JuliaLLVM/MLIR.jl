@@ -89,7 +89,10 @@ MLIR.API.mlirRegisterAllLLVMTranslations(ctx)
 
 # TODO add C-API for translateModuleToLLVMIR
 
-jit = if LLVM.version() >= v"16"
+jit = if MLIR.MLIR_VERSION >= v"22"
+    # enableObjectDump, enablePIC
+    MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL, false, false)
+elseif LLVM.version() >= v"16"
     MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL, false) #= enableObjectDump =#
 else
     MLIR.API.mlirExecutionEngineCreate(mod, 2, 0, C_NULL) #=sharedLibPaths=#
@@ -108,5 +111,23 @@ end
 @test ccall(addr, Cint, (Cint,), 42) == 84
 
 MLIR.API.mlirExecutionEngineDestroy(jit)
+
+# `IR.ExecutionEngine` passes `enableObjectDump`, which MLIR 16 added
+if MLIR.MLIR_VERSION >= v"16"
+    irmod = MLIR.IR.Module(mod)
+
+    engine = MLIR.IR.ExecutionEngine(irmod, 2)
+    @test ccall(MLIR.IR.lookup(engine, "add"), Cint, (Cint,), 42) == 84
+    MLIR.IR.dispose(engine)
+
+    # MLIR 22 added whether to generate position-independent code
+    if MLIR.MLIR_VERSION >= v"22"
+        engine = MLIR.IR.ExecutionEngine(irmod, 2; pic=true)
+        @test ccall(MLIR.IR.lookup(engine, "add"), Cint, (Cint,), 42) == 84
+        MLIR.IR.dispose(engine)
+    else
+        @test_throws ArgumentError MLIR.IR.ExecutionEngine(irmod, 2; pic=true)
+    end
+end
 MLIR.API.mlirModuleDestroy(mod)
 MLIR.API.mlirContextDestroy(ctx)
