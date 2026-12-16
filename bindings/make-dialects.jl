@@ -2,6 +2,7 @@ using Pkg
 import BinaryBuilderBase:
     PkgSpec, Prefix, temp_prefix, setup_dependencies, cleanup_dependencies, destdir
 using ArgParse
+using JuliaFormatter: format
 
 s = ArgParseSettings()
 #! format: off
@@ -379,6 +380,8 @@ for llvm_version in llvm_versions
                 end
                 println(io, "end # $dialect_name")
             end
+            # format like the rest of the repository (see `.JuliaFormatter.toml`)
+            format(output)
 
             println("- Generated \"$binding\" from $(join(tds, ",", " and "))")
         end

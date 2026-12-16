@@ -4,6 +4,7 @@ import BinaryBuilderBase:
 using Clang.Generators
 using Clang: Clang, CLLinkageSpec, children
 using ArgParse
+using JuliaFormatter: format
 
 # Add support for extern "C" blocks - Clang.jl doesn't handle these by default
 # We need to recurse into the children of the linkage spec to process the declarations inside
@@ -110,6 +111,9 @@ for llvm_version in llvm_versions
 
             # print
             build!(ctx, BUILDSTAGE_PRINTING_ONLY)
+
+            # format like the rest of the repository (see `.JuliaFormatter.toml`)
+            format(output_file_path)
         end
     end
 end
