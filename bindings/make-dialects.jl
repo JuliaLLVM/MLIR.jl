@@ -27,7 +27,6 @@ llvm_versions = if !isnothing(parsed_args["llvm-version"])
     [VersionNumber(parsed_args["llvm-version"])]
 else
     [
-        v"14.0.6+4",
         v"15.0.7+9",
         v"16.0.6+5",
         v"17.0.6+5",
@@ -42,7 +41,7 @@ build_local = parsed_args["local"]
 
 # returns a mapping of dialect name to expected output file name and list of td files to generate from, for a given MLIR version
 function mlir_dialects(version::VersionNumber)
-    @assert v"14" <= version "Unsupported MLIR version: $version. Supported versions are 14-22."
+    @assert v"15" <= version "Unsupported MLIR version: $version. Supported versions are 15-22."
 
     # mapping of dialects to output file name and td files, in alphabetical order
     dialects = Dict{String,Any}()
@@ -50,8 +49,8 @@ function mlir_dialects(version::VersionNumber)
     dialects["acc"] = (; output_file="OpenACC.jl", td_files=["OpenACC/OpenACCOps.td"])
     dialects["affine"] = (; output_file="Affine.jl", td_files=["Affine/IR/AffineOps.td"])
 
-    # dialect added in v15 and files moved to IR subfolder in v17
-    if v"15" <= version < v"17"
+    # files moved to IR subfolder in v17
+    if version < v"17"
         dialects["amdgpu"] = (; output_file="AMDGPU.jl", td_files=["AMDGPU/AMDGPU.td"])
     elseif v"17" <= version
         dialects["amdgpu"] = (; output_file="AMDGPU.jl", td_files=["AMDGPU/IR/AMDGPU.td"])
@@ -96,26 +95,15 @@ function mlir_dialects(version::VersionNumber)
         output_file="Complex.jl", td_files=["Complex/IR/ComplexOps.td"]
     )
 
-    if v"15" <= version
-        dialects["cf"] = (;
-            output_file="ControlFlow.jl", td_files=["ControlFlow/IR/ControlFlowOps.td"]
-        )
-    end
+    dialects["cf"] = (;
+        output_file="ControlFlow.jl", td_files=["ControlFlow/IR/ControlFlowOps.td"]
+    )
 
     # dialects["dlti"] = (; output_file = "DLTI.jl", td_files = ["DLTI/DLTI.td"]) # TODO crashes
     dialects["emitc"] = (; output_file="EmitC.jl", td_files=["EmitC/IR/EmitC.td"])
 
-    # dialect added in v15
-    if v"15" <= version
-        dialects["func"] = (; output_file="Func.jl", td_files=["Func/IR/FuncOps.td"])
-    end
-
-    # moved to IR subfolder in v15
-    if version < v"15"
-        dialects["gpu"] = (; output_file="GPU.jl", td_files=["GPU/GPUOps.td"])
-    else
-        dialects["gpu"] = (; output_file="GPU.jl", td_files=["GPU/IR/GPUOps.td"])
-    end
+    dialects["func"] = (; output_file="Func.jl", td_files=["Func/IR/FuncOps.td"])
+    dialects["gpu"] = (; output_file="GPU.jl", td_files=["GPU/IR/GPUOps.td"])
 
     # dialect added in v17
     if v"16" <= version
@@ -158,12 +146,9 @@ function mlir_dialects(version::VersionNumber)
         dialects["mesh"] = (; output_file="Mesh.jl", td_files=["Mesh/IR/MeshOps.td"])
     end
 
-    # dialect added in v15
-    if v"15" <= version
-        dialects["ml_program"] = (;
-            output_file="MLProgram.jl", td_files=["MLProgram/IR/MLProgramOps.td"]
-        )
-    end
+    dialects["ml_program"] = (;
+        output_file="MLProgram.jl", td_files=["MLProgram/IR/MLProgramOps.td"]
+    )
 
     # dialect added in v19
     if v"19" <= version
@@ -199,12 +184,7 @@ function mlir_dialects(version::VersionNumber)
         dialects["quant"] = (; output_file="Quant.jl", td_files=["Quant/IR/QuantOps.td"])
     end
 
-    # moved to IR subfolder in v15
-    if version < v"15"
-        dialects["scf"] = (; output_file="SCF.jl", td_files=["SCF/SCFOps.td"])
-    else
-        dialects["scf"] = (; output_file="SCF.jl", td_files=["SCF/IR/SCFOps.td"])
-    end
+    dialects["scf"] = (; output_file="SCF.jl", td_files=["SCF/IR/SCFOps.td"])
 
     dialects["shape"] = (; output_file="Shape.jl", td_files=["Shape/IR/ShapeOps.td"])
 
@@ -229,18 +209,11 @@ function mlir_dialects(version::VersionNumber)
         dialects["spirv"] = (; output_file="SPIRV.jl", td_files=["SPIRV/IR/SPIRVOps.td"])
     end
 
-    # deleted in v15
-    if version < v"15"
-        dialects["std"] = (;
-            output_file="StandardOps.jl", td_files=["StandardOps/IR/Ops.td"]
-        )
-    end
-
     dialects["tensor"] = (; output_file="Tensor.jl", td_files=["Tensor/IR/TensorOps.td"])
     dialects["tosa"] = (; output_file="Tosa.jl", td_files=["Tosa/IR/TosaOps.td"])
 
-    # dialect added in v15 and files added on multiple versions
-    if v"15" <= version < v"16"
+    # files added on multiple versions
+    if version < v"16"
         dialects["transform"] = (;
             output_file="Transform.jl",
             td_files=[

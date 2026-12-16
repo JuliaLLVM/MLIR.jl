@@ -40,7 +40,6 @@ llvm_versions = if haskey(parsed_args, "llvm-version")
     [VersionNumber(parsed_args["llvm-version"])]
 else
     [
-        v"14.0.6+4",
         v"15.0.7+9",
         v"16.0.6+5",
         v"17.0.6+5",

@@ -20,7 +20,7 @@ const MLIR_VERSION = VersionNumber(@load_preference("MLIR_VERSION", Base.libllvm
 # via Preferences (`Override.toml`) or by `Pkg.develop`-ing it; the
 # `@load_preference("MLIR_C_PATH", ...)` indirection is no longer needed.
 
-const MLIR_VERSION_MIN = v"14"
+const MLIR_VERSION_MIN = v"15"
 const MLIR_VERSION_MAX = v"21"
 
 if !(MLIR_VERSION_MIN.major <= MLIR_VERSION.major <= MLIR_VERSION_MAX.major)
