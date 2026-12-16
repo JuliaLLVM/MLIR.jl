@@ -123,7 +123,11 @@ namespace {
     }
     // check if name colides with Julia keywords, generated module name, or
     // "location": https://docs.julialang.org/en/v1/base/base/#Keywords
+    // "Any" is the name of a type that every module imports implicitly, so a
+    // function of that name would add a constructor to `Core.Any` (Julia 1.12
+    // and later) instead of defining a new function (e.g. `spirv.Any`)
     std::vector<std::string> reservedKeywords = {
+        "Any",
         "include", "location", "baremodule", "begin",  "break",    "catch",
         "const",   "continue", "do",         "else",   "elseif",   "end",
         "export",  "false",    "finally",    "for",    "function", "global",

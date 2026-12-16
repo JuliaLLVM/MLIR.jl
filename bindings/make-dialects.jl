@@ -332,10 +332,9 @@ for llvm_version in llvm_versions
         platform["julia_version"] = string(julia_version)
 
         # Note: 1.10
-        dependencies = PkgSpec[
-            PkgSpec(; name="LLVM_full_jll", version=llvm_version),
-            PkgSpec(; name="mlir_jl_tblgen_jll"),
-        ]
+        dependencies = PkgSpec[PkgSpec(; name="LLVM_full_jll", version=llvm_version)]
+        # mlir_jl_tblgen_jll may not have been built for this version yet
+        build_local || push!(dependencies, PkgSpec(; name="mlir_jl_tblgen_jll"))
 
         project_prefix = destdir(prefix, platform)
         artifact_paths = setup_dependencies(prefix, dependencies, platform; verbose=true)
@@ -350,7 +349,8 @@ for llvm_version in llvm_versions
         # generate MLIR dialect bindings
         mkpath(joinpath(@__DIR__, "..", "src", "Dialects", string(llvm_version.major)))
 
-        for (dialect_name, (binding, tds)) in sort(mlir_dialects(llvm_version), by=first)
+        for (dialect_name, (binding, tds)) in
+            sort!(collect(mlir_dialects(llvm_version)); by=first)
             tempfiles = map(tds) do td
                 tempfile, _ = mktemp()
                 tdpath = joinpath(include_dir, "mlir", "Dialect", td)
