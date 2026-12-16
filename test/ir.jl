@@ -34,9 +34,7 @@ end
     @test IR.name(op) == "builtin.module"
 
     # Only a `module` operation can be used to create a module.
-    @test_throws UndefRefError IR.Module(
-        arith.constant(; value=true, result=IR.Type(Bool))
-    )
+    @test_throws UndefRefError IR.Module(arith.constant(; value=true, result=IR.Type(Bool)))
 
     IR.deactivate(ctx)
     IR.dispose(ctx)

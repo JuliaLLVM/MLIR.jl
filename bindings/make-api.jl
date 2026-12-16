@@ -65,9 +65,7 @@ for llvm_version in llvm_versions
         platform["julia_version"] = string(julia_version)
 
         # Note: 1.10
-        dependencies = PkgSpec[
-            PkgSpec(; name="LLVM_full_jll", version=llvm_version),
-        ]
+        dependencies = PkgSpec[PkgSpec(; name="LLVM_full_jll", version=llvm_version),]
 
         artifact_paths = setup_dependencies(prefix, dependencies, platform; verbose=true)
         include_dir = joinpath(destdir(prefix, platform), "include")
@@ -99,12 +97,15 @@ for llvm_version in llvm_versions
 
             # build without printing so we can do custom rewriting
             build!(ctx, BUILDSTAGE_NO_PRINTING)
-            
+
             # anonymous enums give some problems...
             # specifically when no explicit type is given (thus `int`) and unsigned literals are used
             # check https://github.com/JuliaInterop/Clang.jl/issues/572
             filter!(get_nodes(ctx.dag)) do node
-                !(node isa ExprNode{Clang.Generators.EnumAnonymous, Clang.Generators.CLEnumDecl})
+                !(
+                    node isa
+                    ExprNode{Clang.Generators.EnumAnonymous,Clang.Generators.CLEnumDecl}
+                )
             end
 
             # print
