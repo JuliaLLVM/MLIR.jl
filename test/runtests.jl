@@ -20,6 +20,10 @@ end
     dialect = IR.get_or_load_dialect!(IR.DialectHandle(:llvm))
     @test sprint(show, dialect) == "Dialect(\"llvm\")"
 
+    op = IR.Operation(parse(IR.Module, "module {}"))
+    @test startswith(sprint(show, op), "module")
+    @test occursin("loc(", sprint(show, op; context=:debug => true))
+
     IR.deactivate(ctx)
     IR.dispose(ctx)
 end
