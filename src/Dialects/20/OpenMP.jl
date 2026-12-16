@@ -1,6 +1,7 @@
 module omp
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -36,20 +37,27 @@ optimization.
 `memory_order` indicates the memory ordering behavior of the construct. It
 can be one of `seq_cst`, `acq_rel`, `release`, `acquire` or `relaxed`.
 """
-function atomic_capture(; hint=nothing, memory_order=nothing, region::Region, location=Location())
+function atomic_capture(;
+    hint=nothing, memory_order=nothing, region::Region, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(hint) && push!(attributes, NamedAttribute("hint", hint))
-    !isnothing(memory_order) && push!(attributes, NamedAttribute("memory_order", memory_order))
-    
-    IR.create_operation(
-        "omp.atomic.capture", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(memory_order) &&
+        push!(attributes, NamedAttribute("memory_order", memory_order))
+
+    return IR.create_operation(
+        "omp.atomic.capture",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -68,20 +76,32 @@ optimization.
 `memory_order` indicates the memory ordering behavior of the construct. It
 can be one of `seq_cst`, `acq_rel`, `release`, `acquire` or `relaxed`.
 """
-function atomic_read(x::Value, v::Value; element_type, hint=nothing, memory_order=nothing, location=Location())
+function atomic_read(
+    x::Value,
+    v::Value;
+    element_type,
+    hint=nothing,
+    memory_order=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, v, ]
+    operands = Value[x, v]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("element_type", element_type), ]
+    attributes = NamedAttribute[NamedAttribute("element_type", element_type),]
     !isnothing(hint) && push!(attributes, NamedAttribute("hint", hint))
-    !isnothing(memory_order) && push!(attributes, NamedAttribute("memory_order", memory_order))
-    
-    IR.create_operation(
-        "omp.atomic.read", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(memory_order) &&
+        push!(attributes, NamedAttribute("memory_order", memory_order))
+
+    return IR.create_operation(
+        "omp.atomic.read",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -116,20 +136,27 @@ optimization.
 `memory_order` indicates the memory ordering behavior of the construct. It
 can be one of `seq_cst`, `acq_rel`, `release`, `acquire` or `relaxed`.
 """
-function atomic_update(x::Value; hint=nothing, memory_order=nothing, region::Region, location=Location())
+function atomic_update(
+    x::Value; hint=nothing, memory_order=nothing, region::Region, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
-    owned_regions = Region[region, ]
+    operands = Value[x,]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(hint) && push!(attributes, NamedAttribute("hint", hint))
-    !isnothing(memory_order) && push!(attributes, NamedAttribute("memory_order", memory_order))
-    
-    IR.create_operation(
-        "omp.atomic.update", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(memory_order) &&
+        push!(attributes, NamedAttribute("memory_order", memory_order))
+
+    return IR.create_operation(
+        "omp.atomic.update",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -150,20 +177,27 @@ optimization.
 `memory_order` indicates the memory ordering behavior of the construct. It
 can be one of `seq_cst`, `acq_rel`, `release`, `acquire` or `relaxed`.
 """
-function atomic_write(x::Value, expr::Value; hint=nothing, memory_order=nothing, location=Location())
+function atomic_write(
+    x::Value, expr::Value; hint=nothing, memory_order=nothing, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[x, expr, ]
+    operands = Value[x, expr]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(hint) && push!(attributes, NamedAttribute("hint", hint))
-    !isnothing(memory_order) && push!(attributes, NamedAttribute("memory_order", memory_order))
-    
-    IR.create_operation(
-        "omp.atomic.write", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(memory_order) &&
+        push!(attributes, NamedAttribute("memory_order", memory_order))
+
+    return IR.create_operation(
+        "omp.atomic.write",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -179,12 +213,16 @@ function barrier(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.barrier", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -194,19 +232,25 @@ end
 The cancel construct activates cancellation of the innermost enclosing
 region of the type specified.
 """
-function cancel(if_expr=nothing::Union{Nothing, Value}; cancel_directive, location=Location())
+function cancel(
+    if_expr=nothing::Union{Nothing,Value}; cancel_directive, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("cancel_directive", cancel_directive), ]
+    attributes = NamedAttribute[NamedAttribute("cancel_directive", cancel_directive),]
     !isnothing(if_expr) && push!(operands, if_expr)
-    
-    IR.create_operation(
-        "omp.cancel", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.cancel",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -222,13 +266,17 @@ function cancellation_point(; cancel_directive, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("cancel_directive", cancel_directive), ]
-    
-    IR.create_operation(
-        "omp.cancellation_point", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("cancel_directive", cancel_directive),]
+
+    return IR.create_operation(
+        "omp.cancellation_point",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -248,14 +296,18 @@ function critical_declare(; sym_name, hint=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
     !isnothing(hint) && push!(attributes, NamedAttribute("hint", hint))
-    
-    IR.create_operation(
-        "omp.critical.declare", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.critical.declare",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -272,16 +324,20 @@ specified.
 function critical(; name=nothing, region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "omp.critical", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.critical",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -325,18 +381,39 @@ element and accumulator types.
 For initializer and reduction regions, the operand to `omp.yield` must
 match the parent operation\'s results.
 """
-function declare_reduction(; sym_name, type, allocRegion::Region, initializerRegion::Region, reductionRegion::Region, atomicReductionRegion::Region, cleanupRegion::Region, location=Location())
+function declare_reduction(;
+    sym_name,
+    type,
+    allocRegion::Region,
+    initializerRegion::Region,
+    reductionRegion::Region,
+    atomicReductionRegion::Region,
+    cleanupRegion::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[allocRegion, initializerRegion, reductionRegion, atomicReductionRegion, cleanupRegion, ]
+    owned_regions = Region[
+        allocRegion,
+        initializerRegion,
+        reductionRegion,
+        atomicReductionRegion,
+        cleanupRegion,
+    ]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    
-    IR.create_operation(
-        "omp.declare_reduction", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+
+    return IR.create_operation(
+        "omp.declare_reduction",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -386,24 +463,49 @@ The optional `order` attribute specifies which order the iterations of the
 associated loops are executed in. Currently the only option for this
 attribute is \"concurrent\".
 """
-function distribute(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, dist_schedule_chunk_size=nothing::Union{Nothing, Value}; private_vars::Vector{Value}, dist_schedule_static=nothing, order=nothing, order_mod=nothing, private_syms=nothing, region::Region, location=Location())
+function distribute(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    dist_schedule_chunk_size=nothing::Union{Nothing,Value};
+    private_vars::Vector{Value},
+    dist_schedule_static=nothing,
+    order=nothing,
+    order_mod=nothing,
+    private_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., private_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[allocate_vars..., allocator_vars..., private_vars...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(dist_schedule_chunk_size) && push!(operands, dist_schedule_chunk_size)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), Int(!isnothing(dist_schedule_chunk_size)), length(private_vars), ]))
-    !isnothing(dist_schedule_static) && push!(attributes, NamedAttribute("dist_schedule_static", dist_schedule_static))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            Int(!isnothing(dist_schedule_chunk_size)),
+            length(private_vars),
+        ]),
+    )
+    !isnothing(dist_schedule_static) &&
+        push!(attributes, NamedAttribute("dist_schedule_static", dist_schedule_static))
     !isnothing(order) && push!(attributes, NamedAttribute("order", order))
     !isnothing(order_mod) && push!(attributes, NamedAttribute("order_mod", order_mod))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    
-    IR.create_operation(
-        "omp.distribute", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+
+    return IR.create_operation(
+        "omp.distribute",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -417,16 +519,20 @@ specified or implied.
 """
 function flush(varList::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[varList..., ]
+    operands = Value[varList...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.flush", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.flush",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -466,19 +572,31 @@ transition to making `omp.distribute`, `omp.simd`, `omp.taskloop` and
 addition of support for loop transformations, non-rectangular loops and
 non-perfectly nested loops.
 """
-function loop_nest(loop_lower_bounds::Vector{Value}, loop_upper_bounds::Vector{Value}, loop_steps::Vector{Value}; loop_inclusive=nothing, region::Region, location=Location())
+function loop_nest(
+    loop_lower_bounds::Vector{Value},
+    loop_upper_bounds::Vector{Value},
+    loop_steps::Vector{Value};
+    loop_inclusive=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[loop_lower_bounds..., loop_upper_bounds..., loop_steps..., ]
-    owned_regions = Region[region, ]
+    operands = Value[loop_lower_bounds..., loop_upper_bounds..., loop_steps...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(loop_inclusive) && push!(attributes, NamedAttribute("loop_inclusive", loop_inclusive))
-    
-    IR.create_operation(
-        "omp.loop_nest", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(loop_inclusive) &&
+        push!(attributes, NamedAttribute("loop_inclusive", loop_inclusive))
+
+    return IR.create_operation(
+        "omp.loop_nest",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -529,26 +647,46 @@ specifies how to combine the values from each iteration, section, team,
 thread or simd lane defined by the operation\'s region into the final value,
 which is available in the accumulator after they all complete.
 """
-function loop(private_vars::Vector{Value}, reduction_vars::Vector{Value}; bind_kind=nothing, private_syms=nothing, order=nothing, order_mod=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, region::Region, location=Location())
+function loop(
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value};
+    bind_kind=nothing,
+    private_syms=nothing,
+    order=nothing,
+    order_mod=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[private_vars..., reduction_vars...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(private_vars), length(reduction_vars), ]))
+    push!(attributes, operandsegmentsizes([length(private_vars), length(reduction_vars)]))
     !isnothing(bind_kind) && push!(attributes, NamedAttribute("bind_kind", bind_kind))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
     !isnothing(order) && push!(attributes, NamedAttribute("order", order))
     !isnothing(order_mod) && push!(attributes, NamedAttribute("order_mod", order_mod))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
-    
-    IR.create_operation(
-        "omp.loop", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+
+    return IR.create_operation(
+        "omp.loop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -624,8 +762,17 @@ This operation must have an `upper_bound` or `extent` (or both are allowed -
 but not checked for consistency). When the source language\'s arrays are
 not zero-based, the `start_idx` must specify the zero-position index.
 """
-function map_bounds(lower_bound=nothing::Union{Nothing, Value}; upper_bound=nothing::Union{Nothing, Value}, extent=nothing::Union{Nothing, Value}, stride=nothing::Union{Nothing, Value}, start_idx=nothing::Union{Nothing, Value}, result::IR.Type, stride_in_bytes=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+function map_bounds(
+    lower_bound=nothing::Union{Nothing,Value};
+    upper_bound=nothing::Union{Nothing,Value},
+    extent=nothing::Union{Nothing,Value},
+    stride=nothing::Union{Nothing,Value},
+    start_idx=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    stride_in_bytes=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
@@ -635,14 +782,28 @@ function map_bounds(lower_bound=nothing::Union{Nothing, Value}; upper_bound=noth
     !isnothing(extent) && push!(operands, extent)
     !isnothing(stride) && push!(operands, stride)
     !isnothing(start_idx) && push!(operands, start_idx)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(lower_bound)), Int(!isnothing(upper_bound)), Int(!isnothing(extent)), Int(!isnothing(stride)), Int(!isnothing(start_idx)), ]))
-    !isnothing(stride_in_bytes) && push!(attributes, NamedAttribute("stride_in_bytes", stride_in_bytes))
-    
-    IR.create_operation(
-        "omp.map.bounds", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(lower_bound)),
+            Int(!isnothing(upper_bound)),
+            Int(!isnothing(extent)),
+            Int(!isnothing(stride)),
+            Int(!isnothing(start_idx)),
+        ]),
+    )
+    !isnothing(stride_in_bytes) &&
+        push!(attributes, NamedAttribute("stride_in_bytes", stride_in_bytes))
+
+    return IR.create_operation(
+        "omp.map.bounds",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -702,25 +863,49 @@ Description of arguments:
 - `partial_map`: The record type being mapped will not be mapped in its entirety,
    it may be used however, in a mapping to bind it\'s mapped components together.
 """
-function map_info(var_ptr::Value, var_ptr_ptr=nothing::Union{Nothing, Value}; members::Vector{Value}, bounds::Vector{Value}, omp_ptr::IR.Type, var_type, members_index=nothing, map_type=nothing, map_capture_type=nothing, name=nothing, partial_map=nothing, location=Location())
-    op_ty_results = IR.Type[omp_ptr, ]
-    operands = Value[var_ptr, members..., bounds..., ]
+function map_info(
+    var_ptr::Value,
+    var_ptr_ptr=nothing::Union{Nothing,Value};
+    members::Vector{Value},
+    bounds::Vector{Value},
+    omp_ptr::IR.Type,
+    var_type,
+    members_index=nothing,
+    map_type=nothing,
+    map_capture_type=nothing,
+    name=nothing,
+    partial_map=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[omp_ptr,]
+    operands = Value[var_ptr, members..., bounds...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("var_type", var_type), ]
+    attributes = NamedAttribute[NamedAttribute("var_type", var_type),]
     !isnothing(var_ptr_ptr) && push!(operands, var_ptr_ptr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(var_ptr_ptr)), length(members), length(bounds), ]))
-    !isnothing(members_index) && push!(attributes, NamedAttribute("members_index", members_index))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, Int(!isnothing(var_ptr_ptr)), length(members), length(bounds)
+        ]),
+    )
+    !isnothing(members_index) &&
+        push!(attributes, NamedAttribute("members_index", members_index))
     !isnothing(map_type) && push!(attributes, NamedAttribute("map_type", map_type))
-    !isnothing(map_capture_type) && push!(attributes, NamedAttribute("map_capture_type", map_capture_type))
+    !isnothing(map_capture_type) &&
+        push!(attributes, NamedAttribute("map_capture_type", map_capture_type))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
     !isnothing(partial_map) && push!(attributes, NamedAttribute("partial_map", partial_map))
-    
-    IR.create_operation(
-        "omp.map.info", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.map.info",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -736,19 +921,25 @@ parallel region are not expected to execute the region specified within
 the `masked` directive. If `filter` is not specified, master thread is
 expected to execute the region enclosed within `masked` directive.
 """
-function masked(filtered_thread_id=nothing::Union{Nothing, Value}; region::Region, location=Location())
+function masked(
+    filtered_thread_id=nothing::Union{Nothing,Value}; region::Region, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(filtered_thread_id) && push!(operands, filtered_thread_id)
-    
-    IR.create_operation(
-        "omp.masked", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.masked",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -761,15 +952,19 @@ the master thread of the team.
 function master(; region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.master", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.master",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -791,20 +986,31 @@ clause or the index of the element of \"vec\" for the DEPEND(SINK: vec)
 clause. It contains the operands in multiple \"vec\" when multiple
 DEPEND(SINK: vec) clauses exist in one ORDERED directive.
 """
-function ordered(doacross_depend_vars::Vector{Value}; doacross_depend_type=nothing, doacross_num_loops=nothing, location=Location())
+function ordered(
+    doacross_depend_vars::Vector{Value};
+    doacross_depend_type=nothing,
+    doacross_num_loops=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[doacross_depend_vars..., ]
+    operands = Value[doacross_depend_vars...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(doacross_depend_type) && push!(attributes, NamedAttribute("doacross_depend_type", doacross_depend_type))
-    !isnothing(doacross_num_loops) && push!(attributes, NamedAttribute("doacross_num_loops", doacross_num_loops))
-    
-    IR.create_operation(
-        "omp.ordered", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(doacross_depend_type) &&
+        push!(attributes, NamedAttribute("doacross_depend_type", doacross_depend_type))
+    !isnothing(doacross_num_loops) &&
+        push!(attributes, NamedAttribute("doacross_num_loops", doacross_num_loops))
+
+    return IR.create_operation(
+        "omp.ordered",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -822,16 +1028,21 @@ clause is specified.
 function ordered_region(; par_level_simd=nothing, region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(par_level_simd) && push!(attributes, NamedAttribute("par_level_simd", par_level_simd))
-    
-    IR.create_operation(
-        "omp.ordered.region", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(par_level_simd) &&
+        push!(attributes, NamedAttribute("par_level_simd", par_level_simd))
+
+    return IR.create_operation(
+        "omp.ordered.region",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -868,26 +1079,61 @@ specifies how to combine the values from each iteration, section, team,
 thread or simd lane defined by the operation\'s region into the final value,
 which is available in the accumulator after they all complete.
 """
-function parallel(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, if_expr=nothing::Union{Nothing, Value}; num_threads=nothing::Union{Nothing, Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}, private_syms=nothing, proc_bind_kind=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, region::Region, location=Location())
+function parallel(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    if_expr=nothing::Union{Nothing,Value};
+    num_threads=nothing::Union{Nothing,Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value},
+    private_syms=nothing,
+    proc_bind_kind=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars..., allocator_vars..., private_vars..., reduction_vars...
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(if_expr) && push!(operands, if_expr)
     !isnothing(num_threads) && push!(operands, num_threads)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), Int(!isnothing(if_expr)), Int(!isnothing(num_threads)), length(private_vars), length(reduction_vars), ]))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(proc_bind_kind) && push!(attributes, NamedAttribute("proc_bind_kind", proc_bind_kind))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
-    
-    IR.create_operation(
-        "omp.parallel", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            Int(!isnothing(if_expr)),
+            Int(!isnothing(num_threads)),
+            length(private_vars),
+            length(reduction_vars),
+        ]),
+    )
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(proc_bind_kind) &&
+        push!(attributes, NamedAttribute("proc_bind_kind", proc_bind_kind))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+
+    return IR.create_operation(
+        "omp.parallel",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -958,18 +1204,34 @@ The \$type attribute is the type of the value being privatized.
 The \$data_sharing_type attribute specifies whether privatizer corresponds
 to a `private` or a `firstprivate` clause.
 """
-function private(; sym_name, type, data_sharing_type, alloc_region::Region, copy_region::Region, dealloc_region::Region, location=Location())
+function private(;
+    sym_name,
+    type,
+    data_sharing_type,
+    alloc_region::Region,
+    copy_region::Region,
+    dealloc_region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[alloc_region, copy_region, dealloc_region, ]
+    owned_regions = Region[alloc_region, copy_region, dealloc_region]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), NamedAttribute("data_sharing_type", data_sharing_type), ]
-    
-    IR.create_operation(
-        "omp.private", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("type", type),
+        NamedAttribute("data_sharing_type", data_sharing_type),
+    ]
+
+    return IR.create_operation(
+        "omp.private",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -999,19 +1261,25 @@ while the scan phase includes the preceding structured block sequence.
 The `exclusive_vars` is a variadic list of operands that specifies the
 scan-reduction accumulator symbols.
 """
-function scan(inclusive_vars::Vector{Value}, exclusive_vars::Vector{Value}; location=Location())
+function scan(
+    inclusive_vars::Vector{Value}, exclusive_vars::Vector{Value}; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[inclusive_vars..., exclusive_vars..., ]
+    operands = Value[inclusive_vars..., exclusive_vars...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inclusive_vars), length(exclusive_vars), ]))
-    
-    IR.create_operation(
-        "omp.scan", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inclusive_vars), length(exclusive_vars)]))
+
+    return IR.create_operation(
+        "omp.scan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1028,15 +1296,19 @@ represent variables private to each section.
 function section(; region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.section", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.section",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1072,24 +1344,54 @@ specifies how to combine the values from each iteration, section, team,
 thread or simd lane defined by the operation\'s region into the final value,
 which is available in the accumulator after they all complete.
 """
-function sections(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}; nowait=nothing, private_syms=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, region::Region, location=Location())
+function sections(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value};
+    nowait=nothing,
+    private_syms=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars..., allocator_vars..., private_vars..., reduction_vars...
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(private_vars), length(reduction_vars), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            length(private_vars),
+            length(reduction_vars),
+        ]),
+    )
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
-    
-    IR.create_operation(
-        "omp.sections", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+
+    return IR.create_operation(
+        "omp.sections",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1156,29 +1458,74 @@ greater than or equal to the value given in the clause.
 When a `simdlen` clause is present, the preferred number of iterations to be
 executed concurrently is the value provided to the `simdlen` clause.
 """
-function simd(aligned_vars::Vector{Value}, if_expr=nothing::Union{Nothing, Value}; linear_vars::Vector{Value}, linear_step_vars::Vector{Value}, nontemporal_vars::Vector{Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}, alignments=nothing, order=nothing, order_mod=nothing, private_syms=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, safelen=nothing, simdlen=nothing, region::Region, location=Location())
+function simd(
+    aligned_vars::Vector{Value},
+    if_expr=nothing::Union{Nothing,Value};
+    linear_vars::Vector{Value},
+    linear_step_vars::Vector{Value},
+    nontemporal_vars::Vector{Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value},
+    alignments=nothing,
+    order=nothing,
+    order_mod=nothing,
+    private_syms=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    safelen=nothing,
+    simdlen=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[aligned_vars..., linear_vars..., linear_step_vars..., nontemporal_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        aligned_vars...,
+        linear_vars...,
+        linear_step_vars...,
+        nontemporal_vars...,
+        private_vars...,
+        reduction_vars...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(if_expr) && push!(operands, if_expr)
-    push!(attributes, operandsegmentsizes([length(aligned_vars), Int(!isnothing(if_expr)), length(linear_vars), length(linear_step_vars), length(nontemporal_vars), length(private_vars), length(reduction_vars), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(aligned_vars),
+            Int(!isnothing(if_expr)),
+            length(linear_vars),
+            length(linear_step_vars),
+            length(nontemporal_vars),
+            length(private_vars),
+            length(reduction_vars),
+        ]),
+    )
     !isnothing(alignments) && push!(attributes, NamedAttribute("alignments", alignments))
     !isnothing(order) && push!(attributes, NamedAttribute("order", order))
     !isnothing(order_mod) && push!(attributes, NamedAttribute("order_mod", order_mod))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
     !isnothing(safelen) && push!(attributes, NamedAttribute("safelen", safelen))
     !isnothing(simdlen) && push!(attributes, NamedAttribute("simdlen", simdlen))
-    
-    IR.create_operation(
-        "omp.simd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.simd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1203,22 +1550,48 @@ The optional `nowait` attribute, when present, eliminates the implicit
 barrier at the end of the construct, so the parent operation can make
 progress even if the child operation has not completed yet.
 """
-function single(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, copyprivate_vars::Vector{Value}, private_vars::Vector{Value}; copyprivate_syms=nothing, nowait=nothing, private_syms=nothing, region::Region, location=Location())
+function single(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    copyprivate_vars::Vector{Value},
+    private_vars::Vector{Value};
+    copyprivate_syms=nothing,
+    nowait=nothing,
+    private_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., copyprivate_vars..., private_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars..., allocator_vars..., copyprivate_vars..., private_vars...
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(copyprivate_vars), length(private_vars), ]))
-    !isnothing(copyprivate_syms) && push!(attributes, NamedAttribute("copyprivate_syms", copyprivate_syms))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            length(copyprivate_vars),
+            length(private_vars),
+        ]),
+    )
+    !isnothing(copyprivate_syms) &&
+        push!(attributes, NamedAttribute("copyprivate_syms", copyprivate_syms))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    
-    IR.create_operation(
-        "omp.single", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+
+    return IR.create_operation(
+        "omp.single",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1249,21 +1622,42 @@ the device data environment.
 The optional `use_device_ptr_vars` specifies the device pointers to the
 corresponding list items in the device data environment.
 """
-function target_data(device=nothing::Union{Nothing, Value}; if_expr=nothing::Union{Nothing, Value}, map_vars::Vector{Value}, use_device_addr_vars::Vector{Value}, use_device_ptr_vars::Vector{Value}, region::Region, location=Location())
+function target_data(
+    device=nothing::Union{Nothing,Value};
+    if_expr=nothing::Union{Nothing,Value},
+    map_vars::Vector{Value},
+    use_device_addr_vars::Vector{Value},
+    use_device_ptr_vars::Vector{Value},
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[map_vars..., use_device_addr_vars..., use_device_ptr_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[map_vars..., use_device_addr_vars..., use_device_ptr_vars...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(device) && push!(operands, device)
     !isnothing(if_expr) && push!(operands, if_expr)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(device)), Int(!isnothing(if_expr)), length(map_vars), length(use_device_addr_vars), length(use_device_ptr_vars), ]))
-    
-    IR.create_operation(
-        "omp.target_data", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(device)),
+            Int(!isnothing(if_expr)),
+            length(map_vars),
+            length(use_device_addr_vars),
+            length(use_device_ptr_vars),
+        ]),
+    )
+
+    return IR.create_operation(
+        "omp.target_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1292,23 +1686,44 @@ The optional `nowait` attribute, when present, eliminates the implicit
 barrier at the end of the construct, so the parent operation can make
 progress even if the child operation has not completed yet.
 """
-function target_enter_data(depend_vars::Vector{Value}, device=nothing::Union{Nothing, Value}; if_expr=nothing::Union{Nothing, Value}, map_vars::Vector{Value}, depend_kinds=nothing, nowait=nothing, location=Location())
+function target_enter_data(
+    depend_vars::Vector{Value},
+    device=nothing::Union{Nothing,Value};
+    if_expr=nothing::Union{Nothing,Value},
+    map_vars::Vector{Value},
+    depend_kinds=nothing,
+    nowait=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[depend_vars..., map_vars..., ]
+    operands = Value[depend_vars..., map_vars...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(device) && push!(operands, device)
     !isnothing(if_expr) && push!(operands, if_expr)
-    push!(attributes, operandsegmentsizes([length(depend_vars), Int(!isnothing(device)), Int(!isnothing(if_expr)), length(map_vars), ]))
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(depend_vars),
+            Int(!isnothing(device)),
+            Int(!isnothing(if_expr)),
+            length(map_vars),
+        ]),
+    )
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    
-    IR.create_operation(
-        "omp.target_enter_data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.target_enter_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1337,23 +1752,44 @@ The optional `nowait` attribute, when present, eliminates the implicit
 barrier at the end of the construct, so the parent operation can make
 progress even if the child operation has not completed yet.
 """
-function target_exit_data(depend_vars::Vector{Value}, device=nothing::Union{Nothing, Value}; if_expr=nothing::Union{Nothing, Value}, map_vars::Vector{Value}, depend_kinds=nothing, nowait=nothing, location=Location())
+function target_exit_data(
+    depend_vars::Vector{Value},
+    device=nothing::Union{Nothing,Value};
+    if_expr=nothing::Union{Nothing,Value},
+    map_vars::Vector{Value},
+    depend_kinds=nothing,
+    nowait=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[depend_vars..., map_vars..., ]
+    operands = Value[depend_vars..., map_vars...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(device) && push!(operands, device)
     !isnothing(if_expr) && push!(operands, if_expr)
-    push!(attributes, operandsegmentsizes([length(depend_vars), Int(!isnothing(device)), Int(!isnothing(if_expr)), length(map_vars), ]))
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(depend_vars),
+            Int(!isnothing(device)),
+            Int(!isnothing(if_expr)),
+            length(map_vars),
+        ]),
+    )
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    
-    IR.create_operation(
-        "omp.target_exit_data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.target_exit_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1414,29 +1850,86 @@ progress even if the child operation has not completed yet.
   
 The optional `thread_limit` specifies the limit on the number of threads.
 """
-function target(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, depend_vars::Vector{Value}, device=nothing::Union{Nothing, Value}; has_device_addr_vars::Vector{Value}, host_eval_vars::Vector{Value}, if_expr=nothing::Union{Nothing, Value}, in_reduction_vars::Vector{Value}, is_device_ptr_vars::Vector{Value}, map_vars::Vector{Value}, private_vars::Vector{Value}, thread_limit=nothing::Union{Nothing, Value}, bare=nothing, depend_kinds=nothing, in_reduction_byref=nothing, in_reduction_syms=nothing, nowait=nothing, private_syms=nothing, private_maps=nothing, region::Region, location=Location())
+function target(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    depend_vars::Vector{Value},
+    device=nothing::Union{Nothing,Value};
+    has_device_addr_vars::Vector{Value},
+    host_eval_vars::Vector{Value},
+    if_expr=nothing::Union{Nothing,Value},
+    in_reduction_vars::Vector{Value},
+    is_device_ptr_vars::Vector{Value},
+    map_vars::Vector{Value},
+    private_vars::Vector{Value},
+    thread_limit=nothing::Union{Nothing,Value},
+    bare=nothing,
+    depend_kinds=nothing,
+    in_reduction_byref=nothing,
+    in_reduction_syms=nothing,
+    nowait=nothing,
+    private_syms=nothing,
+    private_maps=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., depend_vars..., has_device_addr_vars..., host_eval_vars..., in_reduction_vars..., is_device_ptr_vars..., map_vars..., private_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars...,
+        allocator_vars...,
+        depend_vars...,
+        has_device_addr_vars...,
+        host_eval_vars...,
+        in_reduction_vars...,
+        is_device_ptr_vars...,
+        map_vars...,
+        private_vars...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(device) && push!(operands, device)
     !isnothing(if_expr) && push!(operands, if_expr)
     !isnothing(thread_limit) && push!(operands, thread_limit)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(depend_vars), Int(!isnothing(device)), length(has_device_addr_vars), length(host_eval_vars), Int(!isnothing(if_expr)), length(in_reduction_vars), length(is_device_ptr_vars), length(map_vars), length(private_vars), Int(!isnothing(thread_limit)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            length(depend_vars),
+            Int(!isnothing(device)),
+            length(has_device_addr_vars),
+            length(host_eval_vars),
+            Int(!isnothing(if_expr)),
+            length(in_reduction_vars),
+            length(is_device_ptr_vars),
+            length(map_vars),
+            length(private_vars),
+            Int(!isnothing(thread_limit)),
+        ]),
+    )
     !isnothing(bare) && push!(attributes, NamedAttribute("bare", bare))
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
-    !isnothing(in_reduction_byref) && push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
-    !isnothing(in_reduction_syms) && push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    !isnothing(in_reduction_byref) &&
+        push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
+    !isnothing(in_reduction_syms) &&
+        push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(private_maps) && push!(attributes, NamedAttribute("private_maps", private_maps))
-    
-    IR.create_operation(
-        "omp.target", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(private_maps) &&
+        push!(attributes, NamedAttribute("private_maps", private_maps))
+
+    return IR.create_operation(
+        "omp.target",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1473,23 +1966,44 @@ The optional `nowait` attribute, when present, eliminates the implicit
 barrier at the end of the construct, so the parent operation can make
 progress even if the child operation has not completed yet.
 """
-function target_update(depend_vars::Vector{Value}, device=nothing::Union{Nothing, Value}; if_expr=nothing::Union{Nothing, Value}, map_vars::Vector{Value}, depend_kinds=nothing, nowait=nothing, location=Location())
+function target_update(
+    depend_vars::Vector{Value},
+    device=nothing::Union{Nothing,Value};
+    if_expr=nothing::Union{Nothing,Value},
+    map_vars::Vector{Value},
+    depend_kinds=nothing,
+    nowait=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[depend_vars..., map_vars..., ]
+    operands = Value[depend_vars..., map_vars...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(device) && push!(operands, device)
     !isnothing(if_expr) && push!(operands, if_expr)
-    push!(attributes, operandsegmentsizes([length(depend_vars), Int(!isnothing(device)), Int(!isnothing(if_expr)), length(map_vars), ]))
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(depend_vars),
+            Int(!isnothing(device)),
+            Int(!isnothing(if_expr)),
+            length(map_vars),
+        ]),
+    )
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    
-    IR.create_operation(
-        "omp.target_update", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.target_update",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1547,29 +2061,74 @@ ignored if a `final` clause is present on the same task construct and the
 	associated task region. The original event-handle is updated to represent that allow-completion
 	event before the task data environment is created.
 """
-function task(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, depend_vars::Vector{Value}, final=nothing::Union{Nothing, Value}; if_expr=nothing::Union{Nothing, Value}, in_reduction_vars::Vector{Value}, priority=nothing::Union{Nothing, Value}, private_vars::Vector{Value}, event_handle=nothing::Union{Nothing, Value}, depend_kinds=nothing, in_reduction_byref=nothing, in_reduction_syms=nothing, mergeable=nothing, private_syms=nothing, untied=nothing, region::Region, location=Location())
+function task(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    depend_vars::Vector{Value},
+    final=nothing::Union{Nothing,Value};
+    if_expr=nothing::Union{Nothing,Value},
+    in_reduction_vars::Vector{Value},
+    priority=nothing::Union{Nothing,Value},
+    private_vars::Vector{Value},
+    event_handle=nothing::Union{Nothing,Value},
+    depend_kinds=nothing,
+    in_reduction_byref=nothing,
+    in_reduction_syms=nothing,
+    mergeable=nothing,
+    private_syms=nothing,
+    untied=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., depend_vars..., in_reduction_vars..., private_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars...,
+        allocator_vars...,
+        depend_vars...,
+        in_reduction_vars...,
+        private_vars...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(final) && push!(operands, final)
     !isnothing(if_expr) && push!(operands, if_expr)
     !isnothing(priority) && push!(operands, priority)
     !isnothing(event_handle) && push!(operands, event_handle)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(depend_vars), Int(!isnothing(final)), Int(!isnothing(if_expr)), length(in_reduction_vars), Int(!isnothing(priority)), length(private_vars), Int(!isnothing(event_handle)), ]))
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
-    !isnothing(in_reduction_byref) && push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
-    !isnothing(in_reduction_syms) && push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            length(depend_vars),
+            Int(!isnothing(final)),
+            Int(!isnothing(if_expr)),
+            length(in_reduction_vars),
+            Int(!isnothing(priority)),
+            length(private_vars),
+            Int(!isnothing(event_handle)),
+        ]),
+    )
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    !isnothing(in_reduction_byref) &&
+        push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
+    !isnothing(in_reduction_syms) &&
+        push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
     !isnothing(mergeable) && push!(attributes, NamedAttribute("mergeable", mergeable))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
     !isnothing(untied) && push!(attributes, NamedAttribute("untied", untied))
-    
-    IR.create_operation(
-        "omp.task", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.task",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1601,21 +2160,40 @@ symbols referring to reduction declarations in the `task_reduction_syms`
 attribute, and whether the reduction variable should be passed into the
 reduction region by value or by reference in `task_reduction_byref`.
 """
-function taskgroup(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, task_reduction_vars::Vector{Value}; task_reduction_byref=nothing, task_reduction_syms=nothing, region::Region, location=Location())
+function taskgroup(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    task_reduction_vars::Vector{Value};
+    task_reduction_byref=nothing,
+    task_reduction_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., task_reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[allocate_vars..., allocator_vars..., task_reduction_vars...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(task_reduction_vars), ]))
-    !isnothing(task_reduction_byref) && push!(attributes, NamedAttribute("task_reduction_byref", task_reduction_byref))
-    !isnothing(task_reduction_syms) && push!(attributes, NamedAttribute("task_reduction_syms", task_reduction_syms))
-    
-    IR.create_operation(
-        "omp.taskgroup", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars), length(allocator_vars), length(task_reduction_vars)
+        ]),
+    )
+    !isnothing(task_reduction_byref) &&
+        push!(attributes, NamedAttribute("task_reduction_byref", task_reduction_byref))
+    !isnothing(task_reduction_syms) &&
+        push!(attributes, NamedAttribute("task_reduction_syms", task_reduction_syms))
+
+    return IR.create_operation(
+        "omp.taskgroup",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1724,10 +2302,38 @@ reduction operator and list items is present. Thus, the generated tasks are
 participants of the reduction defined by the `task_reduction` clause that
 was applied to the implicit taskgroup construct.
 """
-function taskloop(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, final=nothing::Union{Nothing, Value}; grainsize=nothing::Union{Nothing, Value}, if_expr=nothing::Union{Nothing, Value}, in_reduction_vars::Vector{Value}, num_tasks=nothing::Union{Nothing, Value}, priority=nothing::Union{Nothing, Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}, in_reduction_byref=nothing, in_reduction_syms=nothing, mergeable=nothing, nogroup=nothing, private_syms=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, untied=nothing, region::Region, location=Location())
+function taskloop(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    final=nothing::Union{Nothing,Value};
+    grainsize=nothing::Union{Nothing,Value},
+    if_expr=nothing::Union{Nothing,Value},
+    in_reduction_vars::Vector{Value},
+    num_tasks=nothing::Union{Nothing,Value},
+    priority=nothing::Union{Nothing,Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value},
+    in_reduction_byref=nothing,
+    in_reduction_syms=nothing,
+    mergeable=nothing,
+    nogroup=nothing,
+    private_syms=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    untied=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., in_reduction_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars...,
+        allocator_vars...,
+        in_reduction_vars...,
+        private_vars...,
+        reduction_vars...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(final) && push!(operands, final)
@@ -1735,22 +2341,46 @@ function taskloop(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, f
     !isnothing(if_expr) && push!(operands, if_expr)
     !isnothing(num_tasks) && push!(operands, num_tasks)
     !isnothing(priority) && push!(operands, priority)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), Int(!isnothing(final)), Int(!isnothing(grainsize)), Int(!isnothing(if_expr)), length(in_reduction_vars), Int(!isnothing(num_tasks)), Int(!isnothing(priority)), length(private_vars), length(reduction_vars), ]))
-    !isnothing(in_reduction_byref) && push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
-    !isnothing(in_reduction_syms) && push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            Int(!isnothing(final)),
+            Int(!isnothing(grainsize)),
+            Int(!isnothing(if_expr)),
+            length(in_reduction_vars),
+            Int(!isnothing(num_tasks)),
+            Int(!isnothing(priority)),
+            length(private_vars),
+            length(reduction_vars),
+        ]),
+    )
+    !isnothing(in_reduction_byref) &&
+        push!(attributes, NamedAttribute("in_reduction_byref", in_reduction_byref))
+    !isnothing(in_reduction_syms) &&
+        push!(attributes, NamedAttribute("in_reduction_syms", in_reduction_syms))
     !isnothing(mergeable) && push!(attributes, NamedAttribute("mergeable", mergeable))
     !isnothing(nogroup) && push!(attributes, NamedAttribute("nogroup", nogroup))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
     !isnothing(untied) && push!(attributes, NamedAttribute("untied", untied))
-    
-    IR.create_operation(
-        "omp.taskloop", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.taskloop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1768,20 +2398,27 @@ The optional `nowait` attribute, when present, eliminates the implicit
 barrier at the end of the construct, so the parent operation can make
 progress even if the child operation has not completed yet.
 """
-function taskwait(depend_vars::Vector{Value}; depend_kinds=nothing, nowait=nothing, location=Location())
+function taskwait(
+    depend_vars::Vector{Value}; depend_kinds=nothing, nowait=nothing, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[depend_vars..., ]
+    operands = Value[depend_vars...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(depend_kinds) && push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
+    !isnothing(depend_kinds) &&
+        push!(attributes, NamedAttribute("depend_kinds", depend_kinds))
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    
-    IR.create_operation(
-        "omp.taskwait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.taskwait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1797,12 +2434,16 @@ function taskyield(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.taskyield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.taskyield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1842,27 +2483,64 @@ which is available in the accumulator after they all complete.
   
 The optional `thread_limit` specifies the limit on the number of threads.
 """
-function teams(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, if_expr=nothing::Union{Nothing, Value}; num_teams_lower=nothing::Union{Nothing, Value}, num_teams_upper=nothing::Union{Nothing, Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}, thread_limit=nothing::Union{Nothing, Value}, private_syms=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, region::Region, location=Location())
+function teams(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    if_expr=nothing::Union{Nothing,Value};
+    num_teams_lower=nothing::Union{Nothing,Value},
+    num_teams_upper=nothing::Union{Nothing,Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value},
+    thread_limit=nothing::Union{Nothing,Value},
+    private_syms=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars..., allocator_vars..., private_vars..., reduction_vars...
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(if_expr) && push!(operands, if_expr)
     !isnothing(num_teams_lower) && push!(operands, num_teams_lower)
     !isnothing(num_teams_upper) && push!(operands, num_teams_upper)
     !isnothing(thread_limit) && push!(operands, thread_limit)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), Int(!isnothing(if_expr)), Int(!isnothing(num_teams_lower)), Int(!isnothing(num_teams_upper)), length(private_vars), length(reduction_vars), Int(!isnothing(thread_limit)), ]))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
-    
-    IR.create_operation(
-        "omp.teams", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            Int(!isnothing(if_expr)),
+            Int(!isnothing(num_teams_lower)),
+            Int(!isnothing(num_teams_upper)),
+            length(private_vars),
+            length(reduction_vars),
+            Int(!isnothing(thread_limit)),
+        ]),
+    )
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+
+    return IR.create_operation(
+        "omp.teams",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1880,12 +2558,16 @@ function terminator(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.terminator", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.terminator",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1908,17 +2590,21 @@ The `sym_addr` refers to the address of the symbol, which is a pointer to
 the original variable.
 """
 function threadprivate(sym_addr::Value; tls_addr::IR.Type, location=Location())
-    op_ty_results = IR.Type[tls_addr, ]
-    operands = Value[sym_addr, ]
+    op_ty_results = IR.Type[tls_addr,]
+    operands = Value[sym_addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.threadprivate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.threadprivate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1931,15 +2617,19 @@ work by an encompassing omp.workshare operation.
 function workshare_loop_wrapper(; region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.workshare.loop_wrapper", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.workshare.loop_wrapper",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1962,16 +2652,20 @@ progress even if the child operation has not completed yet.
 function workshare(; nowait=nothing, region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
-    
-    IR.create_operation(
-        "omp.workshare", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.workshare",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2038,31 +2732,81 @@ loop, determining how the loop is distributed across the parallel threads.
 The optional `schedule_chunk` associated with this determines further
 controls this distribution.
 """
-function wsloop(allocate_vars::Vector{Value}, allocator_vars::Vector{Value}, linear_vars::Vector{Value}, linear_step_vars::Vector{Value}, private_vars::Vector{Value}, reduction_vars::Vector{Value}, schedule_chunk=nothing::Union{Nothing, Value}; nowait=nothing, order=nothing, order_mod=nothing, ordered=nothing, private_syms=nothing, reduction_mod=nothing, reduction_byref=nothing, reduction_syms=nothing, schedule_kind=nothing, schedule_mod=nothing, schedule_simd=nothing, region::Region, location=Location())
+function wsloop(
+    allocate_vars::Vector{Value},
+    allocator_vars::Vector{Value},
+    linear_vars::Vector{Value},
+    linear_step_vars::Vector{Value},
+    private_vars::Vector{Value},
+    reduction_vars::Vector{Value},
+    schedule_chunk=nothing::Union{Nothing,Value};
+    nowait=nothing,
+    order=nothing,
+    order_mod=nothing,
+    ordered=nothing,
+    private_syms=nothing,
+    reduction_mod=nothing,
+    reduction_byref=nothing,
+    reduction_syms=nothing,
+    schedule_kind=nothing,
+    schedule_mod=nothing,
+    schedule_simd=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[allocate_vars..., allocator_vars..., linear_vars..., linear_step_vars..., private_vars..., reduction_vars..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        allocate_vars...,
+        allocator_vars...,
+        linear_vars...,
+        linear_step_vars...,
+        private_vars...,
+        reduction_vars...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(schedule_chunk) && push!(operands, schedule_chunk)
-    push!(attributes, operandsegmentsizes([length(allocate_vars), length(allocator_vars), length(linear_vars), length(linear_step_vars), length(private_vars), length(reduction_vars), Int(!isnothing(schedule_chunk)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(allocate_vars),
+            length(allocator_vars),
+            length(linear_vars),
+            length(linear_step_vars),
+            length(private_vars),
+            length(reduction_vars),
+            Int(!isnothing(schedule_chunk)),
+        ]),
+    )
     !isnothing(nowait) && push!(attributes, NamedAttribute("nowait", nowait))
     !isnothing(order) && push!(attributes, NamedAttribute("order", order))
     !isnothing(order_mod) && push!(attributes, NamedAttribute("order_mod", order_mod))
     !isnothing(ordered) && push!(attributes, NamedAttribute("ordered", ordered))
-    !isnothing(private_syms) && push!(attributes, NamedAttribute("private_syms", private_syms))
-    !isnothing(reduction_mod) && push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
-    !isnothing(reduction_byref) && push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
-    !isnothing(reduction_syms) && push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
-    !isnothing(schedule_kind) && push!(attributes, NamedAttribute("schedule_kind", schedule_kind))
-    !isnothing(schedule_mod) && push!(attributes, NamedAttribute("schedule_mod", schedule_mod))
-    !isnothing(schedule_simd) && push!(attributes, NamedAttribute("schedule_simd", schedule_simd))
-    
-    IR.create_operation(
-        "omp.wsloop", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(private_syms) &&
+        push!(attributes, NamedAttribute("private_syms", private_syms))
+    !isnothing(reduction_mod) &&
+        push!(attributes, NamedAttribute("reduction_mod", reduction_mod))
+    !isnothing(reduction_byref) &&
+        push!(attributes, NamedAttribute("reduction_byref", reduction_byref))
+    !isnothing(reduction_syms) &&
+        push!(attributes, NamedAttribute("reduction_syms", reduction_syms))
+    !isnothing(schedule_kind) &&
+        push!(attributes, NamedAttribute("schedule_kind", schedule_kind))
+    !isnothing(schedule_mod) &&
+        push!(attributes, NamedAttribute("schedule_mod", schedule_mod))
+    !isnothing(schedule_simd) &&
+        push!(attributes, NamedAttribute("schedule_simd", schedule_simd))
+
+    return IR.create_operation(
+        "omp.wsloop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2075,16 +2819,20 @@ defined by the parent operation.
 """
 function yield(results::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[results..., ]
+    operands = Value[results...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "omp.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "omp.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # omp

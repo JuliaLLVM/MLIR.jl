@@ -1,25 +1,32 @@
 module llvm
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
 `ashr`
 
 """
-function ashr(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function ashr(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.ashr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.ashr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -27,19 +34,25 @@ end
 `add`
 
 """
-function add(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function add(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -48,17 +61,21 @@ end
 
 """
 function addrspacecast(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.addrspacecast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.addrspacecast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -92,17 +109,21 @@ llvm.mlir.global @const(42 : i32) : i32
 ```
 """
 function mlir_addressof(; res::IR.Type, global_name, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("global_name", global_name), ]
-    
-    IR.create_operation(
-        "llvm.mlir.addressof", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("global_name", global_name),]
+
+    return IR.create_operation(
+        "llvm.mlir.addressof",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -110,21 +131,32 @@ end
 `alloca`
 
 """
-function alloca(arraySize::Value; res::IR.Type, alignment=nothing, elem_type=nothing, inalloca=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arraySize, ]
+function alloca(
+    arraySize::Value;
+    res::IR.Type,
+    alignment=nothing,
+    elem_type=nothing,
+    inalloca=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[arraySize,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
     !isnothing(elem_type) && push!(attributes, NamedAttribute("elem_type", elem_type))
     !isnothing(inalloca) && push!(attributes, NamedAttribute("inalloca", inalloca))
-    
-    IR.create_operation(
-        "llvm.alloca", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.alloca",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -132,19 +164,25 @@ end
 `and`
 
 """
-function and(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function and(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -152,27 +190,53 @@ end
 `cmpxchg`
 
 """
-function cmpxchg(ptr::Value, cmp::Value, val::Value; res=nothing::Union{Nothing, IR.Type}, success_ordering, failure_ordering, syncscope=nothing, alignment=nothing, weak=nothing, volatile_=nothing, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function cmpxchg(
+    ptr::Value,
+    cmp::Value,
+    val::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    success_ordering,
+    failure_ordering,
+    syncscope=nothing,
+    alignment=nothing,
+    weak=nothing,
+    volatile_=nothing,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, cmp, val, ]
+    operands = Value[ptr, cmp, val]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("success_ordering", success_ordering), NamedAttribute("failure_ordering", failure_ordering), ]
+    attributes = NamedAttribute[
+        NamedAttribute("success_ordering", success_ordering),
+        NamedAttribute("failure_ordering", failure_ordering),
+    ]
     !isnothing(res) && push!(op_ty_results, res)
     !isnothing(syncscope) && push!(attributes, NamedAttribute("syncscope", syncscope))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
     !isnothing(weak) && push!(attributes, NamedAttribute("weak", weak))
     !isnothing(volatile_) && push!(attributes, NamedAttribute("volatile_", volatile_))
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.cmpxchg", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.cmpxchg",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -180,26 +244,49 @@ end
 `atomicrmw`
 
 """
-function atomicrmw(ptr::Value, val::Value; res=nothing::Union{Nothing, IR.Type}, bin_op, ordering, syncscope=nothing, alignment=nothing, volatile_=nothing, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function atomicrmw(
+    ptr::Value,
+    val::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    bin_op,
+    ordering,
+    syncscope=nothing,
+    alignment=nothing,
+    volatile_=nothing,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, val, ]
+    operands = Value[ptr, val]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("bin_op", bin_op), NamedAttribute("ordering", ordering), ]
+    attributes = NamedAttribute[
+        NamedAttribute("bin_op", bin_op), NamedAttribute("ordering", ordering)
+    ]
     !isnothing(res) && push!(op_ty_results, res)
     !isnothing(syncscope) && push!(attributes, NamedAttribute("syncscope", syncscope))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
     !isnothing(volatile_) && push!(attributes, NamedAttribute("volatile_", volatile_))
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.atomicrmw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.atomicrmw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -208,17 +295,21 @@ end
 
 """
 function bitcast(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.bitcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.bitcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -226,19 +317,26 @@ end
 `br`
 
 """
-function br(destOperands::Vector{Value}; loop_annotation=nothing, dest::Block, location=Location())
+function br(
+    destOperands::Vector{Value}; loop_annotation=nothing, dest::Block, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[destOperands..., ]
+    operands = Value[destOperands...,]
     owned_regions = Region[]
-    successors = Block[dest, ]
+    successors = Block[dest,]
     attributes = NamedAttribute[]
-    !isnothing(loop_annotation) && push!(attributes, NamedAttribute("loop_annotation", loop_annotation))
-    
-    IR.create_operation(
-        "llvm.br", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(loop_annotation) &&
+        push!(attributes, NamedAttribute("loop_annotation", loop_annotation))
+
+    return IR.create_operation(
+        "llvm.br",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -271,26 +369,46 @@ llvm.call @bar(%0) : (f32) -> ()
 llvm.call %1(%0) : !llvm.ptr, (f32) -> ()
 ```
 """
-function call(operand_0::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, callee=nothing, fastmathFlags=nothing, branch_weights=nothing, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function call(
+    operand_0::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    callee=nothing,
+    fastmathFlags=nothing,
+    branch_weights=nothing,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0..., ]
+    operands = Value[operand_0...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(callee) && push!(attributes, NamedAttribute("callee", callee))
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    !isnothing(branch_weights) && push!(attributes, NamedAttribute("branch_weights", branch_weights))
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+    !isnothing(branch_weights) &&
+        push!(attributes, NamedAttribute("branch_weights", branch_weights))
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.call", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.call",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -310,15 +428,19 @@ llvm.mlir.global internal constant @has_any_comdat(1 : i64) comdat(@__llvm_comda
 function comdat(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "llvm.comdat", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "llvm.comdat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -340,13 +462,19 @@ function comdat_selector(; sym_name, comdat, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("comdat", comdat), ]
-    
-    IR.create_operation(
-        "llvm.comdat_selector", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("comdat", comdat)
+    ]
+
+    return IR.create_operation(
+        "llvm.comdat_selector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -354,21 +482,39 @@ end
 `cond_br`
 
 """
-function cond_br(condition::Value, trueDestOperands::Vector{Value}, falseDestOperands::Vector{Value}; branch_weights=nothing, loop_annotation=nothing, trueDest::Block, falseDest::Block, location=Location())
+function cond_br(
+    condition::Value,
+    trueDestOperands::Vector{Value},
+    falseDestOperands::Vector{Value};
+    branch_weights=nothing,
+    loop_annotation=nothing,
+    trueDest::Block,
+    falseDest::Block,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[condition, trueDestOperands..., falseDestOperands..., ]
+    operands = Value[condition, trueDestOperands..., falseDestOperands...]
     owned_regions = Region[]
-    successors = Block[trueDest, falseDest, ]
+    successors = Block[trueDest, falseDest]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([1, length(trueDestOperands), length(falseDestOperands), ]))
-    !isnothing(branch_weights) && push!(attributes, NamedAttribute("branch_weights", branch_weights))
-    !isnothing(loop_annotation) && push!(attributes, NamedAttribute("loop_annotation", loop_annotation))
-    
-    IR.create_operation(
-        "llvm.cond_br", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([1, length(trueDestOperands), length(falseDestOperands)]),
+    )
+    !isnothing(branch_weights) &&
+        push!(attributes, NamedAttribute("branch_weights", branch_weights))
+    !isnothing(loop_annotation) &&
+        push!(attributes, NamedAttribute("loop_annotation", loop_annotation))
+
+    return IR.create_operation(
+        "llvm.cond_br",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -403,17 +549,21 @@ Examples:
 ```
 """
 function mlir_constant(; res::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "llvm.mlir.constant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "llvm.mlir.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -421,19 +571,25 @@ end
 `extractelement`
 
 """
-function extractelement(vector::Value, position::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function extractelement(
+    vector::Value, position::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, position, ]
+    operands = Value[vector, position]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.extractelement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.extractelement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -442,17 +598,21 @@ end
 
 """
 function extractvalue(container::Value; res::IR.Type, position, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[container, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[container,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("position", position), ]
-    
-    IR.create_operation(
-        "llvm.extractvalue", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("position", position),]
+
+    return IR.create_operation(
+        "llvm.extractvalue",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -460,20 +620,31 @@ end
 `fadd`
 
 """
-function fadd(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function fadd(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fadd", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -481,20 +652,32 @@ end
 `fcmp`
 
 """
-function fcmp(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, predicate, fastmathFlags=nothing, location=Location())
+function fcmp(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    predicate,
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("predicate", predicate), ]
+    attributes = NamedAttribute[NamedAttribute("predicate", predicate),]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fcmp", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fcmp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -502,20 +685,31 @@ end
 `fdiv`
 
 """
-function fdiv(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function fdiv(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fdiv", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -523,20 +717,31 @@ end
 `fmul`
 
 """
-function fmul(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function fmul(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fmul", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -544,20 +749,30 @@ end
 `fneg`
 
 """
-function fneg(operand::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function fneg(
+    operand::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fneg", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fneg",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -566,17 +781,21 @@ end
 
 """
 function fpext(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.fpext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.fpext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -585,17 +804,21 @@ end
 
 """
 function fptosi(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.fptosi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.fptosi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -604,17 +827,21 @@ end
 
 """
 function fptoui(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.fptoui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.fptoui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -623,17 +850,21 @@ end
 
 """
 function fptrunc(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.fptrunc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.fptrunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -641,20 +872,31 @@ end
 `frem`
 
 """
-function frem(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function frem(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.frem", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.frem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -662,20 +904,31 @@ end
 `fsub`
 
 """
-function fsub(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function fsub(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.fsub", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.fsub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -688,14 +941,18 @@ function fence(; ordering, syncscope=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("ordering", ordering), ]
+    attributes = NamedAttribute[NamedAttribute("ordering", ordering),]
     !isnothing(syncscope) && push!(attributes, NamedAttribute("syncscope", syncscope))
-    
-    IR.create_operation(
-        "llvm.fence", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.fence",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -703,19 +960,23 @@ end
 `freeze`
 
 """
-function freeze(val::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function freeze(val::Value; res=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[val, ]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.freeze", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.freeze",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -746,20 +1007,32 @@ Examples:
    : (!llvm.ptr<struct(i32, f32)>) -> !llvm.ptr<f32>
 ```
 """
-function getelementptr(base::Value, dynamicIndices::Vector{Value}; res::IR.Type, rawConstantIndices, elem_type=nothing, inbounds=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[base, dynamicIndices..., ]
+function getelementptr(
+    base::Value,
+    dynamicIndices::Vector{Value};
+    res::IR.Type,
+    rawConstantIndices,
+    elem_type=nothing,
+    inbounds=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[base, dynamicIndices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("rawConstantIndices", rawConstantIndices), ]
+    attributes = NamedAttribute[NamedAttribute("rawConstantIndices", rawConstantIndices),]
     !isnothing(elem_type) && push!(attributes, NamedAttribute("elem_type", elem_type))
     !isnothing(inbounds) && push!(attributes, NamedAttribute("inbounds", inbounds))
-    
-    IR.create_operation(
-        "llvm.getelementptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.getelementptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -790,13 +1063,19 @@ function mlir_global_ctors(; ctors, priorities, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("ctors", ctors), NamedAttribute("priorities", priorities), ]
-    
-    IR.create_operation(
-        "llvm.mlir.global_ctors", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("ctors", ctors), NamedAttribute("priorities", priorities)
+    ]
+
+    return IR.create_operation(
+        "llvm.mlir.global_ctors",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -824,13 +1103,19 @@ function mlir_global_dtors(; dtors, priorities, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dtors", dtors), NamedAttribute("priorities", priorities), ]
-    
-    IR.create_operation(
-        "llvm.mlir.global_dtors", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("dtors", dtors), NamedAttribute("priorities", priorities)
+    ]
+
+    return IR.create_operation(
+        "llvm.mlir.global_dtors",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -931,28 +1216,54 @@ Examples:
 llvm.mlir.global private constant @y(dense<1.0> : tensor<8xf32>) { alignment = 32 : i64 } : !llvm.array<8 x f32>
 ```
 """
-function mlir_global(; global_type, constant=nothing, sym_name, linkage, dso_local=nothing, thread_local_=nothing, value=nothing, alignment=nothing, addr_space=nothing, unnamed_addr=nothing, section=nothing, comdat=nothing, visibility_=nothing, initializer::Region, location=Location())
+function mlir_global(;
+    global_type,
+    constant=nothing,
+    sym_name,
+    linkage,
+    dso_local=nothing,
+    thread_local_=nothing,
+    value=nothing,
+    alignment=nothing,
+    addr_space=nothing,
+    unnamed_addr=nothing,
+    section=nothing,
+    comdat=nothing,
+    visibility_=nothing,
+    initializer::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[initializer, ]
+    owned_regions = Region[initializer,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("global_type", global_type), NamedAttribute("sym_name", sym_name), NamedAttribute("linkage", linkage), ]
+    attributes = NamedAttribute[
+        NamedAttribute("global_type", global_type),
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("linkage", linkage),
+    ]
     !isnothing(constant) && push!(attributes, NamedAttribute("constant", constant))
     !isnothing(dso_local) && push!(attributes, NamedAttribute("dso_local", dso_local))
-    !isnothing(thread_local_) && push!(attributes, NamedAttribute("thread_local_", thread_local_))
+    !isnothing(thread_local_) &&
+        push!(attributes, NamedAttribute("thread_local_", thread_local_))
     !isnothing(value) && push!(attributes, NamedAttribute("value", value))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
     !isnothing(addr_space) && push!(attributes, NamedAttribute("addr_space", addr_space))
-    !isnothing(unnamed_addr) && push!(attributes, NamedAttribute("unnamed_addr", unnamed_addr))
+    !isnothing(unnamed_addr) &&
+        push!(attributes, NamedAttribute("unnamed_addr", unnamed_addr))
     !isnothing(section) && push!(attributes, NamedAttribute("section", section))
     !isnothing(comdat) && push!(attributes, NamedAttribute("comdat", comdat))
     !isnothing(visibility_) && push!(attributes, NamedAttribute("visibility_", visibility_))
-    
-    IR.create_operation(
-        "llvm.mlir.global", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.mlir.global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -960,19 +1271,29 @@ end
 `icmp`
 
 """
-function icmp(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, predicate, location=Location())
+function icmp(
+    lhs::Value,
+    rhs::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    predicate,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("predicate", predicate), ]
+    attributes = NamedAttribute[NamedAttribute("predicate", predicate),]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.icmp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.icmp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -986,23 +1307,42 @@ written, or referenced.
 Attempting to define or reference any symbol or any global behavior is
 considered undefined behavior at this time.
 """
-function inline_asm(operands::Vector{Value}; res=nothing::Union{Nothing, IR.Type}, asm_string, constraints, has_side_effects=nothing, is_align_stack=nothing, asm_dialect=nothing, operand_attrs=nothing, location=Location())
+function inline_asm(
+    operands::Vector{Value};
+    res=nothing::Union{Nothing,IR.Type},
+    asm_string,
+    constraints,
+    has_side_effects=nothing,
+    is_align_stack=nothing,
+    asm_dialect=nothing,
+    operand_attrs=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("asm_string", asm_string), NamedAttribute("constraints", constraints), ]
+    attributes = NamedAttribute[
+        NamedAttribute("asm_string", asm_string), NamedAttribute("constraints", constraints)
+    ]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(has_side_effects) && push!(attributes, NamedAttribute("has_side_effects", has_side_effects))
-    !isnothing(is_align_stack) && push!(attributes, NamedAttribute("is_align_stack", is_align_stack))
+    !isnothing(has_side_effects) &&
+        push!(attributes, NamedAttribute("has_side_effects", has_side_effects))
+    !isnothing(is_align_stack) &&
+        push!(attributes, NamedAttribute("is_align_stack", is_align_stack))
     !isnothing(asm_dialect) && push!(attributes, NamedAttribute("asm_dialect", asm_dialect))
-    !isnothing(operand_attrs) && push!(attributes, NamedAttribute("operand_attrs", operand_attrs))
-    
-    IR.create_operation(
-        "llvm.inline_asm", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(operand_attrs) &&
+        push!(attributes, NamedAttribute("operand_attrs", operand_attrs))
+
+    return IR.create_operation(
+        "llvm.inline_asm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1010,19 +1350,29 @@ end
 `insertelement`
 
 """
-function insertelement(vector::Value, value::Value, position::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function insertelement(
+    vector::Value,
+    value::Value,
+    position::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, value, position, ]
+    operands = Value[vector, value, position]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.insertelement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.insertelement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1030,19 +1380,29 @@ end
 `insertvalue`
 
 """
-function insertvalue(container::Value, value::Value; res=nothing::Union{Nothing, IR.Type}, position, location=Location())
+function insertvalue(
+    container::Value,
+    value::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    position,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[container, value, ]
+    operands = Value[container, value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("position", position), ]
+    attributes = NamedAttribute[NamedAttribute("position", position),]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.insertvalue", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.insertvalue",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1051,17 +1411,21 @@ end
 
 """
 function inttoptr(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.inttoptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.inttoptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1069,21 +1433,41 @@ end
 `invoke`
 
 """
-function invoke(callee_operands::Vector{Value}, normalDestOperands::Vector{Value}, unwindDestOperands::Vector{Value}; result_0::Vector{IR.Type}, callee=nothing, branch_weights=nothing, normalDest::Block, unwindDest::Block, location=Location())
-    op_ty_results = IR.Type[result_0..., ]
-    operands = Value[callee_operands..., normalDestOperands..., unwindDestOperands..., ]
+function invoke(
+    callee_operands::Vector{Value},
+    normalDestOperands::Vector{Value},
+    unwindDestOperands::Vector{Value};
+    result_0::Vector{IR.Type},
+    callee=nothing,
+    branch_weights=nothing,
+    normalDest::Block,
+    unwindDest::Block,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0...,]
+    operands = Value[callee_operands..., normalDestOperands..., unwindDestOperands...]
     owned_regions = Region[]
-    successors = Block[normalDest, unwindDest, ]
+    successors = Block[normalDest, unwindDest]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(callee_operands), length(normalDestOperands), length(unwindDestOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(callee_operands), length(normalDestOperands), length(unwindDestOperands)
+        ]),
+    )
     !isnothing(callee) && push!(attributes, NamedAttribute("callee", callee))
-    !isnothing(branch_weights) && push!(attributes, NamedAttribute("branch_weights", branch_weights))
-    
-    IR.create_operation(
-        "llvm.invoke", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(branch_weights) &&
+        push!(attributes, NamedAttribute("branch_weights", branch_weights))
+
+    return IR.create_operation(
+        "llvm.invoke",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1116,35 +1500,68 @@ llvm.func internal @internal_func() {
 }
 ```
 """
-function func(; sym_name, function_type, linkage=nothing, dso_local=nothing, CConv=nothing, comdat=nothing, personality=nothing, garbageCollector=nothing, passthrough=nothing, arg_attrs=nothing, res_attrs=nothing, function_entry_count=nothing, memory=nothing, visibility_=nothing, arm_streaming=nothing, arm_locally_streaming=nothing, section=nothing, unnamed_addr=nothing, alignment=nothing, body::Region, location=Location())
+function func(;
+    sym_name,
+    function_type,
+    linkage=nothing,
+    dso_local=nothing,
+    CConv=nothing,
+    comdat=nothing,
+    personality=nothing,
+    garbageCollector=nothing,
+    passthrough=nothing,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    function_entry_count=nothing,
+    memory=nothing,
+    visibility_=nothing,
+    arm_streaming=nothing,
+    arm_locally_streaming=nothing,
+    section=nothing,
+    unnamed_addr=nothing,
+    alignment=nothing,
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("function_type", function_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("function_type", function_type)
+    ]
     !isnothing(linkage) && push!(attributes, NamedAttribute("linkage", linkage))
     !isnothing(dso_local) && push!(attributes, NamedAttribute("dso_local", dso_local))
     !isnothing(CConv) && push!(attributes, NamedAttribute("CConv", CConv))
     !isnothing(comdat) && push!(attributes, NamedAttribute("comdat", comdat))
     !isnothing(personality) && push!(attributes, NamedAttribute("personality", personality))
-    !isnothing(garbageCollector) && push!(attributes, NamedAttribute("garbageCollector", garbageCollector))
+    !isnothing(garbageCollector) &&
+        push!(attributes, NamedAttribute("garbageCollector", garbageCollector))
     !isnothing(passthrough) && push!(attributes, NamedAttribute("passthrough", passthrough))
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    !isnothing(function_entry_count) && push!(attributes, NamedAttribute("function_entry_count", function_entry_count))
+    !isnothing(function_entry_count) &&
+        push!(attributes, NamedAttribute("function_entry_count", function_entry_count))
     !isnothing(memory) && push!(attributes, NamedAttribute("memory", memory))
     !isnothing(visibility_) && push!(attributes, NamedAttribute("visibility_", visibility_))
-    !isnothing(arm_streaming) && push!(attributes, NamedAttribute("arm_streaming", arm_streaming))
-    !isnothing(arm_locally_streaming) && push!(attributes, NamedAttribute("arm_locally_streaming", arm_locally_streaming))
+    !isnothing(arm_streaming) &&
+        push!(attributes, NamedAttribute("arm_streaming", arm_streaming))
+    !isnothing(arm_locally_streaming) &&
+        push!(attributes, NamedAttribute("arm_locally_streaming", arm_locally_streaming))
     !isnothing(section) && push!(attributes, NamedAttribute("section", section))
-    !isnothing(unnamed_addr) && push!(attributes, NamedAttribute("unnamed_addr", unnamed_addr))
+    !isnothing(unnamed_addr) &&
+        push!(attributes, NamedAttribute("unnamed_addr", unnamed_addr))
     !isnothing(alignment) && push!(attributes, NamedAttribute("alignment", alignment))
-    
-    IR.create_operation(
-        "llvm.func", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1152,19 +1569,25 @@ end
 `lshr`
 
 """
-function lshr(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function lshr(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.lshr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.lshr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1172,19 +1595,25 @@ end
 `landingpad`
 
 """
-function landingpad(operand_0::Vector{Value}; res::IR.Type, cleanup=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0..., ]
+function landingpad(
+    operand_0::Vector{Value}; res::IR.Type, cleanup=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(cleanup) && push!(attributes, NamedAttribute("cleanup", cleanup))
-    
-    IR.create_operation(
-        "llvm.landingpad", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.landingpad",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1214,9 +1643,22 @@ Examples:
 See the following link for more details:
 https://llvm.org/docs/LangRef.html#load-instruction
 """
-function load(addr::Value; res::IR.Type, alignment=nothing, volatile_=nothing, nontemporal=nothing, ordering=nothing, syncscope=nothing, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, ]
+function load(
+    addr::Value;
+    res::IR.Type,
+    alignment=nothing,
+    volatile_=nothing,
+    nontemporal=nothing,
+    ordering=nothing,
+    syncscope=nothing,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -1225,16 +1667,23 @@ function load(addr::Value; res::IR.Type, alignment=nothing, volatile_=nothing, n
     !isnothing(nontemporal) && push!(attributes, NamedAttribute("nontemporal", nontemporal))
     !isnothing(ordering) && push!(attributes, NamedAttribute("ordering", ordering))
     !isnothing(syncscope) && push!(attributes, NamedAttribute("syncscope", syncscope))
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1254,15 +1703,19 @@ llvm.metadata @metadata {
 function metadata(; sym_name, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "llvm.metadata", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "llvm.metadata",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1270,19 +1723,25 @@ end
 `mul`
 
 """
-function mul(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function mul(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1305,17 +1764,21 @@ Examples:
 ```
 """
 function mlir_null(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.mlir.null", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.mlir.null",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1323,19 +1786,25 @@ end
 `or`
 
 """
-function or(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function or(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1356,17 +1825,21 @@ IR dialect type.
 ```
 """
 function mlir_poison(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.mlir.poison", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.mlir.poison",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1375,17 +1848,21 @@ end
 
 """
 function ptrtoint(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.ptrtoint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.ptrtoint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1395,16 +1872,20 @@ end
 """
 function resume(value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.resume", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.resume",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1412,19 +1893,23 @@ end
 `return_`
 
 """
-function return_(arg=nothing::Union{Nothing, Value}; location=Location())
+function return_(arg=nothing::Union{Nothing,Value}; location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(arg) && push!(operands, arg)
-    
-    IR.create_operation(
-        "llvm.return", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.return",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1432,19 +1917,25 @@ end
 `sdiv`
 
 """
-function sdiv(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function sdiv(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.sdiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.sdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1453,17 +1944,21 @@ end
 
 """
 function sext(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.sext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.sext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1472,17 +1967,21 @@ end
 
 """
 function sitofp(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.sitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.sitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1490,19 +1989,25 @@ end
 `srem`
 
 """
-function srem(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function srem(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.srem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.srem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1510,20 +2015,32 @@ end
 `select`
 
 """
-function select(condition::Value, trueValue::Value, falseValue::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function select(
+    condition::Value,
+    trueValue::Value,
+    falseValue::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[condition, trueValue, falseValue, ]
+    operands = Value[condition, trueValue, falseValue]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.select", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1531,19 +2048,25 @@ end
 `shl`
 
 """
-function shl(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function shl(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.shl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.shl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1552,17 +2075,21 @@ end
 
 """
 function shufflevector(v1::Value, v2::Value; res::IR.Type, mask, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[v1, v2, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[v1, v2]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mask", mask), ]
-    
-    IR.create_operation(
-        "llvm.shufflevector", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("mask", mask),]
+
+    return IR.create_operation(
+        "llvm.shufflevector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1592,9 +2119,22 @@ llvm.store %val, %ptr atomic monotonic {alignment = 8 : i64}
 See the following link for more details:
 https://llvm.org/docs/LangRef.html#store-instruction
 """
-function store(value::Value, addr::Value; alignment=nothing, volatile_=nothing, nontemporal=nothing, ordering=nothing, syncscope=nothing, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function store(
+    value::Value,
+    addr::Value;
+    alignment=nothing,
+    volatile_=nothing,
+    nontemporal=nothing,
+    ordering=nothing,
+    syncscope=nothing,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, addr, ]
+    operands = Value[value, addr]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -1603,16 +2143,23 @@ function store(value::Value, addr::Value; alignment=nothing, volatile_=nothing, 
     !isnothing(nontemporal) && push!(attributes, NamedAttribute("nontemporal", nontemporal))
     !isnothing(ordering) && push!(attributes, NamedAttribute("ordering", ordering))
     !isnothing(syncscope) && push!(attributes, NamedAttribute("syncscope", syncscope))
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1620,19 +2167,25 @@ end
 `sub`
 
 """
-function sub(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function sub(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1640,21 +2193,40 @@ end
 `switch`
 
 """
-function switch(value::Value, defaultOperands::Vector{Value}, caseOperands::Vector{Value}; case_values=nothing, case_operand_segments, branch_weights=nothing, defaultDestination::Block, caseDestinations::Vector{Block}, location=Location())
+function switch(
+    value::Value,
+    defaultOperands::Vector{Value},
+    caseOperands::Vector{Value};
+    case_values=nothing,
+    case_operand_segments,
+    branch_weights=nothing,
+    defaultDestination::Block,
+    caseDestinations::Vector{Block},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, defaultOperands..., caseOperands..., ]
+    operands = Value[value, defaultOperands..., caseOperands...]
     owned_regions = Region[]
-    successors = Block[defaultDestination, caseDestinations..., ]
-    attributes = NamedAttribute[NamedAttribute("case_operand_segments", case_operand_segments), ]
-    push!(attributes, operandsegmentsizes([1, length(defaultOperands), length(caseOperands), ]))
+    successors = Block[defaultDestination, caseDestinations...]
+    attributes = NamedAttribute[NamedAttribute(
+        "case_operand_segments", case_operand_segments
+    ),]
+    push!(
+        attributes, operandsegmentsizes([1, length(defaultOperands), length(caseOperands)])
+    )
     !isnothing(case_values) && push!(attributes, NamedAttribute("case_values", case_values))
-    !isnothing(branch_weights) && push!(attributes, NamedAttribute("branch_weights", branch_weights))
-    
-    IR.create_operation(
-        "llvm.switch", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(branch_weights) &&
+        push!(attributes, NamedAttribute("branch_weights", branch_weights))
+
+    return IR.create_operation(
+        "llvm.switch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1663,17 +2235,21 @@ end
 
 """
 function trunc(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.trunc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.trunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1681,19 +2257,25 @@ end
 `udiv`
 
 """
-function udiv(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function udiv(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.udiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.udiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1702,17 +2284,21 @@ end
 
 """
 function uitofp(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.uitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.uitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1720,19 +2306,25 @@ end
 `urem`
 
 """
-function urem(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function urem(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.urem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.urem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1752,17 +2344,21 @@ IR dialect type.
 ```
 """
 function mlir_undef(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.mlir.undef", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.mlir.undef",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1776,12 +2372,16 @@ function unreachable(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.unreachable", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.unreachable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1789,19 +2389,25 @@ end
 `xor`
 
 """
-function xor(lhs::Value, rhs::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function xor(
+    lhs::Value, rhs::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1810,20 +2416,25 @@ end
 
 """
 function zext(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.zext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.zext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -1831,17 +2442,21 @@ import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
 function intr_abs(in::Value; res::IR.Type, is_int_min_poison, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("is_int_min_poison", is_int_min_poison), ]
-    
-    IR.create_operation(
-        "llvm.intr.abs", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("is_int_min_poison", is_int_min_poison),]
+
+    return IR.create_operation(
+        "llvm.intr.abs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1849,19 +2464,30 @@ end
 `intr_annotation`
 
 """
-function intr_annotation(integer::Value, annotation::Value, fileName::Value, line::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_annotation(
+    integer::Value,
+    annotation::Value,
+    fileName::Value,
+    line::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[integer, annotation, fileName, line, ]
+    operands = Value[integer, annotation, fileName, line]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.annotation", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.annotation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1871,16 +2497,20 @@ end
 """
 function intr_assume(cond::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[cond, ]
+    operands = Value[cond,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.assume", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.assume",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1888,19 +2518,25 @@ end
 `intr_bitreverse`
 
 """
-function intr_bitreverse(in::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_bitreverse(
+    in::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.bitreverse", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.bitreverse",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1908,19 +2544,23 @@ end
 `intr_bswap`
 
 """
-function intr_bswap(in::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_bswap(in::Value; res=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.bswap", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.bswap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1930,19 +2570,30 @@ end
 Call the specified llvm intrinsic. If the intrinsic is overloaded, use
 the MLIR function type of this op to determine which intrinsic to call.
 """
-function call_intrinsic(args::Vector{Value}; results::Vector{IR.Type}, intrin, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[args..., ]
+function call_intrinsic(
+    args::Vector{Value};
+    results::Vector{IR.Type},
+    intrin,
+    fastmathFlags=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("intrin", intrin), ]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.call_intrinsic", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("intrin", intrin),]
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.call_intrinsic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1950,20 +2601,31 @@ end
 `intr_copysign`
 
 """
-function intr_copysign(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_copysign(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.copysign", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.copysign",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1972,17 +2634,21 @@ end
 
 """
 function intr_coro_align(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.align", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.align",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1991,17 +2657,21 @@ end
 
 """
 function intr_coro_begin(token::Value, mem::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[token, mem, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[token, mem]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.begin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.begin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2010,17 +2680,21 @@ end
 
 """
 function intr_coro_end(handle::Value, unwind::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[handle, unwind, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[handle, unwind]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.end", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.end",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2029,17 +2703,21 @@ end
 
 """
 function intr_coro_free(id::Value, handle::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[id, handle, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[id, handle]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.free", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.free",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2047,18 +2725,29 @@ end
 `intr_coro_id`
 
 """
-function intr_coro_id(align::Value, promise::Value, coroaddr::Value, fnaddrs::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[align, promise, coroaddr, fnaddrs, ]
+function intr_coro_id(
+    align::Value,
+    promise::Value,
+    coroaddr::Value,
+    fnaddrs::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[align, promise, coroaddr, fnaddrs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2068,16 +2757,20 @@ end
 """
 function intr_coro_resume(handle::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[handle, ]
+    operands = Value[handle,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.resume", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.resume",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2086,17 +2779,21 @@ end
 
 """
 function intr_coro_save(handle::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[handle, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[handle,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.save", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.save",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2105,17 +2802,21 @@ end
 
 """
 function intr_coro_size(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2124,17 +2825,21 @@ end
 
 """
 function intr_coro_suspend(save::Value, final::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[save, final, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[save, final]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.coro.suspend", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.coro.suspend",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2142,20 +2847,30 @@ end
 `intr_cos`
 
 """
-function intr_cos(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_cos(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.cos", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.cos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2164,17 +2879,21 @@ end
 
 """
 function intr_ctlz(in::Value; res::IR.Type, is_zero_poison, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("is_zero_poison", is_zero_poison), ]
-    
-    IR.create_operation(
-        "llvm.intr.ctlz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("is_zero_poison", is_zero_poison),]
+
+    return IR.create_operation(
+        "llvm.intr.ctlz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2183,17 +2902,21 @@ end
 
 """
 function intr_cttz(in::Value; res::IR.Type, is_zero_poison, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("is_zero_poison", is_zero_poison), ]
-    
-    IR.create_operation(
-        "llvm.intr.cttz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("is_zero_poison", is_zero_poison),]
+
+    return IR.create_operation(
+        "llvm.intr.cttz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2201,19 +2924,23 @@ end
 `intr_ctpop`
 
 """
-function intr_ctpop(in::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_ctpop(in::Value; res=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.ctpop", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ctpop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2223,16 +2950,20 @@ end
 """
 function intr_dbg_declare(addr::Value; varInfo, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("varInfo", varInfo), ]
-    
-    IR.create_operation(
-        "llvm.intr.dbg.declare", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("varInfo", varInfo),]
+
+    return IR.create_operation(
+        "llvm.intr.dbg.declare",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2245,13 +2976,17 @@ function intr_dbg_label(; label, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("label", label), ]
-    
-    IR.create_operation(
-        "llvm.intr.dbg.label", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("label", label),]
+
+    return IR.create_operation(
+        "llvm.intr.dbg.label",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2261,16 +2996,20 @@ end
 """
 function intr_dbg_value(value::Value; varInfo, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("varInfo", varInfo), ]
-    
-    IR.create_operation(
-        "llvm.intr.dbg.value", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("varInfo", varInfo),]
+
+    return IR.create_operation(
+        "llvm.intr.dbg.value",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2284,12 +3023,16 @@ function intr_debugtrap(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.debugtrap", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.debugtrap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2298,17 +3041,21 @@ end
 
 """
 function intr_eh_typeid_for(type_info::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[type_info, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[type_info,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.eh.typeid.for", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.eh.typeid.for",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2316,20 +3063,30 @@ end
 `intr_exp2`
 
 """
-function intr_exp2(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_exp2(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.exp2", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.exp2",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2337,20 +3094,30 @@ end
 `intr_exp`
 
 """
-function intr_exp(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_exp(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.exp", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.exp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2358,19 +3125,25 @@ end
 `intr_expect`
 
 """
-function intr_expect(val::Value, expected::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_expect(
+    val::Value, expected::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[val, expected, ]
+    operands = Value[val, expected]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.expect", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.expect",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2378,19 +3151,29 @@ end
 `intr_expect_with_probability`
 
 """
-function intr_expect_with_probability(val::Value, expected::Value; res=nothing::Union{Nothing, IR.Type}, prob, location=Location())
+function intr_expect_with_probability(
+    val::Value,
+    expected::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    prob,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[val, expected, ]
+    operands = Value[val, expected]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("prob", prob), ]
+    attributes = NamedAttribute[NamedAttribute("prob", prob),]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.expect.with.probability", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.expect.with.probability",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2398,20 +3181,30 @@ end
 `intr_fabs`
 
 """
-function intr_fabs(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_fabs(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.fabs", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.fabs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2419,20 +3212,30 @@ end
 `intr_ceil`
 
 """
-function intr_ceil(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_ceil(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.ceil", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.ceil",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2440,20 +3243,30 @@ end
 `intr_floor`
 
 """
-function intr_floor(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_floor(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.floor", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.floor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2461,20 +3274,32 @@ end
 `intr_fma`
 
 """
-function intr_fma(a::Value, b::Value, c::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_fma(
+    a::Value,
+    b::Value,
+    c::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, c, ]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.fma", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.fma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2482,20 +3307,32 @@ end
 `intr_fmuladd`
 
 """
-function intr_fmuladd(a::Value, b::Value, c::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_fmuladd(
+    a::Value,
+    b::Value,
+    c::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, c, ]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.fmuladd", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.fmuladd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2503,20 +3340,30 @@ end
 `intr_trunc`
 
 """
-function intr_trunc(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_trunc(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.trunc", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.trunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2524,19 +3371,25 @@ end
 `intr_fshl`
 
 """
-function intr_fshl(a::Value, b::Value, c::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_fshl(
+    a::Value, b::Value, c::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, c, ]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.fshl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.fshl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2544,19 +3397,25 @@ end
 `intr_fshr`
 
 """
-function intr_fshr(a::Value, b::Value, c::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_fshr(
+    a::Value, b::Value, c::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, c, ]
+    operands = Value[a, b, c]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.fshr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.fshr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2565,17 +3424,21 @@ end
 
 """
 function intr_get_active_lane_mask(base::Value, n::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[base, n, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[base, n]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.get.active.lane.mask", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.get.active.lane.mask",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2583,19 +3446,25 @@ end
 `intr_is_constant`
 
 """
-function intr_is_constant(val::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_is_constant(
+    val::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[val, ]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.is.constant", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.is.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2604,17 +3473,21 @@ end
 
 """
 function intr_is_fpclass(in::Value; res::IR.Type, bit, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("bit", bit), ]
-    
-    IR.create_operation(
-        "llvm.intr.is.fpclass", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("bit", bit),]
+
+    return IR.create_operation(
+        "llvm.intr.is.fpclass",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2624,16 +3497,20 @@ end
 """
 function intr_lifetime_end(ptr::Value; size, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, ]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("size", size), ]
-    
-    IR.create_operation(
-        "llvm.intr.lifetime.end", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("size", size),]
+
+    return IR.create_operation(
+        "llvm.intr.lifetime.end",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2643,16 +3520,20 @@ end
 """
 function intr_lifetime_start(ptr::Value; size, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, ]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("size", size), ]
-    
-    IR.create_operation(
-        "llvm.intr.lifetime.start", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("size", size),]
+
+    return IR.create_operation(
+        "llvm.intr.lifetime.start",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2661,17 +3542,21 @@ end
 
 """
 function intr_llrint(val::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.llrint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.llrint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2680,17 +3565,21 @@ end
 
 """
 function intr_llround(val::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.llround", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.llround",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2698,20 +3587,30 @@ end
 `intr_log2`
 
 """
-function intr_log2(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_log2(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.log2", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.log2",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2719,20 +3618,30 @@ end
 `intr_log10`
 
 """
-function intr_log10(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_log10(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.log10", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.log10",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2740,20 +3649,30 @@ end
 `intr_log`
 
 """
-function intr_log(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_log(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.log", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.log",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2762,17 +3681,21 @@ end
 
 """
 function intr_lrint(val::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.lrint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.lrint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2781,17 +3704,21 @@ end
 
 """
 function intr_lround(val::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.lround", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.lround",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2799,18 +3726,29 @@ end
 `intr_masked_load`
 
 """
-function intr_masked_load(data::Value, mask::Value, pass_thru::Vector{Value}; res::IR.Type, alignment, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[data, mask, pass_thru..., ]
+function intr_masked_load(
+    data::Value,
+    mask::Value,
+    pass_thru::Vector{Value};
+    res::IR.Type,
+    alignment,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[data, mask, pass_thru...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("alignment", alignment), ]
-    
-    IR.create_operation(
-        "llvm.intr.masked.load", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("alignment", alignment),]
+
+    return IR.create_operation(
+        "llvm.intr.masked.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2818,18 +3756,24 @@ end
 `intr_masked_store`
 
 """
-function intr_masked_store(value::Value, data::Value, mask::Value; alignment, location=Location())
+function intr_masked_store(
+    value::Value, data::Value, mask::Value; alignment, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, data, mask, ]
+    operands = Value[value, data, mask]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("alignment", alignment), ]
-    
-    IR.create_operation(
-        "llvm.intr.masked.store", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("alignment", alignment),]
+
+    return IR.create_operation(
+        "llvm.intr.masked.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2837,18 +3781,28 @@ end
 `intr_matrix_column_major_load`
 
 """
-function intr_matrix_column_major_load(data::Value, stride::Value; res::IR.Type, isVolatile, rows, columns, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[data, stride, ]
+function intr_matrix_column_major_load(
+    data::Value, stride::Value; res::IR.Type, isVolatile, rows, columns, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[data, stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile), NamedAttribute("rows", rows), NamedAttribute("columns", columns), ]
-    
-    IR.create_operation(
-        "llvm.intr.matrix.column.major.load", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("isVolatile", isVolatile),
+        NamedAttribute("rows", rows),
+        NamedAttribute("columns", columns),
+    ]
+
+    return IR.create_operation(
+        "llvm.intr.matrix.column.major.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2856,18 +3810,34 @@ end
 `intr_matrix_column_major_store`
 
 """
-function intr_matrix_column_major_store(matrix::Value, data::Value, stride::Value; isVolatile, rows, columns, location=Location())
+function intr_matrix_column_major_store(
+    matrix::Value,
+    data::Value,
+    stride::Value;
+    isVolatile,
+    rows,
+    columns,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[matrix, data, stride, ]
+    operands = Value[matrix, data, stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile), NamedAttribute("rows", rows), NamedAttribute("columns", columns), ]
-    
-    IR.create_operation(
-        "llvm.intr.matrix.column.major.store", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("isVolatile", isVolatile),
+        NamedAttribute("rows", rows),
+        NamedAttribute("columns", columns),
+    ]
+
+    return IR.create_operation(
+        "llvm.intr.matrix.column.major.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2875,18 +3845,34 @@ end
 `intr_matrix_multiply`
 
 """
-function intr_matrix_multiply(lhs::Value, rhs::Value; res::IR.Type, lhs_rows, lhs_columns, rhs_columns, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, ]
+function intr_matrix_multiply(
+    lhs::Value,
+    rhs::Value;
+    res::IR.Type,
+    lhs_rows,
+    lhs_columns,
+    rhs_columns,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("lhs_rows", lhs_rows), NamedAttribute("lhs_columns", lhs_columns), NamedAttribute("rhs_columns", rhs_columns), ]
-    
-    IR.create_operation(
-        "llvm.intr.matrix.multiply", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("lhs_rows", lhs_rows),
+        NamedAttribute("lhs_columns", lhs_columns),
+        NamedAttribute("rhs_columns", rhs_columns),
+    ]
+
+    return IR.create_operation(
+        "llvm.intr.matrix.multiply",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2894,18 +3880,26 @@ end
 `intr_matrix_transpose`
 
 """
-function intr_matrix_transpose(matrix::Value; res::IR.Type, rows, columns, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[matrix, ]
+function intr_matrix_transpose(
+    matrix::Value; res::IR.Type, rows, columns, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[matrix,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("rows", rows), NamedAttribute("columns", columns), ]
-    
-    IR.create_operation(
-        "llvm.intr.matrix.transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("rows", rows), NamedAttribute("columns", columns)
+    ]
+
+    return IR.create_operation(
+        "llvm.intr.matrix.transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2913,20 +3907,31 @@ end
 `intr_maxnum`
 
 """
-function intr_maxnum(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_maxnum(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.maxnum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.maxnum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2934,20 +3939,31 @@ end
 `intr_maximum`
 
 """
-function intr_maximum(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_maximum(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.maximum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.maximum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2955,22 +3971,41 @@ end
 `intr_memcpy_inline`
 
 """
-function intr_memcpy_inline(dst::Value, src::Value; len, isVolatile, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function intr_memcpy_inline(
+    dst::Value,
+    src::Value;
+    len,
+    isVolatile,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dst, src, ]
+    operands = Value[dst, src]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("len", len), NamedAttribute("isVolatile", isVolatile), ]
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    attributes = NamedAttribute[
+        NamedAttribute("len", len), NamedAttribute("isVolatile", isVolatile)
+    ]
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.intr.memcpy.inline", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.memcpy.inline",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2978,22 +4013,39 @@ end
 `intr_memcpy`
 
 """
-function intr_memcpy(dst::Value, src::Value, len::Value; isVolatile, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function intr_memcpy(
+    dst::Value,
+    src::Value,
+    len::Value;
+    isVolatile,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dst, src, len, ]
+    operands = Value[dst, src, len]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile), ]
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile),]
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.intr.memcpy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.memcpy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3001,22 +4053,39 @@ end
 `intr_memmove`
 
 """
-function intr_memmove(dst::Value, src::Value, len::Value; isVolatile, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function intr_memmove(
+    dst::Value,
+    src::Value,
+    len::Value;
+    isVolatile,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dst, src, len, ]
+    operands = Value[dst, src, len]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile), ]
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile),]
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.intr.memmove", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.memmove",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3024,22 +4093,39 @@ end
 `intr_memset`
 
 """
-function intr_memset(dst::Value, val::Value, len::Value; isVolatile, access_groups=nothing, alias_scopes=nothing, noalias_scopes=nothing, tbaa=nothing, location=Location())
+function intr_memset(
+    dst::Value,
+    val::Value,
+    len::Value;
+    isVolatile,
+    access_groups=nothing,
+    alias_scopes=nothing,
+    noalias_scopes=nothing,
+    tbaa=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dst, val, len, ]
+    operands = Value[dst, val, len]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile), ]
-    !isnothing(access_groups) && push!(attributes, NamedAttribute("access_groups", access_groups))
-    !isnothing(alias_scopes) && push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
-    !isnothing(noalias_scopes) && push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
+    attributes = NamedAttribute[NamedAttribute("isVolatile", isVolatile),]
+    !isnothing(access_groups) &&
+        push!(attributes, NamedAttribute("access_groups", access_groups))
+    !isnothing(alias_scopes) &&
+        push!(attributes, NamedAttribute("alias_scopes", alias_scopes))
+    !isnothing(noalias_scopes) &&
+        push!(attributes, NamedAttribute("noalias_scopes", noalias_scopes))
     !isnothing(tbaa) && push!(attributes, NamedAttribute("tbaa", tbaa))
-    
-    IR.create_operation(
-        "llvm.intr.memset", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.memset",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3047,20 +4133,31 @@ end
 `intr_minnum`
 
 """
-function intr_minnum(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_minnum(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.minnum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.minnum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3068,20 +4165,31 @@ end
 `intr_minimum`
 
 """
-function intr_minimum(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_minimum(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.minimum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.minimum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3089,20 +4197,30 @@ end
 `intr_nearbyint`
 
 """
-function intr_nearbyint(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_nearbyint(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.nearbyint", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.nearbyint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3115,13 +4233,17 @@ function intr_experimental_noalias_scope_decl(; scope, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("scope", scope), ]
-    
-    IR.create_operation(
-        "llvm.intr.experimental.noalias.scope.decl", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("scope", scope),]
+
+    return IR.create_operation(
+        "llvm.intr.experimental.noalias.scope.decl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3129,19 +4251,26 @@ end
 `intr_powi`
 
 """
-function intr_powi(val::Value, power::Value; res::IR.Type, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, power, ]
+function intr_powi(
+    val::Value, power::Value; res::IR.Type, fastmathFlags=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[val, power]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.powi", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.powi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3149,20 +4278,31 @@ end
 `intr_pow`
 
 """
-function intr_pow(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_pow(
+    a::Value,
+    b::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.pow", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.pow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3172,16 +4312,24 @@ end
 """
 function intr_prefetch(addr::Value; rw, hint, cache, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("rw", rw), NamedAttribute("hint", hint), NamedAttribute("cache", cache), ]
-    
-    IR.create_operation(
-        "llvm.intr.prefetch", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("rw", rw),
+        NamedAttribute("hint", hint),
+        NamedAttribute("cache", cache),
+    ]
+
+    return IR.create_operation(
+        "llvm.intr.prefetch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3189,19 +4337,31 @@ end
 `intr_ptr_annotation`
 
 """
-function intr_ptr_annotation(ptr::Value, annotation::Value, fileName::Value, line::Value, attr::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_ptr_annotation(
+    ptr::Value,
+    annotation::Value,
+    fileName::Value,
+    line::Value,
+    attr::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, annotation, fileName, line, attr, ]
+    operands = Value[ptr, annotation, fileName, line, attr]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.ptr.annotation", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ptr.annotation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3209,20 +4369,30 @@ end
 `intr_rint`
 
 """
-function intr_rint(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_rint(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.rint", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.rint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3230,20 +4400,30 @@ end
 `intr_roundeven`
 
 """
-function intr_roundeven(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_roundeven(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.roundeven", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.roundeven",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3251,20 +4431,30 @@ end
 `intr_round`
 
 """
-function intr_round(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_round(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.round", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.round",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3272,19 +4462,25 @@ end
 `intr_sadd_sat`
 
 """
-function intr_sadd_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_sadd_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.sadd.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.sadd.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3292,18 +4488,24 @@ end
 `intr_sadd_with_overflow`
 
 """
-function intr_sadd_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_sadd_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.sadd.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.sadd.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3311,19 +4513,25 @@ end
 `intr_smax`
 
 """
-function intr_smax(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_smax(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.smax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.smax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3331,19 +4539,25 @@ end
 `intr_smin`
 
 """
-function intr_smin(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_smin(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.smin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.smin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3351,18 +4565,24 @@ end
 `intr_smul_with_overflow`
 
 """
-function intr_smul_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_smul_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.smul.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.smul.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3370,19 +4590,25 @@ end
 `intr_ssa_copy`
 
 """
-function intr_ssa_copy(operand::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_ssa_copy(
+    operand::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand, ]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.ssa.copy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ssa.copy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3390,19 +4616,25 @@ end
 `intr_sshl_sat`
 
 """
-function intr_sshl_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_sshl_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.sshl.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.sshl.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3410,19 +4642,25 @@ end
 `intr_ssub_sat`
 
 """
-function intr_ssub_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_ssub_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.ssub.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ssub.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3430,18 +4668,24 @@ end
 `intr_ssub_with_overflow`
 
 """
-function intr_ssub_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_ssub_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.ssub.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ssub.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3449,20 +4693,30 @@ end
 `intr_sin`
 
 """
-function intr_sin(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_sin(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.sin", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.sin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3470,20 +4724,30 @@ end
 `intr_sqrt`
 
 """
-function intr_sqrt(in::Value; res=nothing::Union{Nothing, IR.Type}, fastmathFlags=nothing, location=Location())
+function intr_sqrt(
+    in::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    fastmathFlags=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[in, ]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.sqrt", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.sqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3493,16 +4757,20 @@ end
 """
 function intr_stackrestore(ptr::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, ]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.stackrestore", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.stackrestore",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3511,17 +4779,21 @@ end
 
 """
 function intr_stacksave(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.stacksave", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.stacksave",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3530,17 +4802,21 @@ end
 
 """
 function intr_experimental_stepvector(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.experimental.stepvector", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.experimental.stepvector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3549,17 +4825,21 @@ end
 
 """
 function intr_threadlocal_address(global_::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[global_, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[global_,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.threadlocal.address", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.threadlocal.address",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3573,12 +4853,16 @@ function intr_trap(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.trap", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.trap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3586,19 +4870,25 @@ end
 `intr_uadd_sat`
 
 """
-function intr_uadd_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_uadd_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.uadd.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.uadd.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3606,18 +4896,24 @@ end
 `intr_uadd_with_overflow`
 
 """
-function intr_uadd_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_uadd_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.uadd.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.uadd.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3630,13 +4926,17 @@ function intr_ubsantrap(; failureKind, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("failureKind", failureKind), ]
-    
-    IR.create_operation(
-        "llvm.intr.ubsantrap", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("failureKind", failureKind),]
+
+    return IR.create_operation(
+        "llvm.intr.ubsantrap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3644,19 +4944,25 @@ end
 `intr_umax`
 
 """
-function intr_umax(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_umax(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.umax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.umax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3664,19 +4970,25 @@ end
 `intr_umin`
 
 """
-function intr_umin(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_umin(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.umin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.umin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3684,18 +4996,24 @@ end
 `intr_umul_with_overflow`
 
 """
-function intr_umul_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_umul_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.umul.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.umul.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3703,19 +5021,25 @@ end
 `intr_ushl_sat`
 
 """
-function intr_ushl_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_ushl_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.ushl.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.ushl.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3723,19 +5047,25 @@ end
 `intr_usub_sat`
 
 """
-function intr_usub_sat(a::Value, b::Value; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function intr_usub_sat(
+    a::Value, b::Value; res=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[a, b, ]
+    operands = Value[a, b]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.usub.sat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.usub.sat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -3743,18 +5073,24 @@ end
 `intr_usub_with_overflow`
 
 """
-function intr_usub_with_overflow(operand_0::Value, operand_1::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, ]
+function intr_usub_with_overflow(
+    operand_0::Value, operand_1::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.usub.with.overflow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.usub.with.overflow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3762,18 +5098,24 @@ end
 `intr_vp_ashr`
 
 """
-function intr_vp_ashr(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_ashr(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.ashr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.ashr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3781,18 +5123,24 @@ end
 `intr_vp_add`
 
 """
-function intr_vp_add(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_add(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3800,18 +5148,24 @@ end
 `intr_vp_and`
 
 """
-function intr_vp_and(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_and(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3819,18 +5173,24 @@ end
 `intr_vp_fadd`
 
 """
-function intr_vp_fadd(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_fadd(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fadd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3838,18 +5198,24 @@ end
 `intr_vp_fdiv`
 
 """
-function intr_vp_fdiv(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_fdiv(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fdiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3857,18 +5223,30 @@ end
 `intr_vp_fmuladd`
 
 """
-function intr_vp_fmuladd(op1::Value, op2::Value, op3::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[op1, op2, op3, mask, evl, ]
+function intr_vp_fmuladd(
+    op1::Value,
+    op2::Value,
+    op3::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[op1, op2, op3, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fmuladd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fmuladd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3876,18 +5254,24 @@ end
 `intr_vp_fmul`
 
 """
-function intr_vp_fmul(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_fmul(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3896,17 +5280,21 @@ end
 
 """
 function intr_vp_fneg(op::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[op, mask, evl, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[op, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fneg", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fneg",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3914,18 +5302,24 @@ end
 `intr_vp_fpext`
 
 """
-function intr_vp_fpext(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_fpext(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fpext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fpext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3933,18 +5327,24 @@ end
 `intr_vp_fptosi`
 
 """
-function intr_vp_fptosi(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_fptosi(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fptosi", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fptosi",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3952,18 +5352,24 @@ end
 `intr_vp_fptoui`
 
 """
-function intr_vp_fptoui(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_fptoui(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fptoui", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fptoui",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3971,18 +5377,24 @@ end
 `intr_vp_fptrunc`
 
 """
-function intr_vp_fptrunc(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_fptrunc(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fptrunc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fptrunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -3990,18 +5402,24 @@ end
 `intr_vp_frem`
 
 """
-function intr_vp_frem(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_frem(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.frem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.frem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4009,18 +5427,24 @@ end
 `intr_vp_fsub`
 
 """
-function intr_vp_fsub(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_fsub(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fsub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fsub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4028,18 +5452,30 @@ end
 `intr_vp_fma`
 
 """
-function intr_vp_fma(op1::Value, op2::Value, op3::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[op1, op2, op3, mask, evl, ]
+function intr_vp_fma(
+    op1::Value,
+    op2::Value,
+    op3::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[op1, op2, op3, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.fma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.fma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4047,18 +5483,24 @@ end
 `intr_vp_inttoptr`
 
 """
-function intr_vp_inttoptr(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_inttoptr(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.inttoptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.inttoptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4066,18 +5508,24 @@ end
 `intr_vp_lshr`
 
 """
-function intr_vp_lshr(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_lshr(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.lshr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.lshr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4085,18 +5533,24 @@ end
 `intr_vp_load`
 
 """
-function intr_vp_load(ptr::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptr, mask, evl, ]
+function intr_vp_load(
+    ptr::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptr, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4104,18 +5558,29 @@ end
 `intr_vp_merge`
 
 """
-function intr_vp_merge(cond::Value, true_val::Value, false_val::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[cond, true_val, false_val, evl, ]
+function intr_vp_merge(
+    cond::Value,
+    true_val::Value,
+    false_val::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[cond, true_val, false_val, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.merge", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.merge",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4123,18 +5588,24 @@ end
 `intr_vp_mul`
 
 """
-function intr_vp_mul(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_mul(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4142,18 +5613,24 @@ end
 `intr_vp_or`
 
 """
-function intr_vp_or(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_or(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4161,18 +5638,24 @@ end
 `intr_vp_ptrtoint`
 
 """
-function intr_vp_ptrtoint(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_ptrtoint(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.ptrtoint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.ptrtoint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4180,18 +5663,29 @@ end
 `intr_vp_reduce_add`
 
 """
-function intr_vp_reduce_add(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_add(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4199,18 +5693,29 @@ end
 `intr_vp_reduce_and`
 
 """
-function intr_vp_reduce_and(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_and(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4218,18 +5723,29 @@ end
 `intr_vp_reduce_fadd`
 
 """
-function intr_vp_reduce_fadd(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_fadd(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.fadd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4237,18 +5753,29 @@ end
 `intr_vp_reduce_fmax`
 
 """
-function intr_vp_reduce_fmax(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_fmax(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.fmax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.fmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4256,18 +5783,29 @@ end
 `intr_vp_reduce_fmin`
 
 """
-function intr_vp_reduce_fmin(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_fmin(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.fmin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.fmin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4275,18 +5813,29 @@ end
 `intr_vp_reduce_fmul`
 
 """
-function intr_vp_reduce_fmul(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_fmul(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.fmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.fmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4294,18 +5843,29 @@ end
 `intr_vp_reduce_mul`
 
 """
-function intr_vp_reduce_mul(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_mul(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4313,18 +5873,29 @@ end
 `intr_vp_reduce_or`
 
 """
-function intr_vp_reduce_or(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_or(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4332,18 +5903,29 @@ end
 `intr_vp_reduce_smax`
 
 """
-function intr_vp_reduce_smax(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_smax(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.smax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.smax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4351,18 +5933,29 @@ end
 `intr_vp_reduce_smin`
 
 """
-function intr_vp_reduce_smin(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_smin(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.smin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.smin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4370,18 +5963,29 @@ end
 `intr_vp_reduce_umax`
 
 """
-function intr_vp_reduce_umax(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_umax(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.umax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.umax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4389,18 +5993,29 @@ end
 `intr_vp_reduce_umin`
 
 """
-function intr_vp_reduce_umin(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_umin(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.umin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.umin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4408,18 +6023,29 @@ end
 `intr_vp_reduce_xor`
 
 """
-function intr_vp_reduce_xor(satrt_value::Value, val::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[satrt_value, val, mask, evl, ]
+function intr_vp_reduce_xor(
+    satrt_value::Value,
+    val::Value,
+    mask::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[satrt_value, val, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.reduce.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.reduce.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4427,18 +6053,24 @@ end
 `intr_vp_sdiv`
 
 """
-function intr_vp_sdiv(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_sdiv(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.sdiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.sdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4446,18 +6078,24 @@ end
 `intr_vp_sext`
 
 """
-function intr_vp_sext(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_sext(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.sext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.sext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4465,18 +6103,24 @@ end
 `intr_vp_sitofp`
 
 """
-function intr_vp_sitofp(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_sitofp(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.sitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.sitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4484,18 +6128,24 @@ end
 `intr_vp_srem`
 
 """
-function intr_vp_srem(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_srem(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.srem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.srem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4503,18 +6153,29 @@ end
 `intr_vp_select`
 
 """
-function intr_vp_select(cond::Value, true_val::Value, false_val::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[cond, true_val, false_val, evl, ]
+function intr_vp_select(
+    cond::Value,
+    true_val::Value,
+    false_val::Value,
+    evl::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[cond, true_val, false_val, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.select", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4522,18 +6183,24 @@ end
 `intr_vp_shl`
 
 """
-function intr_vp_shl(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_shl(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.shl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.shl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4543,16 +6210,20 @@ end
 """
 function intr_vp_store(val::Value, ptr::Value, mask::Value, evl::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[val, ptr, mask, evl, ]
+    operands = Value[val, ptr, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4560,18 +6231,24 @@ end
 `intr_experimental_vp_strided_load`
 
 """
-function intr_experimental_vp_strided_load(ptr::Value, stride::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptr, stride, mask, evl, ]
+function intr_experimental_vp_strided_load(
+    ptr::Value, stride::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptr, stride, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.experimental.vp.strided.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.experimental.vp.strided.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4579,18 +6256,24 @@ end
 `intr_experimental_vp_strided_store`
 
 """
-function intr_experimental_vp_strided_store(val::Value, ptr::Value, stride::Value, mask::Value, evl::Value; location=Location())
+function intr_experimental_vp_strided_store(
+    val::Value, ptr::Value, stride::Value, mask::Value, evl::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[val, ptr, stride, mask, evl, ]
+    operands = Value[val, ptr, stride, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.experimental.vp.strided.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.experimental.vp.strided.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4598,18 +6281,24 @@ end
 `intr_vp_sub`
 
 """
-function intr_vp_sub(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_sub(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4617,18 +6306,24 @@ end
 `intr_vp_trunc`
 
 """
-function intr_vp_trunc(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_trunc(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.trunc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.trunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4636,18 +6331,24 @@ end
 `intr_vp_udiv`
 
 """
-function intr_vp_udiv(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_udiv(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.udiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.udiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4655,18 +6356,24 @@ end
 `intr_vp_uitofp`
 
 """
-function intr_vp_uitofp(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_uitofp(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.uitofp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.uitofp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4674,18 +6381,24 @@ end
 `intr_vp_urem`
 
 """
-function intr_vp_urem(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_urem(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.urem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.urem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4693,18 +6406,24 @@ end
 `intr_vp_xor`
 
 """
-function intr_vp_xor(lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, mask, evl, ]
+function intr_vp_xor(
+    lhs::Value, rhs::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4712,18 +6431,24 @@ end
 `intr_vp_zext`
 
 """
-function intr_vp_zext(src::Value, mask::Value, evl::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[src, mask, evl, ]
+function intr_vp_zext(
+    src::Value, mask::Value, evl::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[src, mask, evl]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vp.zext", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vp.zext",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4733,16 +6458,20 @@ end
 """
 function intr_vacopy(dest_list::Value, src_list::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[dest_list, src_list, ]
+    operands = Value[dest_list, src_list]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vacopy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vacopy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4752,16 +6481,20 @@ end
 """
 function intr_vaend(arg_list::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[arg_list, ]
+    operands = Value[arg_list,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vaend", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vaend",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4771,16 +6504,20 @@ end
 """
 function intr_vastart(arg_list::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[arg_list, ]
+    operands = Value[arg_list,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vastart", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vastart",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4788,18 +6525,29 @@ end
 `intr_var_annotation`
 
 """
-function intr_var_annotation(val::Value, annotation::Value, fileName::Value, line::Value, attr::Value; location=Location())
+function intr_var_annotation(
+    val::Value,
+    annotation::Value,
+    fileName::Value,
+    line::Value,
+    attr::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[val, annotation, fileName, line, attr, ]
+    operands = Value[val, annotation, fileName, line, attr]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.var.annotation", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.var.annotation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4807,18 +6555,24 @@ end
 `intr_masked_compressstore`
 
 """
-function intr_masked_compressstore(operand_0::Value, operand_1::Value, operand_2::Value; location=Location())
+function intr_masked_compressstore(
+    operand_0::Value, operand_1::Value, operand_2::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, ]
+    operands = Value[operand_0, operand_1, operand_2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.masked.compressstore", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.masked.compressstore",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4826,18 +6580,24 @@ end
 `intr_masked_expandload`
 
 """
-function intr_masked_expandload(operand_0::Value, operand_1::Value, operand_2::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operand_0, operand_1, operand_2, ]
+function intr_masked_expandload(
+    operand_0::Value, operand_1::Value, operand_2::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operand_0, operand_1, operand_2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.masked.expandload", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.masked.expandload",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4845,18 +6605,29 @@ end
 `intr_masked_gather`
 
 """
-function intr_masked_gather(ptrs::Value, mask::Value, pass_thru::Vector{Value}; res::IR.Type, alignment, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptrs, mask, pass_thru..., ]
+function intr_masked_gather(
+    ptrs::Value,
+    mask::Value,
+    pass_thru::Vector{Value};
+    res::IR.Type,
+    alignment,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptrs, mask, pass_thru...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("alignment", alignment), ]
-    
-    IR.create_operation(
-        "llvm.intr.masked.gather", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("alignment", alignment),]
+
+    return IR.create_operation(
+        "llvm.intr.masked.gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4864,18 +6635,24 @@ end
 `intr_masked_scatter`
 
 """
-function intr_masked_scatter(value::Value, ptrs::Value, mask::Value; alignment, location=Location())
+function intr_masked_scatter(
+    value::Value, ptrs::Value, mask::Value; alignment, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, ptrs, mask, ]
+    operands = Value[value, ptrs, mask]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("alignment", alignment), ]
-    
-    IR.create_operation(
-        "llvm.intr.masked.scatter", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("alignment", alignment),]
+
+    return IR.create_operation(
+        "llvm.intr.masked.scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4884,17 +6661,21 @@ end
 
 """
 function intr_vector_extract(srcvec::Value; res::IR.Type, pos, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[srcvec, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[srcvec,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pos", pos), ]
-    
-    IR.create_operation(
-        "llvm.intr.vector.extract", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("pos", pos),]
+
+    return IR.create_operation(
+        "llvm.intr.vector.extract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4902,19 +6683,29 @@ end
 `intr_vector_insert`
 
 """
-function intr_vector_insert(srcvec::Value, dstvec::Value; res=nothing::Union{Nothing, IR.Type}, pos, location=Location())
+function intr_vector_insert(
+    srcvec::Value,
+    dstvec::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    pos,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[srcvec, dstvec, ]
+    operands = Value[srcvec, dstvec]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pos", pos), ]
+    attributes = NamedAttribute[NamedAttribute("pos", pos),]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "llvm.intr.vector.insert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.insert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -4923,17 +6714,21 @@ end
 
 """
 function intr_vector_reduce_add(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4942,17 +6737,21 @@ end
 
 """
 function intr_vector_reduce_and(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4960,19 +6759,25 @@ end
 `intr_vector_reduce_fadd`
 
 """
-function intr_vector_reduce_fadd(start_value::Value, input::Value; res::IR.Type, reassoc=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[start_value, input, ]
+function intr_vector_reduce_fadd(
+    start_value::Value, input::Value; res::IR.Type, reassoc=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[start_value, input]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(reassoc) && push!(attributes, NamedAttribute("reassoc", reassoc))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fadd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -4980,19 +6785,26 @@ end
 `intr_vector_reduce_fmax`
 
 """
-function intr_vector_reduce_fmax(in::Value; res::IR.Type, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+function intr_vector_reduce_fmax(
+    in::Value; res::IR.Type, fastmathFlags=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fmax", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5000,19 +6812,26 @@ end
 `intr_vector_reduce_fmaximum`
 
 """
-function intr_vector_reduce_fmaximum(in::Value; res::IR.Type, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+function intr_vector_reduce_fmaximum(
+    in::Value; res::IR.Type, fastmathFlags=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fmaximum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fmaximum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5020,19 +6839,26 @@ end
 `intr_vector_reduce_fmin`
 
 """
-function intr_vector_reduce_fmin(in::Value; res::IR.Type, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+function intr_vector_reduce_fmin(
+    in::Value; res::IR.Type, fastmathFlags=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fmin", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fmin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5040,19 +6866,26 @@ end
 `intr_vector_reduce_fminimum`
 
 """
-function intr_vector_reduce_fminimum(in::Value; res::IR.Type, fastmathFlags=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+function intr_vector_reduce_fminimum(
+    in::Value; res::IR.Type, fastmathFlags=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(fastmathFlags) && push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fminimum", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(fastmathFlags) &&
+        push!(attributes, NamedAttribute("fastmathFlags", fastmathFlags))
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fminimum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5060,19 +6893,25 @@ end
 `intr_vector_reduce_fmul`
 
 """
-function intr_vector_reduce_fmul(start_value::Value, input::Value; res::IR.Type, reassoc=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[start_value, input, ]
+function intr_vector_reduce_fmul(
+    start_value::Value, input::Value; res::IR.Type, reassoc=nothing, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[start_value, input]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(reassoc) && push!(attributes, NamedAttribute("reassoc", reassoc))
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.fmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.fmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5081,17 +6920,21 @@ end
 
 """
 function intr_vector_reduce_mul(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5100,17 +6943,21 @@ end
 
 """
 function intr_vector_reduce_or(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5119,17 +6966,21 @@ end
 
 """
 function intr_vector_reduce_smax(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.smax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.smax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5138,17 +6989,21 @@ end
 
 """
 function intr_vector_reduce_smin(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.smin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.smin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5157,17 +7012,21 @@ end
 
 """
 function intr_vector_reduce_umax(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.umax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.umax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5176,17 +7035,21 @@ end
 
 """
 function intr_vector_reduce_umin(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.umin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.umin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5195,17 +7058,21 @@ end
 
 """
 function intr_vector_reduce_xor(in::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[in, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[in,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vector.reduce.xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vector.reduce.xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -5214,17 +7081,21 @@ end
 
 """
 function intr_vscale(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "llvm.intr.vscale", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "llvm.intr.vscale",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # llvm

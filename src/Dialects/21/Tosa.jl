@@ -1,6 +1,7 @@
 module tosa
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -15,17 +16,21 @@ Elementwise absolute value operation.
 ```
 """
 function abs(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.abs", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.abs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -46,17 +51,21 @@ as necessary. Rank of input tensors must match.
 ```
 """
 function add(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -70,18 +79,29 @@ The commonplace implementation is to use i64 operations to avoid integer
 overflow with target specific implementations can use native operations to
 avoid wider than necessary types.
 """
-function apply_scale(value::Value, multiplier::Value, shift::Value; output::IR.Type, rounding_mode, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[value, multiplier, shift, ]
+function apply_scale(
+    value::Value,
+    multiplier::Value,
+    shift::Value;
+    output::IR.Type,
+    rounding_mode,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[value, multiplier, shift]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("rounding_mode", rounding_mode), ]
-    
-    IR.create_operation(
-        "tosa.apply_scale", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("rounding_mode", rounding_mode),]
+
+    return IR.create_operation(
+        "tosa.apply_scale",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -93,18 +113,22 @@ input tensor. If multiple locations have equal values, returns the first
 match along the search axis.
 """
 function argmax(input::Value; output::IR.Type, axis, nan_mode=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.argmax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.argmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -115,18 +139,24 @@ Elementwise arithmetic right shift of input1 by the amount specified in
 input2. Axis of size 1 will be broadcast, as necessary. Rank of input tensors
 must match.
 """
-function arithmetic_right_shift(input1::Value, input2::Value; output::IR.Type, round, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+function arithmetic_right_shift(
+    input1::Value, input2::Value; output::IR.Type, round, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("round", round), ]
-    
-    IR.create_operation(
-        "tosa.arithmetic_right_shift", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("round", round),]
+
+    return IR.create_operation(
+        "tosa.arithmetic_right_shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -139,18 +169,37 @@ the mean value being placed in the output tensor. When calculating the
 average, only the number of valid input tensor values, but not padding, are
 used to calculate the divisor.
 """
-function avg_pool2d(input::Value, input_zp::Value, output_zp::Value; output::IR.Type, kernel, stride, pad, acc_type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, input_zp, output_zp, ]
+function avg_pool2d(
+    input::Value,
+    input_zp::Value,
+    output_zp::Value;
+    output::IR.Type,
+    kernel,
+    stride,
+    pad,
+    acc_type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, input_zp, output_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kernel", kernel), NamedAttribute("stride", stride), NamedAttribute("pad", pad), NamedAttribute("acc_type", acc_type), ]
-    
-    IR.create_operation(
-        "tosa.avg_pool2d", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("kernel", kernel),
+        NamedAttribute("stride", stride),
+        NamedAttribute("pad", pad),
+        NamedAttribute("acc_type", acc_type),
+    ]
+
+    return IR.create_operation(
+        "tosa.avg_pool2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -161,17 +210,21 @@ Elementwise bitwise AND of input1 and input2. Axis of size 1
 will be broadcast as necessary. Rank of input tensors must match.
 """
 function bitwise_and(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.bitwise_and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.bitwise_and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -181,17 +234,21 @@ end
 Elementwise bitwise NOT of input tensor.
 """
 function bitwise_not(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.bitwise_not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.bitwise_not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -202,17 +259,21 @@ Elementwise bitwise OR of input1 and input2. Axis of size 1 will be
 broadcast as necessary. Rank of input tensors must match.
 """
 function bitwise_or(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.bitwise_or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.bitwise_or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -223,17 +284,21 @@ Elementwise bitwise XOR of input1 and input2. Axis of size 1 will be
 broadcast as necessary. Rank of input tensors must match.
 """
 function bitwise_xor(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.bitwise_xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.bitwise_xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -294,17 +359,21 @@ Casts a tensor from one data type to another.
 | fp8e5m2 to fp32          | fp8e5m2 | float32 |
 """
 function cast(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -314,17 +383,21 @@ end
 Elementwise ceiling operation.
 """
 function ceil(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.ceil", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.ceil",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -337,19 +410,27 @@ input type.
 No zero point subtraction is done to the values, thus to clamp to the zero
 point value, the zero point itself should be supplied as the minimum value.
 """
-function clamp(input::Value; output::IR.Type, min_val, max_val, nan_mode=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+function clamp(
+    input::Value; output::IR.Type, min_val, max_val, nan_mode=nothing, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("min_val", min_val), NamedAttribute("max_val", max_val), ]
+    attributes = NamedAttribute[
+        NamedAttribute("min_val", min_val), NamedAttribute("max_val", max_val)
+    ]
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.clamp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.clamp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -359,17 +440,21 @@ end
 Elementwise count leading zeros operation.
 """
 function clz(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.clz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.clz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -379,19 +464,25 @@ end
 Concatenate a list of tensors along a given axis.
 No data conversion happens during a concat operation.
 """
-function concat(input1::Vector{Value}; output=nothing::Union{Nothing, IR.Type}, axis, location=Location())
+function concat(
+    input1::Vector{Value}; output=nothing::Union{Nothing,IR.Type}, axis, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input1..., ]
+    operands = Value[input1...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.concat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.concat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -408,19 +499,23 @@ hold data in any of the supported data formats.
 %out = \"tosa.const\"() {values = dense<0> : tensor<2x3xi32>} : () -> tensor<2x3xi32>
 ```
 """
-function const_(; output=nothing::Union{Nothing, IR.Type}, values, location=Location())
+function const_(; output=nothing::Union{Nothing,IR.Type}, values, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("values", values), ]
+    attributes = NamedAttribute[NamedAttribute("values", values),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.const", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.const",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -437,17 +532,21 @@ A node containing a constant shape.
 ```
 """
 function const_shape(; output::IR.Type, values, location=Location())
-    op_ty_results = IR.Type[output, ]
+    op_ty_results = IR.Type[output,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("values", values), ]
-    
-    IR.create_operation(
-        "tosa.const_shape", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("values", values),]
+
+    return IR.create_operation(
+        "tosa.const_shape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -458,19 +557,41 @@ Performs a 2D convolution over the given tensor input, using the weight
 tensor. Implementations may choose to skip calculation of multiplies in
 the padding area.
 """
-function conv2d(input::Value, weight::Value, bias::Value, input_zp::Value, weight_zp::Value; output::IR.Type, pad, stride, dilation, acc_type, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, weight, bias, input_zp, weight_zp, ]
+function conv2d(
+    input::Value,
+    weight::Value,
+    bias::Value,
+    input_zp::Value,
+    weight_zp::Value;
+    output::IR.Type,
+    pad,
+    stride,
+    dilation,
+    acc_type,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, weight, bias, input_zp, weight_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pad", pad), NamedAttribute("stride", stride), NamedAttribute("dilation", dilation), NamedAttribute("acc_type", acc_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("pad", pad),
+        NamedAttribute("stride", stride),
+        NamedAttribute("dilation", dilation),
+        NamedAttribute("acc_type", acc_type),
+    ]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.conv2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.conv2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -480,19 +601,41 @@ end
 Performs a 3D convolution over the given input tensor. Implementations
 may choose to skip calculation of multiplies in the padding area.
 """
-function conv3d(input::Value, weight::Value, bias::Value, input_zp::Value, weight_zp::Value; output::IR.Type, pad, stride, dilation, acc_type, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, weight, bias, input_zp, weight_zp, ]
+function conv3d(
+    input::Value,
+    weight::Value,
+    bias::Value,
+    input_zp::Value,
+    weight_zp::Value;
+    output::IR.Type,
+    pad,
+    stride,
+    dilation,
+    acc_type,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, weight, bias, input_zp, weight_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pad", pad), NamedAttribute("stride", stride), NamedAttribute("dilation", dilation), NamedAttribute("acc_type", acc_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("pad", pad),
+        NamedAttribute("stride", stride),
+        NamedAttribute("dilation", dilation),
+        NamedAttribute("acc_type", acc_type),
+    ]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.conv3d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.conv3d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -502,17 +645,21 @@ end
 Elementwise cosine operation for values given in radians.
 """
 function cos(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.cos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.cos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -546,18 +693,33 @@ is backend specific.
        (tensor<10xi32>)
 ```
 """
-function custom(input_list::Vector{Value}; output_list::Vector{IR.Type}, operator_name, domain_name, implementation_attrs, location=Location())
-    op_ty_results = IR.Type[output_list..., ]
-    operands = Value[input_list..., ]
+function custom(
+    input_list::Vector{Value};
+    output_list::Vector{IR.Type},
+    operator_name,
+    domain_name,
+    implementation_attrs,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output_list...,]
+    operands = Value[input_list...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("operator_name", operator_name), NamedAttribute("domain_name", domain_name), NamedAttribute("implementation_attrs", implementation_attrs), ]
-    
-    IR.create_operation(
-        "tosa.custom", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("operator_name", operator_name),
+        NamedAttribute("domain_name", domain_name),
+        NamedAttribute("implementation_attrs", implementation_attrs),
+    ]
+
+    return IR.create_operation(
+        "tosa.custom",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -568,19 +730,41 @@ Performs 2D convolutions separately over each channel of the given tensor
 input, using the weight tensor. Implementations may choose to skip
 calculation of multiplies in the padding area.
 """
-function depthwise_conv2d(input::Value, weight::Value, bias::Value, input_zp::Value, weight_zp::Value; output::IR.Type, pad, stride, dilation, acc_type, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, weight, bias, input_zp, weight_zp, ]
+function depthwise_conv2d(
+    input::Value,
+    weight::Value,
+    bias::Value,
+    input_zp::Value,
+    weight_zp::Value;
+    output::IR.Type,
+    pad,
+    stride,
+    dilation,
+    acc_type,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, weight, bias, input_zp, weight_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pad", pad), NamedAttribute("stride", stride), NamedAttribute("dilation", dilation), NamedAttribute("acc_type", acc_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("pad", pad),
+        NamedAttribute("stride", stride),
+        NamedAttribute("dilation", dilation),
+        NamedAttribute("acc_type", acc_type),
+    ]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.depthwise_conv2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.depthwise_conv2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -589,19 +773,28 @@ end
 
 Elementwise comparison operation.
 """
-function equal(input1::Value, input2::Value; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function equal(
+    input1::Value,
+    input2::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[input1, input2, ]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.equal", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.equal",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -614,17 +807,21 @@ with the following definition. The ERF table has 513 entries each of
 16-bit precision and covering the input range -4.0 to +4.0 in steps of 1/64.
 """
 function erf(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.erf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.erf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -634,17 +831,21 @@ end
 Elementwise e to the x operation
 """
 function exp(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.exp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.exp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -663,19 +864,31 @@ applied on either the forward or inverse versions of the operation.
  %output_real, %output_imag = tosa.fft2d %input_real, %input_imag : (tensor<8x9xf32>, tensor<8x9xf32>) -> (tensor<8x9xf32>, tensor<8x9xf32>)
 ```
 """
-function fft2d(input_real::Value, input_imag::Value; output_real::IR.Type, output_imag::IR.Type, inverse, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output_real, output_imag, ]
-    operands = Value[input_real, input_imag, ]
+function fft2d(
+    input_real::Value,
+    input_imag::Value;
+    output_real::IR.Type,
+    output_imag::IR.Type,
+    inverse,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output_real, output_imag]
+    operands = Value[input_real, input_imag]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("inverse", inverse), ]
+    attributes = NamedAttribute[NamedAttribute("inverse", inverse),]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.fft2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.fft2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -685,17 +898,21 @@ end
 Elementwise floor operation.
 """
 function floor(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.floor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.floor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -708,17 +925,21 @@ of indices in each batch, K the range of each index and C the number data
 channels for each index.
 """
 function gather(values::Value, indices::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[values, indices, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[values, indices]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.gather", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -728,17 +949,21 @@ end
 Elementwise comparison operation.
 """
 function greater_equal(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.greater_equal", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.greater_equal",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -748,17 +973,21 @@ end
 Elementwise greater than comparison operation.
 """
 function greater(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.greater", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.greater",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -768,17 +997,21 @@ end
 Returns a tensor with the same shape, type, and contents as the input.
 """
 function identity(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.identity", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.identity",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -788,18 +1021,29 @@ end
 Evaluates a Boolean condition and then takes one of two distinct execution
 paths. This implements the semantic If-then-else structure.
 """
-function cond_if(condition::Value, input_list::Vector{Value}; output_list::Vector{IR.Type}, then_graph::Region, else_graph::Region, location=Location())
-    op_ty_results = IR.Type[output_list..., ]
-    operands = Value[condition, input_list..., ]
-    owned_regions = Region[then_graph, else_graph, ]
+function cond_if(
+    condition::Value,
+    input_list::Vector{Value};
+    output_list::Vector{IR.Type},
+    then_graph::Region,
+    else_graph::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output_list...,]
+    operands = Value[condition, input_list...]
+    owned_regions = Region[then_graph, else_graph]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.cond_if", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.cond_if",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -813,17 +1057,21 @@ non-scaled integers. Floating point divide should use RECIPROCAL and MUL.
 Quantized integer divide should use TABLE (for 1/x) and MUL.
 """
 function intdiv(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.intdiv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.intdiv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -833,17 +1081,21 @@ end
 Elementwise natural logarithm operation
 """
 function log(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.log", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.log",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -854,17 +1106,21 @@ Elementwise logical AND of input1 and input2. Axis of size 1 will be
 broadcast, as necessary. Rank of input tensors must match.
 """
 function logical_and(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -875,18 +1131,24 @@ Elementwise logical left-shift of input1 by the amount specified in input2.
 Axis of size 1 will be broadcast, as necessary.
 Rank of input tensors must match.
 """
-function logical_left_shift(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+function logical_left_shift(
+    input1::Value, input2::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_left_shift", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_left_shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -896,17 +1158,21 @@ end
 Elementwise logical NOT of input.
 """
 function logical_not(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -917,17 +1183,21 @@ Elementwise logical OR of input1 and input2. Axis of size 1 will be
 broadcast as necessary. Rank of input tensors must match.
 """
 function logical_or(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -938,18 +1208,24 @@ Elementwise logical right shift of input1 by the amount specified in input2.
 Axis of size 1 will be broadcast, as necessary. Rank of input tensors must
 match.
 """
-function logical_right_shift(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+function logical_right_shift(
+    input1::Value, input2::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_right_shift", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_right_shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -960,17 +1236,21 @@ Elementwise logical XOR of input1 and input2. Axis of size 1 will be
 broadcast as necessary. Rank of input tensors must match.
 """
 function logical_xor(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.logical_xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.logical_xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -979,18 +1259,24 @@ end
 
 Performs two dimensional matrix multiplications.
 """
-function matmul(a::Value, b::Value, a_zp::Value, b_zp::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[a, b, a_zp, b_zp, ]
+function matmul(
+    a::Value, b::Value, a_zp::Value, b_zp::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[a, b, a_zp, b_zp]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.matmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1002,19 +1288,35 @@ size given by <kernel size> is passed over the input tensor, with the
 maximum value being placed in the
 output tensor.
 """
-function max_pool2d(input::Value; output::IR.Type, kernel, stride, pad, nan_mode=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+function max_pool2d(
+    input::Value;
+    output::IR.Type,
+    kernel,
+    stride,
+    pad,
+    nan_mode=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kernel", kernel), NamedAttribute("stride", stride), NamedAttribute("pad", pad), ]
+    attributes = NamedAttribute[
+        NamedAttribute("kernel", kernel),
+        NamedAttribute("stride", stride),
+        NamedAttribute("pad", pad),
+    ]
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.max_pool2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.max_pool2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1024,19 +1326,25 @@ end
 Elementwise max of input1 and input2. Axis of size 1 will be broadcast, as
 necessary. Rank of input tensors must match.
 """
-function maximum(input1::Value, input2::Value; output::IR.Type, nan_mode=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+function maximum(
+    input1::Value, input2::Value; output::IR.Type, nan_mode=nothing, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.maximum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.maximum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1046,19 +1354,25 @@ end
 Elementwise minimum of input1 and input2. Axis of size 1
 will be broadcast, as necessary. Rank of input tensors must match.
 """
-function minimum(input1::Value, input2::Value; output::IR.Type, nan_mode=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+function minimum(
+    input1::Value, input2::Value; output::IR.Type, nan_mode=nothing, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.minimum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.minimum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1069,18 +1383,24 @@ Elementwise multiplication (Hadamard product) of input1 and input2.
 Axis of size 1 will be broadcast, as necessary. Rank of input tensors must
 match.
 """
-function mul(input1::Value, input2::Value, shift::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, shift, ]
+function mul(
+    input1::Value, input2::Value, shift::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2, shift]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1089,18 +1409,24 @@ end
 
 Elementwise negation operation.
 """
-function negate(input1::Value, input1_zp::Value, output_zp::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input1_zp, output_zp, ]
+function negate(
+    input1::Value, input1_zp::Value, output_zp::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input1_zp, output_zp]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.negate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.negate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1127,18 +1453,24 @@ Example 2:
 tosa.pad %arg0, %padding, %pad_const : (tensor<1x2xf32>, !tosa.shape<4>, tensor<1xf32>)  -> (tensor<?x9xf32>)
 ```
 """
-function pad(input1::Value, padding::Value, pad_const::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, padding, pad_const, ]
+function pad(
+    input1::Value, padding::Value, pad_const::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, padding, pad_const]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.pad", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.pad",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1150,17 +1482,21 @@ Axis of size 1 will be broadcast, as necessary. Rank of input tensors must
 match.
 """
 function pow(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.pow", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.pow",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1182,19 +1518,29 @@ zero.
  %ouput_real, %output_imag = tosa.rfft2d %input_real : (tensor<8x16xf32>) -> (tensor<8x9xf32>, tensor<8x9xf32>)
 ```
 """
-function rfft2d(input_real::Value; output_real::IR.Type, output_imag::IR.Type, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output_real, output_imag, ]
-    operands = Value[input_real, ]
+function rfft2d(
+    input_real::Value;
+    output_real::IR.Type,
+    output_imag::IR.Type,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output_real, output_imag]
+    operands = Value[input_real,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.rfft2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.rfft2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1205,17 +1551,21 @@ Elementwise reciprocal operation. For integer operation, a TABLE should be
 used with the appropriate ranges.
 """
 function reciprocal(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.reciprocal", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reciprocal",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1224,19 +1574,25 @@ end
 
 Reduce a tensor along the given axis with a logical AND operation.
 """
-function reduce_all(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, location=Location())
+function reduce_all(
+    input::Value; output=nothing::Union{Nothing,IR.Type}, axis, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.reduce_all", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_all",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1245,19 +1601,25 @@ end
 
 Reduce a tensor along the given axis with a logical OR operation.
 """
-function reduce_any(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, location=Location())
+function reduce_any(
+    input::Value; output=nothing::Union{Nothing,IR.Type}, axis, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.reduce_any", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_any",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1266,20 +1628,30 @@ end
 
 Reduce a tensor along the given axis with a maximum operation.
 """
-function reduce_max(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, nan_mode=nothing, location=Location())
+function reduce_max(
+    input::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    axis,
+    nan_mode=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.reduce_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1288,20 +1660,30 @@ end
 
 Reduce a tensor along the given axis with a minimum operation.
 """
-function reduce_min(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, nan_mode=nothing, location=Location())
+function reduce_min(
+    input::Value;
+    output=nothing::Union{Nothing,IR.Type},
+    axis,
+    nan_mode=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
     !isnothing(nan_mode) && push!(attributes, NamedAttribute("nan_mode", nan_mode))
-    
-    IR.create_operation(
-        "tosa.reduce_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1310,19 +1692,25 @@ end
 
 Reduce a tensor along the given axis by computing the product of the axis.
 """
-function reduce_product(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, location=Location())
+function reduce_product(
+    input::Value; output=nothing::Union{Nothing,IR.Type}, axis, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.reduce_product", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_product",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1331,19 +1719,25 @@ end
 
 Reduce a tensor along the given axis by computing the sum of the axis.
 """
-function reduce_sum(input::Value; output=nothing::Union{Nothing, IR.Type}, axis, location=Location())
+function reduce_sum(
+    input::Value; output=nothing::Union{Nothing,IR.Type}, axis, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input, ]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.reduce_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reduce_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1383,18 +1777,41 @@ Supported rescalings:
 | unsigned 8 to signed 8 | uint8 | int8   |  true          |  false          |
 | signed 8 to unsigned 8 | int8  | uint8  |  false         |  true           |
 """
-function rescale(input::Value, multiplier::Value, shift::Value, input_zp::Value, output_zp::Value; output::IR.Type, scale32, rounding_mode, per_channel, input_unsigned, output_unsigned, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, multiplier, shift, input_zp, output_zp, ]
+function rescale(
+    input::Value,
+    multiplier::Value,
+    shift::Value,
+    input_zp::Value,
+    output_zp::Value;
+    output::IR.Type,
+    scale32,
+    rounding_mode,
+    per_channel,
+    input_unsigned,
+    output_unsigned,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, multiplier, shift, input_zp, output_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("scale32", scale32), NamedAttribute("rounding_mode", rounding_mode), NamedAttribute("per_channel", per_channel), NamedAttribute("input_unsigned", input_unsigned), NamedAttribute("output_unsigned", output_unsigned), ]
-    
-    IR.create_operation(
-        "tosa.rescale", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("scale32", scale32),
+        NamedAttribute("rounding_mode", rounding_mode),
+        NamedAttribute("per_channel", per_channel),
+        NamedAttribute("input_unsigned", input_unsigned),
+        NamedAttribute("output_unsigned", output_unsigned),
+    ]
+
+    return IR.create_operation(
+        "tosa.rescale",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1405,19 +1822,25 @@ Returns a tensor with the same type/values as the input, with a new shape
 specified by the shape argument. Reshape may operate on tensors of any rank.
 No data conversion happens during a reshape operation.
 """
-function reshape(input1::Value, shape::Value; output=nothing::Union{Nothing, IR.Type}, location=Location())
+function reshape(
+    input1::Value, shape::Value; output=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[input1, shape, ]
+    operands = Value[input1, shape]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(output) && push!(op_ty_results, output)
-    
-    IR.create_operation(
-        "tosa.reshape", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.reshape",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1449,18 +1872,30 @@ The limit MAX_SCALE is applied to each scale ratio after reduction of the
 ratio. Individual scale numerator and denominator values are allowed to be
 larger than MAX_SCALE.
 """
-function resize(input::Value, scale::Value, offset::Value, border::Value; output::IR.Type, mode, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, scale, offset, border, ]
+function resize(
+    input::Value,
+    scale::Value,
+    offset::Value,
+    border::Value;
+    output::IR.Type,
+    mode,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, scale, offset, border]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mode", mode), ]
-    
-    IR.create_operation(
-        "tosa.resize", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("mode", mode),]
+
+    return IR.create_operation(
+        "tosa.resize",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1472,17 +1907,21 @@ reversed along the given axis. No data conversion happens during a reverse
 operation.
 """
 function reverse(input1::Value; output::IR.Type, axis, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("axis", axis), ]
-    
-    IR.create_operation(
-        "tosa.reverse", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("axis", axis),]
+
+    return IR.create_operation(
+        "tosa.reverse",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1493,17 +1932,21 @@ Elementwise reciprocal square root operation. For integer operation, a TABLE
 should be used with the appropriate ranges.
 """
 function rsqrt(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.rsqrt", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.rsqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1519,18 +1962,24 @@ single SCATTER operation and so each output index occurs at most once. It
 follows that K >= W. In use cases that require multiple updates to the same
 output position, these must be decomposed into multiple SCATTER operations.
 """
-function scatter(values_in::Value, indices::Value, input::Value; values_out::IR.Type, location=Location())
-    op_ty_results = IR.Type[values_out, ]
-    operands = Value[values_in, indices, input, ]
+function scatter(
+    values_in::Value, indices::Value, input::Value; values_out::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[values_out,]
+    operands = Value[values_in, indices, input]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.scatter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1539,18 +1988,24 @@ end
 
 Elementwise select of the output based on a condition.
 """
-function select(input1::Value, input2::Value, input3::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, input3, ]
+function select(
+    input1::Value, input2::Value, input3::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2, input3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.select", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1566,17 +2021,21 @@ point of the input data. Eight or sixteen bit precision tables may be used
 based on the input tensor to the sigmoid function.
 """
 function sigmoid(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.sigmoid", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.sigmoid",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1586,17 +2045,21 @@ end
 Elementwise sine operation for values given in radians.
 """
 function sin(input1::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.sin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.sin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1607,18 +2070,24 @@ Extracts a slice of input1, beginning at the start coordinates,
 and extending for size elements in each direction.
 No data conversion happens during a slice operation.
 """
-function slice(input1::Value, start::Value, size::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, start, size, ]
+function slice(
+    input1::Value, start::Value, size::Value; output::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, start, size]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1629,17 +2098,21 @@ Elementwise subtraction of input1 and input2. Axis of size 1 will be
 broadcast as necessary. Rank of input tensors must match.
 """
 function sub(input1::Value, input2::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, input2, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, input2]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1662,17 +2135,21 @@ An int16_t to int16_t table lookup can be constructed in TOSA as follows:
   scale the output to int16_t range (or alternate scale as required)
 """
 function table(input1::Value, table::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, table, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, table]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.table", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.table",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1687,17 +2164,21 @@ point of the input data. Eight or sixteen bit precision tables may be used
 based on the input tensor to the tanh function.
 """
 function tanh(input::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.tanh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.tanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1707,17 +2188,21 @@ end
 Replicates input1 multiples times along each dimension.
 """
 function tile(input1::Value, multiples::Value; output::IR.Type, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, multiples, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1, multiples]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.tile", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.tile",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1728,19 +2213,39 @@ Performs a 2D transposed convolution over the given tensor input, using the
 weights tensor. Implementations may choose to skip calculation of multiplies
 by zero at fractional input positions.
 """
-function transpose_conv2d(input::Value, weight::Value, bias::Value, input_zp::Value, weight_zp::Value; output::IR.Type, out_pad, stride, acc_type, local_bound=nothing, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input, weight, bias, input_zp, weight_zp, ]
+function transpose_conv2d(
+    input::Value,
+    weight::Value,
+    bias::Value,
+    input_zp::Value,
+    weight_zp::Value;
+    output::IR.Type,
+    out_pad,
+    stride,
+    acc_type,
+    local_bound=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output,]
+    operands = Value[input, weight, bias, input_zp, weight_zp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("out_pad", out_pad), NamedAttribute("stride", stride), NamedAttribute("acc_type", acc_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("out_pad", out_pad),
+        NamedAttribute("stride", stride),
+        NamedAttribute("acc_type", acc_type),
+    ]
     !isnothing(local_bound) && push!(attributes, NamedAttribute("local_bound", local_bound))
-    
-    IR.create_operation(
-        "tosa.transpose_conv2d", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.transpose_conv2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1752,17 +2257,21 @@ argument. Each value in the perms list must be a valid dimension of the
 input tensor and may not be repeated.
 """
 function transpose(input1::Value; output::IR.Type, perms, location=Location())
-    op_ty_results = IR.Type[output, ]
-    operands = Value[input1, ]
+    op_ty_results = IR.Type[output,]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("perms", perms), ]
-    
-    IR.create_operation(
-        "tosa.transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("perms", perms),]
+
+    return IR.create_operation(
+        "tosa.transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1777,14 +2286,23 @@ function variable(; name, var_shape, type, initial_value=nothing, location=Locat
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), NamedAttribute("var_shape", var_shape), NamedAttribute("type", type), ]
-    !isnothing(initial_value) && push!(attributes, NamedAttribute("initial_value", initial_value))
-    
-    IR.create_operation(
-        "tosa.variable", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("name", name),
+        NamedAttribute("var_shape", var_shape),
+        NamedAttribute("type", type),
+    ]
+    !isnothing(initial_value) &&
+        push!(attributes, NamedAttribute("initial_value", initial_value))
+
+    return IR.create_operation(
+        "tosa.variable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1794,17 +2312,21 @@ end
 Reads the value from a pseudo-buffer resource holding a persistent mutable tensor.
 """
 function variable_read(; output1::IR.Type, name, location=Location())
-    op_ty_results = IR.Type[output1, ]
+    op_ty_results = IR.Type[output1,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
-    
-    IR.create_operation(
-        "tosa.variable_read", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("name", name),]
+
+    return IR.create_operation(
+        "tosa.variable_read",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1815,16 +2337,20 @@ Assigns a value to the pseudo-buffer resource holding a persistent mutable tenso
 """
 function variable_write(input1::Value; name, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[input1, ]
+    operands = Value[input1,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
-    
-    IR.create_operation(
-        "tosa.variable_write", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("name", name),]
+
+    return IR.create_operation(
+        "tosa.variable_write",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1836,18 +2362,28 @@ or exits the loop. This action is performed repeatedly after
 updating and re-evaluating the Boolean condition every iteration. This
 implements the semantic foreach or while iterative loop structure.
 """
-function while_loop(input_list::Vector{Value}; output_list::Vector{IR.Type}, cond_graph::Region, body_graph::Region, location=Location())
-    op_ty_results = IR.Type[output_list..., ]
-    operands = Value[input_list..., ]
-    owned_regions = Region[cond_graph, body_graph, ]
+function while_loop(
+    input_list::Vector{Value};
+    output_list::Vector{IR.Type},
+    cond_graph::Region,
+    body_graph::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[output_list...,]
+    operands = Value[input_list...,]
+    owned_regions = Region[cond_graph, body_graph]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.while_loop", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.while_loop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1860,16 +2396,20 @@ but produces no results of its own.
 """
 function yield(inputs::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[inputs..., ]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "tosa.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "tosa.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # tosa

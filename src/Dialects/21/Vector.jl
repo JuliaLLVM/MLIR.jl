@@ -1,6 +1,7 @@
 module vector
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -17,19 +18,23 @@ op can be used to calculate the step in vector-length agnostic (VLA) loops.
 Right now we only support one contiguous set of scalable dimensions, all of
 them grouped and scaled with the value returned by \'vscale\'.
 """
-function vscale(; res=nothing::Union{Nothing, IR.Type}, location=Location())
+function vscale(; res=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
-    
-    IR.create_operation(
-        "vector.vscale", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.vscale",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -58,17 +63,21 @@ equal.
 ```
 """
 function bitcast(source::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.bitcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.bitcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -107,17 +116,21 @@ any shaped vector with the same element type is always legal.
 ```
 """
 function broadcast(source::Value; vector::IR.Type, location=Location())
-    op_ty_results = IR.Type[vector, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[vector,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.broadcast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.broadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -162,18 +175,28 @@ vector.compressstore %base[%i, %j], %mask, %value
   : memref<?x?xf32>, vector<16xi1>, vector<16xf32>
 ```
 """
-function compressstore(base::Value, indices::Vector{Value}, mask::Value, valueToStore::Value; location=Location())
+function compressstore(
+    base::Value,
+    indices::Vector{Value},
+    mask::Value,
+    valueToStore::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, indices..., mask, valueToStore, ]
+    operands = Value[base, indices..., mask, valueToStore]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.compressstore", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.compressstore",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -212,17 +235,21 @@ print %1
 ```
 """
 function constant_mask(; result_0::IR.Type, mask_dim_sizes, location=Location())
-    op_ty_results = IR.Type[result_0, ]
+    op_ty_results = IR.Type[result_0,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mask_dim_sizes", mask_dim_sizes), ]
-    
-    IR.create_operation(
-        "vector.constant_mask", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("mask_dim_sizes", mask_dim_sizes),]
+
+    return IR.create_operation(
+        "vector.constant_mask",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -338,19 +365,35 @@ attribute can take the values `add`/`mul`/`minsi`/`minui`/`maxsi`/`maxui`
   : vector<10xf32>, vector<10xf32> into f32
 ```
 """
-function contract(lhs::Value, rhs::Value, acc::Value; result_0::IR.Type, indexing_maps, iterator_types, kind=nothing, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, acc, ]
+function contract(
+    lhs::Value,
+    rhs::Value,
+    acc::Value;
+    result_0::IR.Type,
+    indexing_maps,
+    iterator_types,
+    kind=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs, acc]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("indexing_maps", indexing_maps), NamedAttribute("iterator_types", iterator_types), ]
+    attributes = NamedAttribute[
+        NamedAttribute("indexing_maps", indexing_maps),
+        NamedAttribute("iterator_types", iterator_types),
+    ]
     !isnothing(kind) && push!(attributes, NamedAttribute("kind", kind))
-    
-    IR.create_operation(
-        "vector.contract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.contract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -385,17 +428,21 @@ print %1
 ```
 """
 function create_mask(operands::Vector{Value}; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operands..., ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.create_mask", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.create_mask",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -430,20 +477,29 @@ The operation supports scalable vectors.
            : vector<2x4x[6]xf64> -> vector<2x4x[3]xf64>
 ```
 """
-function deinterleave(source::Value; res1=nothing::Union{Nothing, IR.Type}, res2=nothing::Union{Nothing, IR.Type}, location=Location())
+function deinterleave(
+    source::Value;
+    res1=nothing::Union{Nothing,IR.Type},
+    res2=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, ]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res1) && push!(op_ty_results, res1)
     !isnothing(res2) && push!(op_ty_results, res2)
-    
-    IR.create_operation(
-        "vector.deinterleave", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.deinterleave",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -488,18 +544,29 @@ Examples:
    : memref<?x?xf32>, vector<16xi1>, vector<16xf32> into vector<16xf32>
 ```
 """
-function expandload(base::Value, indices::Vector{Value}, mask::Value, pass_thru::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., mask, pass_thru, ]
+function expandload(
+    base::Value,
+    indices::Vector{Value},
+    mask::Value,
+    pass_thru::Value;
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices..., mask, pass_thru]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.expandload", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.expandload",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -527,20 +594,29 @@ https://llvm.org/docs/LangRef.html#extractelement-instruction
 %2 = vector.extractelement %z[]: vector<f32>
 ```
 """
-function extractelement(vector::Value, position=nothing::Union{Nothing, Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function extractelement(
+    vector::Value,
+    position=nothing::Union{Nothing,Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, ]
+    operands = Value[vector,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(position) && push!(operands, position)
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.extractelement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.extractelement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -566,19 +642,29 @@ specifies that the extracted element is poison.
 %6 = vector.extract %10[-1, %c]: f32 from vector<4x16xf32>
 ```
 """
-function extract(vector::Value, dynamic_position::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, static_position, location=Location())
+function extract(
+    vector::Value,
+    dynamic_position::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    static_position,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, dynamic_position..., ]
+    operands = Value[vector, dynamic_position...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_position", static_position), ]
+    attributes = NamedAttribute[NamedAttribute("static_position", static_position),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.extract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.extract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -609,18 +695,28 @@ attribute. The returned subvector contains the elements starting at offset
 
 TODO: Implement support for poison indices.
 """
-function extract_strided_slice(vector::Value; result_0::IR.Type, offsets, sizes, strides, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[vector, ]
+function extract_strided_slice(
+    vector::Value; result_0::IR.Type, offsets, sizes, strides, location=Location()
+)
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[vector,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("offsets", offsets), NamedAttribute("sizes", sizes), NamedAttribute("strides", strides), ]
-    
-    IR.create_operation(
-        "vector.extract_strided_slice", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("offsets", offsets),
+        NamedAttribute("sizes", sizes),
+        NamedAttribute("strides", strides),
+    ]
+
+    return IR.create_operation(
+        "vector.extract_strided_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -641,19 +737,29 @@ to the `llvm.fma.*` intrinsic.
 %3 = vector.fma %0, %1, %2: vector<8x16xf32>
 ```
 """
-function fma(lhs::Value, rhs::Value, acc::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function fma(
+    lhs::Value,
+    rhs::Value,
+    acc::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, acc, ]
+    operands = Value[lhs, rhs, acc]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.fma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.fma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -685,17 +791,23 @@ http://llvm.org/docs/LangRef.html#llvm-matrix-transpose-intrinsic
 ```
 """
 function flat_transpose(matrix::Value; res::IR.Type, rows, columns, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[matrix, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[matrix,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("rows", rows), NamedAttribute("columns", columns), ]
-    
-    IR.create_operation(
-        "vector.flat_transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("rows", rows), NamedAttribute("columns", columns)
+    ]
+
+    return IR.create_operation(
+        "vector.flat_transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -729,17 +841,21 @@ Examples:
 ```
 """
 function from_elements(elements::Vector{Value}; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[elements..., ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[elements...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.from_elements", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.from_elements",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -778,18 +894,30 @@ Examples:
    : memref<16x16xf32>, vector<16xi32>, vector<16xi1>, vector<16xf32> into vector<16xf32>
 ```
 """
-function gather(base::Value, indices::Vector{Value}, index_vec::Value, mask::Value, pass_thru::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., index_vec, mask, pass_thru, ]
+function gather(
+    base::Value,
+    indices::Vector{Value},
+    index_vec::Value,
+    mask::Value,
+    pass_thru::Value;
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices..., index_vec, mask, pass_thru]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.gather", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.gather",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -816,20 +944,30 @@ https://llvm.org/docs/LangRef.html#insertelement-instruction
 %2 = vector.insertelement %f, %z[]: vector<f32>
 ```
 """
-function insertelement(source::Value, dest::Value, position=nothing::Union{Nothing, Value}; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function insertelement(
+    source::Value,
+    dest::Value,
+    position=nothing::Union{Nothing,Value};
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, dest, ]
+    operands = Value[source, dest]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(position) && push!(operands, position)
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.insertelement", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.insertelement",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -855,19 +993,30 @@ specifies that the resulting vector is poison.
 %13 = vector.insert %20, %1[-1, %c] : f32 into vector<4x16xf32>
 ```
 """
-function insert(valueToStore::Value, dest::Value, dynamic_position::Vector{Value}; result=nothing::Union{Nothing, IR.Type}, static_position, location=Location())
+function insert(
+    valueToStore::Value,
+    dest::Value,
+    dynamic_position::Vector{Value};
+    result=nothing::Union{Nothing,IR.Type},
+    static_position,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, dest, dynamic_position..., ]
+    operands = Value[valueToStore, dest, dynamic_position...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("static_position", static_position), ]
+    attributes = NamedAttribute[NamedAttribute("static_position", static_position),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.insert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.insert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -893,19 +1042,32 @@ the proper location as specified by the offsets.
   vector<2x4xf32> into vector<16x4x8xf32>
 ```
 """
-function insert_strided_slice(valueToStore::Value, dest::Value; result=nothing::Union{Nothing, IR.Type}, offsets, strides, location=Location())
+function insert_strided_slice(
+    valueToStore::Value,
+    dest::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    offsets,
+    strides,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, dest, ]
+    operands = Value[valueToStore, dest]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("offsets", offsets), NamedAttribute("strides", strides), ]
+    attributes = NamedAttribute[
+        NamedAttribute("offsets", offsets), NamedAttribute("strides", strides)
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.insert_strided_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.insert_strided_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -937,19 +1099,25 @@ trailing dimension is scalable.
 %4 = vector.interleave %i, %j : vector<2x4x[2]xf64> -> vector<2x4x[4]xf64>
 ```
 """
-function interleave(lhs::Value, rhs::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function interleave(
+    lhs::Value, rhs::Value; result=nothing::Union{Nothing,IR.Type}, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.interleave", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.interleave",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1015,19 +1183,29 @@ loads.
 %result = vector.load %memref[%c0] : memref<7xf32>, vector<8xf32>
 ```
 """
-function load(base::Value, indices::Vector{Value}; result::IR.Type, nontemporal=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., ]
+function load(
+    base::Value,
+    indices::Vector{Value};
+    result::IR.Type,
+    nontemporal=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(nontemporal) && push!(attributes, NamedAttribute("nontemporal", nontemporal))
-    
-    IR.create_operation(
-        "vector.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1086,19 +1264,29 @@ Examples:
   vector.mask %mask { vector.transfer_write %val, %t0[%idx] : vector<16xf32>, tensor<?xf32> } : vector<16xi1> -> tensor<?xf32>
 ```
 """
-function mask(mask::Value, passthru=nothing::Union{Nothing, Value}; results::Vector{IR.Type}, maskRegion::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[mask, ]
-    owned_regions = Region[maskRegion, ]
+function mask(
+    mask::Value,
+    passthru=nothing::Union{Nothing,Value};
+    results::Vector{IR.Type},
+    maskRegion::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[mask,]
+    owned_regions = Region[maskRegion,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(passthru) && push!(operands, passthru)
-    
-    IR.create_operation(
-        "vector.mask", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.mask",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1136,18 +1324,29 @@ Examples:
    : memref<?x?xf32>, vector<16xi1>, vector<16xf32> into vector<16xf32>
 ```
 """
-function maskedload(base::Value, indices::Vector{Value}, mask::Value, pass_thru::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., mask, pass_thru, ]
+function maskedload(
+    base::Value,
+    indices::Vector{Value},
+    mask::Value,
+    pass_thru::Value;
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices..., mask, pass_thru]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.maskedload", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.maskedload",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1185,18 +1384,28 @@ vector.maskedstore %base[%i, %j], %mask, %value
   : memref<?x?xf32>, vector<16xi1>, vector<16xf32>
 ```
 """
-function maskedstore(base::Value, indices::Vector{Value}, mask::Value, valueToStore::Value; location=Location())
+function maskedstore(
+    base::Value,
+    indices::Vector{Value},
+    mask::Value,
+    valueToStore::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, indices..., mask, valueToStore, ]
+    operands = Value[base, indices..., mask, valueToStore]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.maskedstore", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.maskedstore",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1229,18 +1438,34 @@ http://llvm.org/docs/LangRef.html#llvm-matrix-multiply-intrinsic
   (vector<64xf64>, vector<48xf64>) -> vector<12xf64>
 ```
 """
-function matrix_multiply(lhs::Value, rhs::Value; res::IR.Type, lhs_rows, lhs_columns, rhs_columns, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[lhs, rhs, ]
+function matrix_multiply(
+    lhs::Value,
+    rhs::Value;
+    res::IR.Type,
+    lhs_rows,
+    lhs_columns,
+    rhs_columns,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("lhs_rows", lhs_rows), NamedAttribute("lhs_columns", lhs_columns), NamedAttribute("rhs_columns", rhs_columns), ]
-    
-    IR.create_operation(
-        "vector.matrix_multiply", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("lhs_rows", lhs_rows),
+        NamedAttribute("lhs_columns", lhs_columns),
+        NamedAttribute("rhs_columns", rhs_columns),
+    ]
+
+    return IR.create_operation(
+        "vector.matrix_multiply",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1262,19 +1487,32 @@ Takes an initial accumulator operand.
   vector<4x16xf32> to f32
 ```
 """
-function multi_reduction(source::Value, acc::Value; dest=nothing::Union{Nothing, IR.Type}, kind, reduction_dims, location=Location())
+function multi_reduction(
+    source::Value,
+    acc::Value;
+    dest=nothing::Union{Nothing,IR.Type},
+    kind,
+    reduction_dims,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, acc, ]
+    operands = Value[source, acc]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), NamedAttribute("reduction_dims", reduction_dims), ]
+    attributes = NamedAttribute[
+        NamedAttribute("kind", kind), NamedAttribute("reduction_dims", reduction_dims)
+    ]
     !isnothing(dest) && push!(op_ty_results, dest)
-    
-    IR.create_operation(
-        "vector.multi_reduction", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.multi_reduction",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1327,20 +1565,31 @@ return %6: vector<10xf32>
 
 ```
 """
-function outerproduct(lhs::Value, rhs::Value, acc=nothing::Union{Nothing, Value}; result_0::IR.Type, kind=nothing, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+function outerproduct(
+    lhs::Value,
+    rhs::Value,
+    acc=nothing::Union{Nothing,Value};
+    result_0::IR.Type,
+    kind=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(acc) && push!(operands, acc)
     !isnothing(kind) && push!(attributes, NamedAttribute("kind", kind))
-    
-    IR.create_operation(
-        "vector.outerproduct", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.outerproduct",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1390,7 +1639,12 @@ print constant strings:
 vector.print str \"Hello, World!\"
 ```
 """
-function print(source=nothing::Union{Nothing, Value}; punctuation=nothing, stringLiteral=nothing, location=Location())
+function print(
+    source=nothing::Union{Nothing,Value};
+    punctuation=nothing,
+    stringLiteral=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
@@ -1398,13 +1652,18 @@ function print(source=nothing::Union{Nothing, Value}; punctuation=nothing, strin
     attributes = NamedAttribute[]
     !isnothing(source) && push!(operands, source)
     !isnothing(punctuation) && push!(attributes, NamedAttribute("punctuation", punctuation))
-    !isnothing(stringLiteral) && push!(attributes, NamedAttribute("stringLiteral", stringLiteral))
-    
-    IR.create_operation(
-        "vector.print", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(stringLiteral) &&
+        push!(attributes, NamedAttribute("stringLiteral", stringLiteral))
+
+    return IR.create_operation(
+        "vector.print",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1431,20 +1690,31 @@ http://llvm.org/docs/LangRef.html#vector-reduction-intrinsics
 %4 = vector.reduction <mul>, %0, %1 : vector<16xf32> into f32
 ```
 """
-function reduction(vector::Value, acc=nothing::Union{Nothing, Value}; dest::IR.Type, kind, fastmath=nothing, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[vector, ]
+function reduction(
+    vector::Value,
+    acc=nothing::Union{Nothing,Value};
+    dest::IR.Type,
+    kind,
+    fastmath=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[dest,]
+    operands = Value[vector,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
     !isnothing(acc) && push!(operands, acc)
     !isnothing(fastmath) && push!(attributes, NamedAttribute("fastmath", fastmath))
-    
-    IR.create_operation(
-        "vector.reduction", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.reduction",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1473,17 +1743,21 @@ Invalid example:
 ```
 """
 function scalable_extract(source::Value; result::IR.Type, pos, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pos", pos), ]
-    
-    IR.create_operation(
-        "vector.scalable.extract", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("pos", pos),]
+
+    return IR.create_operation(
+        "vector.scalable.extract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1515,19 +1789,29 @@ Invalid example:
 %2 = vector.scalable.insert %0, %1[5] : vector<4xf32> into vector<[16]xf32>
 ```
 """
-function scalable_insert(valueToStore::Value, dest::Value; result=nothing::Union{Nothing, IR.Type}, pos, location=Location())
+function scalable_insert(
+    valueToStore::Value,
+    dest::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    pos,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, dest, ]
+    operands = Value[valueToStore, dest]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("pos", pos), ]
+    attributes = NamedAttribute[NamedAttribute("pos", pos),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.scalable.insert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.scalable.insert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1548,20 +1832,37 @@ the result of scan as well as the result of the last reduction in the scan.
   vector<4x8x16x32xf32>, vector<4x16x32xf32>
 ```
 """
-function scan(source::Value, initial_value::Value; dest=nothing::Union{Nothing, IR.Type}, accumulated_value=nothing::Union{Nothing, IR.Type}, kind, reduction_dim, inclusive, location=Location())
+function scan(
+    source::Value,
+    initial_value::Value;
+    dest=nothing::Union{Nothing,IR.Type},
+    accumulated_value=nothing::Union{Nothing,IR.Type},
+    kind,
+    reduction_dim,
+    inclusive,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, initial_value, ]
+    operands = Value[source, initial_value]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), NamedAttribute("reduction_dim", reduction_dim), NamedAttribute("inclusive", inclusive), ]
+    attributes = NamedAttribute[
+        NamedAttribute("kind", kind),
+        NamedAttribute("reduction_dim", reduction_dim),
+        NamedAttribute("inclusive", inclusive),
+    ]
     !isnothing(dest) && push!(op_ty_results, dest)
     !isnothing(accumulated_value) && push!(op_ty_results, accumulated_value)
-    
-    IR.create_operation(
-        "vector.scan", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.scan",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1604,18 +1905,29 @@ vector.scatter %base[%i, %j][%v], %mask, %value
     : memref<16x16xf32>, vector<16xi32>, vector<16xi1>, vector<16xf32>
 ```
 """
-function scatter(base::Value, indices::Vector{Value}, index_vec::Value, mask::Value, valueToStore::Value; location=Location())
+function scatter(
+    base::Value,
+    indices::Vector{Value},
+    index_vec::Value,
+    mask::Value,
+    valueToStore::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, indices..., index_vec, mask, valueToStore, ]
+    operands = Value[base, indices..., index_vec, mask, valueToStore]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.scatter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.scatter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1643,17 +1955,21 @@ Examples:
 ```
 """
 function shape_cast(source::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.shape_cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.shape_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1697,19 +2013,25 @@ Note, scalable vectors are not supported.
            : vector<4xf32>, vector<4xf32>       ; yields vector<6xf32>
 ```
 """
-function shuffle(v1::Value, v2::Value; vector=nothing::Union{Nothing, IR.Type}, mask, location=Location())
+function shuffle(
+    v1::Value, v2::Value; vector=nothing::Union{Nothing,IR.Type}, mask, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[v1, v2, ]
+    operands = Value[v1, v2]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mask", mask), ]
+    attributes = NamedAttribute[NamedAttribute("mask", mask),]
     !isnothing(vector) && push!(op_ty_results, vector)
-    
-    IR.create_operation(
-        "vector.shuffle", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.shuffle",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1727,17 +2049,21 @@ operand must match the element type of the vector type.
 ```
 """
 function splat(input::Value; aggregate::IR.Type, location=Location())
-    op_ty_results = IR.Type[aggregate, ]
-    operands = Value[input, ]
+    op_ty_results = IR.Type[aggregate,]
+    operands = Value[input,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.splat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.splat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1758,17 +2084,21 @@ Examples:
 ```
 """
 function step(; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.step", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.step",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1832,19 +2162,29 @@ vector.store %valueToStore, %memref[%index] : memref<?xf32>, vector<8xf32>
 vector.store %valueToStore, %memref[%c0] : memref<7xf32>, vector<8xf32>
 ```
 """
-function store(valueToStore::Value, base::Value, indices::Vector{Value}; nontemporal=nothing, location=Location())
+function store(
+    valueToStore::Value,
+    base::Value,
+    indices::Vector{Value};
+    nontemporal=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, base, indices..., ]
+    operands = Value[valueToStore, base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(nontemporal) && push!(attributes, NamedAttribute("nontemporal", nontemporal))
-    
-    IR.create_operation(
-        "vector.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1889,17 +2229,21 @@ Examples:
 ```
 """
 function to_elements(source::Value; elements::Vector{IR.Type}, location=Location())
-    op_ty_results = IR.Type[elements..., ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[elements...,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.to_elements", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.to_elements",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2088,20 +2432,36 @@ affine.for %i0 = 0 to %0 {
   tensor<f32>, vector<1xf32>
 ```
 """
-function transfer_read(base::Value, indices::Vector{Value}, padding::Value, mask=nothing::Union{Nothing, Value}; vector::IR.Type, permutation_map, in_bounds, location=Location())
-    op_ty_results = IR.Type[vector, ]
-    operands = Value[base, indices..., padding, ]
+function transfer_read(
+    base::Value,
+    indices::Vector{Value},
+    padding::Value,
+    mask=nothing::Union{Nothing,Value};
+    vector::IR.Type,
+    permutation_map,
+    in_bounds,
+    location=Location(),
+)
+    op_ty_results = IR.Type[vector,]
+    operands = Value[base, indices..., padding]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("permutation_map", permutation_map), NamedAttribute("in_bounds", in_bounds), ]
+    attributes = NamedAttribute[
+        NamedAttribute("permutation_map", permutation_map),
+        NamedAttribute("in_bounds", in_bounds),
+    ]
     !isnothing(mask) && push!(operands, mask)
-    push!(attributes, operandsegmentsizes([1, length(indices), 1, Int(!isnothing(mask)), ]))
-    
-    IR.create_operation(
-        "vector.transfer_read", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([1, length(indices), 1, Int(!isnothing(mask))]))
+
+    return IR.create_operation(
+        "vector.transfer_read",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2205,21 +2565,37 @@ vector.transfer_write %4, %arg1[%c3, %c3]
   vector<1xf32>, tensor<f32>
 ```
 """
-function transfer_write(valueToStore::Value, base::Value, indices::Vector{Value}, mask=nothing::Union{Nothing, Value}; result=nothing::Union{Nothing, IR.Type}, permutation_map, in_bounds, location=Location())
+function transfer_write(
+    valueToStore::Value,
+    base::Value,
+    indices::Vector{Value},
+    mask=nothing::Union{Nothing,Value};
+    result=nothing::Union{Nothing,IR.Type},
+    permutation_map,
+    in_bounds,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, base, indices..., ]
+    operands = Value[valueToStore, base, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("permutation_map", permutation_map), NamedAttribute("in_bounds", in_bounds), ]
+    attributes = NamedAttribute[
+        NamedAttribute("permutation_map", permutation_map),
+        NamedAttribute("in_bounds", in_bounds),
+    ]
     !isnothing(mask) && push!(operands, mask)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(mask)), ]))
+    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(mask))]))
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "vector.transfer_write", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.transfer_write",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2251,17 +2627,21 @@ the `permutation` array [i_1, .., i_n] must be a permutation of [0, .., n-1].
 ```
 """
 function transpose(vector::Value; result::IR.Type, permutation, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[vector, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[vector,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("permutation", permutation), ]
-    
-    IR.create_operation(
-        "vector.transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("permutation", permutation),]
+
+    return IR.create_operation(
+        "vector.transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2282,17 +2662,21 @@ super-vectorization operational. It can be seen as a special case of the
 ```
 """
 function type_cast(memref::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[memref, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[memref,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.type_cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.type_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2309,16 +2693,20 @@ when printing the region.
 """
 function yield(operands::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "vector.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "vector.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # vector

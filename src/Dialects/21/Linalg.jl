@@ -1,6 +1,7 @@
 module linalg
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -40,19 +41,23 @@ scf.for %i = %c0 to %0 step %c1 {
 }
 ```
 """
-function index(; result=nothing::Union{Nothing, IR.Type}, dim, location=Location())
+function index(; result=nothing::Union{Nothing,IR.Type}, dim, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dim", dim), ]
+    attributes = NamedAttribute[NamedAttribute("dim", dim),]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "linalg.index", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.index",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -76,18 +81,24 @@ of the transformation calling the tiling to ensure that the provided
 sizes for each dimension make sense with respect to the semantic of
 softmax.
 """
-function softmax(input::Value, output::Value; result::Vector{IR.Type}, dimension, location=Location())
-    op_ty_results = IR.Type[result..., ]
-    operands = Value[input, output, ]
+function softmax(
+    input::Value, output::Value; result::Vector{IR.Type}, dimension, location=Location()
+)
+    op_ty_results = IR.Type[result...,]
+    operands = Value[input, output]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
-    
-    IR.create_operation(
-        "linalg.softmax", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
+
+    return IR.create_operation(
+        "linalg.softmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -110,18 +121,24 @@ transformation matrices.
 This operator is defined to represent the high level concept of filter
 transformation (G x g x G^T) in the Winograd Conv2D algorithm.
 """
-function winograd_filter_transform(filter::Value, output::Value; result::IR.Type, fmr, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[filter, output, ]
+function winograd_filter_transform(
+    filter::Value, output::Value; result::IR.Type, fmr, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[filter, output]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("fmr", fmr), ]
-    
-    IR.create_operation(
-        "linalg.winograd_filter_transform", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("fmr", fmr),]
+
+    return IR.create_operation(
+        "linalg.winograd_filter_transform",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -144,18 +161,24 @@ transformation matrices.
 This operator is defined to represent the high level concept of input
 transformation (B^T x d x B) in the Winograd Conv2D algorithm.
 """
-function winograd_input_transform(input::Value, output::Value; result::IR.Type, fmr, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[input, output, ]
+function winograd_input_transform(
+    input::Value, output::Value; result::IR.Type, fmr, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[input, output]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("fmr", fmr), ]
-    
-    IR.create_operation(
-        "linalg.winograd_input_transform", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("fmr", fmr),]
+
+    return IR.create_operation(
+        "linalg.winograd_input_transform",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -178,18 +201,24 @@ transformation matrices.
 This operator is defined to represent the high level concept of output
 transformation (A^T x y x A) in the Winograd Conv2D algorithm.
 """
-function winograd_output_transform(value::Value, output::Value; result::IR.Type, fmr, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, output, ]
+function winograd_output_transform(
+    value::Value, output::Value; result::IR.Type, fmr, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value, output]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("fmr", fmr), ]
-    
-    IR.create_operation(
-        "linalg.winograd_output_transform", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("fmr", fmr),]
+
+    return IR.create_operation(
+        "linalg.winograd_output_transform",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -208,38 +237,53 @@ linalg.yield %f0, %f1 : f32, f32
 """
 function yield(values::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[values..., ]
+    operands = Value[values...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "linalg.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
 `abs`
 No numeric casting is performed on the input operand.
 """
-function abs(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function abs(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.abs", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.abs",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -253,19 +297,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.add` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function add(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function add(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.add", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -308,21 +362,34 @@ Numeric casting is performed on the operands to the inner multiply, promoting
         outs(%arg2: memref<2x3x7xf32>)
     ```
 """
-function batch_matmul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, indexing_maps=nothing, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_matmul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    indexing_maps=nothing,
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    !isnothing(indexing_maps) && push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+    !isnothing(indexing_maps) &&
+        push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.batch_matmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.batch_matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -331,19 +398,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function batch_matmul_transpose_a(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_matmul_transpose_a(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.batch_matmul_transpose_a", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.batch_matmul_transpose_a",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -352,19 +429,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function batch_matmul_transpose_b(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_matmul_transpose_b(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.batch_matmul_transpose_b", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.batch_matmul_transpose_b",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -373,19 +460,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function batch_matvec(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_matvec(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.batch_matvec", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.batch_matvec",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -396,19 +493,29 @@ linalg.batch_matmul, the differences from linalg.batch_matmul in the
 non-batch dimensions are the same as linalg.mmt4d vs. linalg.matmul. See the
 description of lingalg.mmt4d.
 """
-function batch_mmt4d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_mmt4d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.batch_mmt4d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.batch_mmt4d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -452,21 +559,34 @@ linalg.batch_reduce_matmul
     outs(%arg2: memref<3x7xf32>)
 ```
 """
-function batch_reduce_matmul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, indexing_maps=nothing, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_reduce_matmul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    indexing_maps=nothing,
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    !isnothing(indexing_maps) && push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+    !isnothing(indexing_maps) &&
+        push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.batch_reduce_matmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.batch_reduce_matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -475,19 +595,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function batch_vecmat(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function batch_vecmat(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.batch_vecmat", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.batch_vecmat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -504,18 +634,29 @@ Broadcast the input into the given shape by adding `dimensions`.
       dimensions = [1]
 ```
 """
-function broadcast(input::Value, init::Value; result::Vector{IR.Type}, dimensions, region::Region, location=Location())
-    op_ty_results = IR.Type[result..., ]
-    operands = Value[input, init, ]
-    owned_regions = Region[region, ]
+function broadcast(
+    input::Value,
+    init::Value;
+    result::Vector{IR.Type},
+    dimensions,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result...,]
+    operands = Value[input, init]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimensions", dimensions), ]
-    
-    IR.create_operation(
-        "linalg.broadcast", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("dimensions", dimensions),]
+
+    return IR.create_operation(
+        "linalg.broadcast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -523,19 +664,29 @@ end
 `ceil`
 No numeric casting is performed on the input operand.
 """
-function ceil(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function ceil(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.ceil", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.ceil",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -600,20 +751,32 @@ promoting/truncating them to the same data type as the accumulator/output.
 TODO: Allow control over the combining/accumulating op and possibly the
       multiplication op.
 """
-function contract(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, indexing_maps, cast=nothing, combiner::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[combiner, ]
+function contract(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    indexing_maps,
+    cast=nothing,
+    combiner::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[combiner,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("indexing_maps", indexing_maps), ]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    attributes = NamedAttribute[NamedAttribute("indexing_maps", indexing_maps),]
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.contract", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.contract",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -626,21 +789,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_1d_ncw_fcw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_1d_ncw_fcw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_1d_ncw_fcw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_1d_ncw_fcw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -649,21 +824,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_1d_nwc_wcf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_1d_nwc_wcf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_1d_nwc_wcf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_1d_nwc_wcf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -672,19 +859,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_1d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_1d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.conv_1d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.conv_1d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -697,21 +894,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_nchw_fchw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nchw_fchw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nchw_fchw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nchw_fchw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -725,21 +934,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_2d_nchw_fchw_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nchw_fchw_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nchw_fchw_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nchw_fchw_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -752,21 +973,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_ngchw_fgchw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_ngchw_fgchw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_ngchw_fgchw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_ngchw_fgchw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -779,21 +1012,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_ngchw_gfchw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_ngchw_gfchw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_ngchw_gfchw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_ngchw_gfchw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -807,21 +1052,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_2d_ngchw_gfchw_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_ngchw_gfchw_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_ngchw_gfchw_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_ngchw_gfchw_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -834,21 +1091,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_nhwc_fhwc(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwc_fhwc(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwc_fhwc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwc_fhwc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -862,21 +1131,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_2d_nhwc_fhwc_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwc_fhwc_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwc_fhwc_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwc_fhwc_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -889,21 +1170,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_nhwc_hwcf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwc_hwcf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwc_hwcf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwc_hwcf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -917,21 +1210,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_2d_nhwc_hwcf_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwc_hwcf_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwc_hwcf_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwc_hwcf_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -944,21 +1249,33 @@ Layout:
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d_nhwgc_gfhwc(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwgc_gfhwc(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwgc_gfhwc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwgc_gfhwc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -972,21 +1289,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_2d_nhwgc_gfhwc_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d_nhwgc_gfhwc_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_2d_nhwgc_gfhwc_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_2d_nhwgc_gfhwc_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -995,19 +1324,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_2d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_2d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.conv_2d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.conv_2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1016,21 +1355,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_3d_ncdhw_fcdhw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_3d_ncdhw_fcdhw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_3d_ncdhw_fcdhw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_3d_ncdhw_fcdhw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1039,21 +1390,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_3d_ndhwc_dhwcf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_3d_ndhwc_dhwcf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_3d_ndhwc_dhwcf", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_3d_ndhwc_dhwcf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1063,21 +1426,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. This includes the zero
 point offsets common to quantized operations.
 """
-function conv_3d_ndhwc_dhwcf_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_3d_ndhwc_dhwcf_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.conv_3d_ndhwc_dhwcf_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.conv_3d_ndhwc_dhwcf_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1086,19 +1461,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function conv_3d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function conv_3d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.conv_3d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.conv_3d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1107,20 +1492,31 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function copy(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function copy(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.copy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.copy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1130,21 +1526,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_1d_ncw_cw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_1d_ncw_cw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_1d_ncw_cw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_1d_ncw_cw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1154,21 +1562,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_1d_nwc_wc(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_1d_nwc_wc(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_1d_nwc_wc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_1d_nwc_wc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1177,21 +1597,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function depthwise_conv_1d_nwc_wcm(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_1d_nwc_wcm(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_1d_nwc_wcm", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_1d_nwc_wcm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1201,21 +1633,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_2d_nchw_chw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_2d_nchw_chw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_2d_nchw_chw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_2d_nchw_chw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1225,21 +1669,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_2d_nhwc_hwc(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_2d_nhwc_hwc(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_2d_nhwc_hwc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_2d_nhwc_hwc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1248,21 +1704,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function depthwise_conv_2d_nhwc_hwc_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_2d_nhwc_hwc_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_2d_nhwc_hwc_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_2d_nhwc_hwc_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1271,21 +1739,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function depthwise_conv_2d_nhwc_hwcm(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_2d_nhwc_hwcm(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_2d_nhwc_hwcm", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_2d_nhwc_hwcm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1294,21 +1774,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function depthwise_conv_2d_nhwc_hwcm_q(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_2d_nhwc_hwcm_q(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_2d_nhwc_hwcm_q", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_2d_nhwc_hwcm_q",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1318,21 +1810,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_3d_ncdhw_cdhw(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_3d_ncdhw_cdhw(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_3d_ncdhw_cdhw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_3d_ncdhw_cdhw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1342,21 +1846,33 @@ Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output. Multiplier is set to 1
 which is a special case for most depthwise convolutions.
 """
-function depthwise_conv_3d_ndhwc_dhwc(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_3d_ndhwc_dhwc(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_3d_ndhwc_dhwc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_3d_ndhwc_dhwc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1365,21 +1881,33 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function depthwise_conv_3d_ndhwc_dhwcm(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function depthwise_conv_3d_ndhwc_dhwcm(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.depthwise_conv_3d_ndhwc_dhwcm", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.depthwise_conv_3d_ndhwc_dhwcm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1393,19 +1921,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.div` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function div(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function div(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.div", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.div",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1419,19 +1957,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.div` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function div_unsigned(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function div_unsigned(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.div_unsigned", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.div_unsigned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1440,19 +1988,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function dot(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function dot(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.dot", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.dot",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1496,20 +2054,33 @@ Defining a binary linalg.elementwise with user-defined indexing-map:
     outs(%arg2: tensor<4x8x16xf32>) -> tensor<4x8x16xf32>
 ```
 """
-function elementwise(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, kind, indexing_maps=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function elementwise(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    kind,
+    indexing_maps=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    !isnothing(indexing_maps) && push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
-    
-    IR.create_operation(
-        "linalg.elementwise", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+    !isnothing(indexing_maps) &&
+        push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
+
+    return IR.create_operation(
+        "linalg.elementwise",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1517,19 +2088,29 @@ end
 `erf`
 No numeric casting is performed on the input operand.
 """
-function erf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function erf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.erf", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.erf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1537,19 +2118,29 @@ end
 `exp`
 No numeric casting is performed on the input operand.
 """
-function exp(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function exp(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.exp", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.exp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1559,19 +2150,29 @@ Works for arbitrary ranked output tensors since the operation performs scalar
 accesses only and is thus rank polymorphic. Numeric casting is performed on
 the value operand, promoting it to the same data type as the output.
 """
-function fill(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function fill(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.fill", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.fill",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1585,19 +2186,29 @@ and runs them in parallel. The seed operand and the indices of the data
 element seed the random number generation. The min and max operands limit
 the range of the generated random numbers.
 """
-function fill_rng_2d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function fill_rng_2d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.fill_rng_2d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.fill_rng_2d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1605,19 +2216,29 @@ end
 `floor`
 No numeric casting is performed on the input operand.
 """
-function floor(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function floor(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.floor", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.floor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1707,21 +2328,39 @@ scf.for %m = %c0 to %M step %c1 {
 }
 ```
 """
-function generic(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, indexing_maps, iterator_types, doc=nothing, library_call=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function generic(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    indexing_maps,
+    iterator_types,
+    doc=nothing,
+    library_call=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("indexing_maps", indexing_maps), NamedAttribute("iterator_types", iterator_types), ]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    attributes = NamedAttribute[
+        NamedAttribute("indexing_maps", indexing_maps),
+        NamedAttribute("iterator_types", iterator_types),
+    ]
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(doc) && push!(attributes, NamedAttribute("doc", doc))
-    !isnothing(library_call) && push!(attributes, NamedAttribute("library_call", library_call))
-    
-    IR.create_operation(
-        "linalg.generic", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(library_call) &&
+        push!(attributes, NamedAttribute("library_call", library_call))
+
+    return IR.create_operation(
+        "linalg.generic",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1729,19 +2368,29 @@ end
 `log`
 No numeric casting is performed on the input operand.
 """
-function log(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function log(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.log", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.log",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1772,18 +2421,28 @@ The example above will be printed as:
       outs(%init: tensor<64xf32>)
 ```
 """
-function map(inputs::Vector{Value}, init::Value; result::Vector{IR.Type}, mapper::Region, location=Location())
-    op_ty_results = IR.Type[result..., ]
-    operands = Value[inputs..., init, ]
-    owned_regions = Region[mapper, ]
+function map(
+    inputs::Vector{Value},
+    init::Value;
+    result::Vector{IR.Type},
+    mapper::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result...,]
+    operands = Value[inputs..., init]
+    owned_regions = Region[mapper,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "linalg.map", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.map",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1827,21 +2486,34 @@ linalg.matmul
     outs(%arg2: memref<3x7xf32>)
 ```
 """
-function matmul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, indexing_maps=nothing, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function matmul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    indexing_maps=nothing,
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    !isnothing(indexing_maps) && push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+    !isnothing(indexing_maps) &&
+        push!(attributes, NamedAttribute("indexing_maps", indexing_maps))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.matmul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1850,20 +2522,31 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function matmul_transpose_a(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function matmul_transpose_a(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.matmul_transpose_a", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.matmul_transpose_a",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1872,20 +2555,31 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function matmul_transpose_b(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, cast=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function matmul_transpose_b(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    cast=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(cast) && push!(attributes, NamedAttribute("cast", cast))
-    
-    IR.create_operation(
-        "linalg.matmul_transpose_b", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.matmul_transpose_b",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1894,19 +2588,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function matvec(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function matvec(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.matvec", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.matvec",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1920,19 +2624,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.max` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.max", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1946,19 +2660,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.min` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function min(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function min(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.min", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1972,19 +2696,29 @@ Differences from linalg.matmul:
   \'0\' suffixes below, for instance the LHS matrix shape (M, K, M0, K0) reads
   as: MxK tiles, each of shape M0xK0.
 """
-function mmt4d(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function mmt4d(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.mmt4d", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.mmt4d",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1998,19 +2732,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.mul` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function mul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function mul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.mul", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2018,19 +2762,29 @@ end
 `negf`
 No numeric casting is performed on the input operand.
 """
-function negf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function negf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.negf", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.negf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2039,21 +2793,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nchw_max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nchw_max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nchw_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nchw_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2066,21 +2832,33 @@ Layout:
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nchw_sum(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nchw_sum(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nchw_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nchw_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2089,21 +2867,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_ncw_max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_ncw_max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_ncw_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_ncw_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2116,21 +2906,33 @@ Layout:
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_ncw_sum(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_ncw_sum(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_ncw_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_ncw_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2139,21 +2941,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_ndhwc_max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_ndhwc_max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_ndhwc_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_ndhwc_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2162,21 +2976,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_ndhwc_min(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_ndhwc_min(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_ndhwc_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_ndhwc_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2185,21 +3011,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_ndhwc_sum(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_ndhwc_sum(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_ndhwc_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_ndhwc_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2208,21 +3046,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nhwc_max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nhwc_max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nhwc_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nhwc_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2231,21 +3081,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nhwc_max_unsigned(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nhwc_max_unsigned(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nhwc_max_unsigned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nhwc_max_unsigned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2254,21 +3116,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nhwc_min(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nhwc_min(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nhwc_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nhwc_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2277,21 +3151,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nhwc_min_unsigned(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nhwc_min_unsigned(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nhwc_min_unsigned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nhwc_min_unsigned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2304,21 +3190,33 @@ Layout:
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nhwc_sum(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nhwc_sum(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nhwc_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nhwc_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2327,21 +3225,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nwc_max(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nwc_max(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nwc_max", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nwc_max",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2350,21 +3260,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nwc_max_unsigned(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nwc_max_unsigned(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nwc_max_unsigned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nwc_max_unsigned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2373,21 +3295,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nwc_min(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nwc_min(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nwc_min", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nwc_min",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2396,21 +3330,33 @@ end
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nwc_min_unsigned(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nwc_min_unsigned(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nwc_min_unsigned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nwc_min_unsigned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2423,21 +3369,33 @@ Layout:
 Numeric casting is performed on the input operand, promoting it to the same
 data type as the accumulator/output.
 """
-function pooling_nwc_sum(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, strides=nothing, dilations=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function pooling_nwc_sum(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    strides=nothing,
+    dilations=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
     !isnothing(strides) && push!(attributes, NamedAttribute("strides", strides))
     !isnothing(dilations) && push!(attributes, NamedAttribute("dilations", dilations))
-    
-    IR.create_operation(
-        "linalg.pooling_nwc_sum", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "linalg.pooling_nwc_sum",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2453,19 +3411,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.powf` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function powf(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function powf(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.powf", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.powf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2476,19 +3444,29 @@ them to the same data type as the accumulator/output. The quantized variant
 includes zero-point adjustments for the left and right operands of the
 matmul.
 """
-function quantized_batch_matmul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function quantized_batch_matmul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.quantized_batch_matmul", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.quantized_batch_matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2499,19 +3477,29 @@ them to the same data type as the accumulator/output. The quantized variant
 includes zero-point adjustments for the left and right operands of the
 matmul.
 """
-function quantized_matmul(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function quantized_matmul(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.quantized_matmul", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.quantized_matmul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2519,19 +3507,29 @@ end
 `reciprocal`
 No numeric casting is performed on the input operand.
 """
-function reciprocal(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function reciprocal(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.reciprocal", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.reciprocal",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2566,18 +3564,29 @@ The example above will be printed as:
       dimensions = [1]
 ```
 """
-function reduce(inputs::Vector{Value}, inits::Vector{Value}; result_0::Vector{IR.Type}, dimensions, combiner::Region, location=Location())
-    op_ty_results = IR.Type[result_0..., ]
-    operands = Value[inputs..., inits..., ]
-    owned_regions = Region[combiner, ]
+function reduce(
+    inputs::Vector{Value},
+    inits::Vector{Value};
+    result_0::Vector{IR.Type},
+    dimensions,
+    combiner::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0...,]
+    operands = Value[inputs..., inits...]
+    owned_regions = Region[combiner,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimensions", dimensions), ]
-    
-    IR.create_operation(
-        "linalg.reduce", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("dimensions", dimensions),]
+
+    return IR.create_operation(
+        "linalg.reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2585,19 +3594,29 @@ end
 `round`
 No numeric casting is performed on the input operand.
 """
-function round(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function round(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.round", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.round",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2605,19 +3624,29 @@ end
 `rsqrt`
 No numeric casting is performed on the input operand.
 """
-function rsqrt(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function rsqrt(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.rsqrt", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.rsqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2631,19 +3660,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.select` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function select(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function select(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.select", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.select",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2651,19 +3690,29 @@ end
 `sqrt`
 No numeric casting is performed on the input operand.
 """
-function sqrt(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function sqrt(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.sqrt", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.sqrt",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2671,19 +3720,29 @@ end
 `square`
 No numeric casting is performed on the input operand.
 """
-function square(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function square(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.square", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.square",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2697,19 +3756,29 @@ passes can take that into account when lowering this code. For example,
 a `linalg.broadcast` + `linalg.sub` sequence can be lowered to a
 `linalg.generic` with different affine maps for the two operands.
 """
-function sub(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function sub(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.sub", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2717,19 +3786,29 @@ end
 `tanh`
 No numeric casting is performed on the input operand.
 """
-function tanh(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function tanh(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.tanh", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.tanh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2750,18 +3829,29 @@ operation only that produces a transposed \"view\".
       permutation = [1, 0]
 ```
 """
-function transpose(input::Value, init::Value; result::Vector{IR.Type}, permutation, region::Region, location=Location())
-    op_ty_results = IR.Type[result..., ]
-    operands = Value[input, init, ]
-    owned_regions = Region[region, ]
+function transpose(
+    input::Value,
+    init::Value;
+    result::Vector{IR.Type},
+    permutation,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result...,]
+    operands = Value[input, init]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("permutation", permutation), ]
-    
-    IR.create_operation(
-        "linalg.transpose", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("permutation", permutation),]
+
+    return IR.create_operation(
+        "linalg.transpose",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2770,19 +3860,29 @@ end
 Numeric casting is performed on the operands to the inner multiply, promoting
 them to the same data type as the accumulator/output.
 """
-function vecmat(inputs::Vector{Value}, outputs::Vector{Value}; result_tensors::Vector{IR.Type}, region::Region, location=Location())
-    op_ty_results = IR.Type[result_tensors..., ]
-    operands = Value[inputs..., outputs..., ]
-    owned_regions = Region[region, ]
+function vecmat(
+    inputs::Vector{Value},
+    outputs::Vector{Value};
+    result_tensors::Vector{IR.Type},
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_tensors...,]
+    operands = Value[inputs..., outputs...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(inputs), length(outputs), ]))
-    
-    IR.create_operation(
-        "linalg.vecmat", location;
-        operands, owned_regions, successors, attributes,
+    push!(attributes, operandsegmentsizes([length(inputs), length(outputs)]))
+
+    return IR.create_operation(
+        "linalg.vecmat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # linalg

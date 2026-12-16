@@ -1,6 +1,7 @@
 module gpu
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -31,21 +32,32 @@ accumulation as code region. The reduction operation must be one of:
 If `uniform` flag is set either none or all work items of a workgroup
 need to execute this op in convergence.
 """
-function all_reduce(value::Value; result=nothing::Union{Nothing, IR.Type}, op=nothing, uniform=nothing, body::Region, location=Location())
+function all_reduce(
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    op=nothing,
+    uniform=nothing,
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
-    owned_regions = Region[body, ]
+    operands = Value[value,]
+    owned_regions = Region[body,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(op) && push!(attributes, NamedAttribute("op", op))
     !isnothing(uniform) && push!(attributes, NamedAttribute("uniform", uniform))
-    
-    IR.create_operation(
-        "gpu.all_reduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.all_reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -71,21 +83,38 @@ memory accessible both on host and on device.
 %memref, %token = gpu.alloc async [%dep] host_shared (%width) : memref<64x?xf32, 1>
 ```
 """
-function alloc(asyncDependencies::Vector{Value}, dynamicSizes::Vector{Value}, symbolOperands::Vector{Value}; memref::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, hostShared=nothing, location=Location())
-    op_ty_results = IR.Type[memref, ]
-    operands = Value[asyncDependencies..., dynamicSizes..., symbolOperands..., ]
+function alloc(
+    asyncDependencies::Vector{Value},
+    dynamicSizes::Vector{Value},
+    symbolOperands::Vector{Value};
+    memref::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    hostShared=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[memref,]
+    operands = Value[asyncDependencies..., dynamicSizes..., symbolOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(asyncDependencies), length(dynamicSizes), length(symbolOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(asyncDependencies), length(dynamicSizes), length(symbolOperands)
+        ]),
+    )
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(hostShared) && push!(attributes, NamedAttribute("hostShared", hostShared))
-    
-    IR.create_operation(
-        "gpu.alloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.alloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -114,12 +143,16 @@ function barrier(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.barrier", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -154,14 +187,21 @@ function binary(; sym_name, offloadingHandler=nothing, objects, location=Locatio
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("objects", objects), ]
-    !isnothing(offloadingHandler) && push!(attributes, NamedAttribute("offloadingHandler", offloadingHandler))
-    
-    IR.create_operation(
-        "gpu.binary", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("objects", objects)
+    ]
+    !isnothing(offloadingHandler) &&
+        push!(attributes, NamedAttribute("offloadingHandler", offloadingHandler))
+
+    return IR.create_operation(
+        "gpu.binary",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -177,19 +217,25 @@ the x, y, or z `dimension`.
 %bDimX = gpu.block_dim x
 ```
 """
-function block_dim(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function block_dim(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.block_dim", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.block_dim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -205,19 +251,25 @@ along the x, y, or z `dimension`.
 %bIdY = gpu.block_id y
 ```
 """
-function block_id(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function block_id(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.block_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.block_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -233,19 +285,25 @@ the x, y, or z `dimension`.
 %cDimX = gpu.cluster_dim x
 ```
 """
-function cluster_dim(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function cluster_dim(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.cluster_dim", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.cluster_dim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -261,19 +319,25 @@ grid along the x, y, or z `dimension`.
 %cIdY = gpu.cluster_id y
 ```
 """
-function cluster_id(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function cluster_id(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.cluster_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.cluster_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -296,20 +360,33 @@ that case, it returns a !gpu.async.token in addition to the environment.
 %spmat, %token = gpu.create_2to4_spmat async [%dep] {PRUNE_AND_CHECK} %rows, %cols, %mem: memref<?xf64>
 ```
 """
-function create_2to4_spmat(asyncDependencies::Vector{Value}, rows::Value, cols::Value, memref::Value; spMat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, pruneFlag=nothing, location=Location())
-    op_ty_results = IR.Type[spMat, ]
-    operands = Value[asyncDependencies..., rows, cols, memref, ]
+function create_2to4_spmat(
+    asyncDependencies::Vector{Value},
+    rows::Value,
+    cols::Value,
+    memref::Value;
+    spMat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    pruneFlag=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[spMat,]
+    operands = Value[asyncDependencies..., rows, cols, memref]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(pruneFlag) && push!(attributes, NamedAttribute("pruneFlag", pruneFlag))
-    
-    IR.create_operation(
-        "gpu.create_2to4_spmat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_2to4_spmat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -339,19 +416,46 @@ that case, it returns a !gpu.async.token in addition to the environment.
    %bRowPos, %bColIdxs, %values : memref<?xindex>, memref<?xindex>, memref<?xf64>
 ```
 """
-function create_bsr(asyncDependencies::Vector{Value}, brows::Value, bcols::Value, bnnz::Value, rBlockSize::Value, cBlockSize::Value, bRowPos::Value, bColIdxs::Value, values::Value; spmat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[spmat, ]
-    operands = Value[asyncDependencies..., brows, bcols, bnnz, rBlockSize, cBlockSize, bRowPos, bColIdxs, values, ]
+function create_bsr(
+    asyncDependencies::Vector{Value},
+    brows::Value,
+    bcols::Value,
+    bnnz::Value,
+    rBlockSize::Value,
+    cBlockSize::Value,
+    bRowPos::Value,
+    bColIdxs::Value,
+    values::Value;
+    spmat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[spmat,]
+    operands = Value[
+        asyncDependencies...,
+        brows,
+        bcols,
+        bnnz,
+        rBlockSize,
+        cBlockSize,
+        bRowPos,
+        bColIdxs,
+        values,
+    ]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_bsr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_bsr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -377,19 +481,33 @@ that case, it returns a !gpu.async.token in addition to the environment.
     %values : memref<?xindex>, memref<?xf64>
 ```
 """
-function create_coo_aos(asyncDependencies::Vector{Value}, rows::Value, cols::Value, nnz::Value, idxs::Value, values::Value; spmat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[spmat, ]
-    operands = Value[asyncDependencies..., rows, cols, nnz, idxs, values, ]
+function create_coo_aos(
+    asyncDependencies::Vector{Value},
+    rows::Value,
+    cols::Value,
+    nnz::Value,
+    idxs::Value,
+    values::Value;
+    spmat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[spmat,]
+    operands = Value[asyncDependencies..., rows, cols, nnz, idxs, values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_coo_aos", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_coo_aos",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -413,19 +531,34 @@ that case, it returns a !gpu.async.token in addition to the environment.
     %colIdx, %values : memref<?xindex>, memref<?xindex>, memref<?xf64>
 ```
 """
-function create_coo(asyncDependencies::Vector{Value}, rows::Value, cols::Value, nnz::Value, rowIdxs::Value, colIdxs::Value, values::Value; spmat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[spmat, ]
-    operands = Value[asyncDependencies..., rows, cols, nnz, rowIdxs, colIdxs, values, ]
+function create_coo(
+    asyncDependencies::Vector{Value},
+    rows::Value,
+    cols::Value,
+    nnz::Value,
+    rowIdxs::Value,
+    colIdxs::Value,
+    values::Value;
+    spmat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[spmat,]
+    operands = Value[asyncDependencies..., rows, cols, nnz, rowIdxs, colIdxs, values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_coo", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_coo",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -452,19 +585,34 @@ that case, it returns a !gpu.async.token in addition to the environment.
     %rowIdx, %values : memref<?xindex>, memref<?xindex>, memref<?xf64>
 ```
 """
-function create_csc(asyncDependencies::Vector{Value}, rows::Value, cols::Value, nnz::Value, colPos::Value, rowIdxs::Value, values::Value; spmat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[spmat, ]
-    operands = Value[asyncDependencies..., rows, cols, nnz, colPos, rowIdxs, values, ]
+function create_csc(
+    asyncDependencies::Vector{Value},
+    rows::Value,
+    cols::Value,
+    nnz::Value,
+    colPos::Value,
+    rowIdxs::Value,
+    values::Value;
+    spmat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[spmat,]
+    operands = Value[asyncDependencies..., rows, cols, nnz, colPos, rowIdxs, values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_csc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_csc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -491,19 +639,34 @@ that case, it returns a !gpu.async.token in addition to the environment.
     %colIdx, %values : memref<?xindex>, memref<?xindex>, memref<?xf64>
 ```
 """
-function create_csr(asyncDependencies::Vector{Value}, rows::Value, cols::Value, nnz::Value, rowPos::Value, colIdxs::Value, values::Value; spmat::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[spmat, ]
-    operands = Value[asyncDependencies..., rows, cols, nnz, rowPos, colIdxs, values, ]
+function create_csr(
+    asyncDependencies::Vector{Value},
+    rows::Value,
+    cols::Value,
+    nnz::Value,
+    rowPos::Value,
+    colIdxs::Value,
+    values::Value;
+    spmat::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[spmat,]
+    operands = Value[asyncDependencies..., rows, cols, nnz, rowPos, colIdxs, values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_csr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_csr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -525,20 +688,31 @@ that case, it returns a !gpu.async.token in addition to the environment.
 %dmat, %token = gpu.create_dn_tensor async [%dep] %mem, %dims : index, index into memref<?xf64>
 ```
 """
-function create_dn_tensor(asyncDependencies::Vector{Value}, memref::Value, dims::Vector{Value}; dnTensor::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[dnTensor, ]
-    operands = Value[asyncDependencies..., memref, dims..., ]
+function create_dn_tensor(
+    asyncDependencies::Vector{Value},
+    memref::Value,
+    dims::Vector{Value};
+    dnTensor::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[dnTensor,]
+    operands = Value[asyncDependencies..., memref, dims...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(asyncDependencies), 1, length(dims), ]))
+    push!(attributes, operandsegmentsizes([length(asyncDependencies), 1, length(dims)]))
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.create_dn_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.create_dn_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -562,19 +736,28 @@ that case, it returns a !gpu.async.token.
 %token = gpu.dealloc async [%dep] %memref : memref<8x64xf32, 1>
 ```
 """
-function dealloc(asyncDependencies::Vector{Value}, memref::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function dealloc(
+    asyncDependencies::Vector{Value},
+    memref::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., memref, ]
+    operands = Value[asyncDependencies..., memref]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.dealloc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.dealloc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -595,19 +778,28 @@ that case, it returns a !gpu.async.token in addition to the environment.
 %token = gpu.destroy_dn_tensor async [%dep] %dnTensor
 ```
 """
-function destroy_dn_tensor(asyncDependencies::Vector{Value}, dnTensor::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function destroy_dn_tensor(
+    asyncDependencies::Vector{Value},
+    dnTensor::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., dnTensor, ]
+    operands = Value[asyncDependencies..., dnTensor]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.destroy_dn_tensor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.destroy_dn_tensor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -628,19 +820,28 @@ that case, it returns a !gpu.async.token in addition to the environment.
 %token = gpu.destroy_sp_mat async [%dep] %spmat
 ```
 """
-function destroy_sp_mat(asyncDependencies::Vector{Value}, spmat::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function destroy_sp_mat(
+    asyncDependencies::Vector{Value},
+    spmat::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., spmat, ]
+    operands = Value[asyncDependencies..., spmat]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.destroy_sp_mat", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.destroy_sp_mat",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -663,17 +864,21 @@ Examples:
 ```
 """
 function dynamic_shared_memory(; resultMemref::IR.Type, location=Location())
-    op_ty_results = IR.Type[resultMemref, ]
+    op_ty_results = IR.Type[resultMemref,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.dynamic_shared_memory", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.dynamic_shared_memory",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -744,22 +949,36 @@ The generic form illustrates the concept
 Note the non-default memory spaces used in memref types in memory
 attribution.
 """
-function func(; function_type, arg_attrs=nothing, res_attrs=nothing, workgroup_attrib_attrs=nothing, private_attrib_attrs=nothing, body::Region, location=Location())
+function func(;
+    function_type,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    workgroup_attrib_attrs=nothing,
+    private_attrib_attrs=nothing,
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("function_type", function_type), ]
+    attributes = NamedAttribute[NamedAttribute("function_type", function_type),]
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    !isnothing(workgroup_attrib_attrs) && push!(attributes, NamedAttribute("workgroup_attrib_attrs", workgroup_attrib_attrs))
-    !isnothing(private_attrib_attrs) && push!(attributes, NamedAttribute("private_attrib_attrs", private_attrib_attrs))
-    
-    IR.create_operation(
-        "gpu.func", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(workgroup_attrib_attrs) &&
+        push!(attributes, NamedAttribute("workgroup_attrib_attrs", workgroup_attrib_attrs))
+    !isnothing(private_attrib_attrs) &&
+        push!(attributes, NamedAttribute("private_attrib_attrs", private_attrib_attrs))
+
+    return IR.create_operation(
+        "gpu.func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -804,20 +1023,27 @@ gpu.module @symbol_name2 <#gpu.select_object<1>> [
 }
 ```
 """
-function module_(; targets=nothing, offloadingHandler=nothing, bodyRegion::Region, location=Location())
+function module_(;
+    targets=nothing, offloadingHandler=nothing, bodyRegion::Region, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[bodyRegion, ]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(targets) && push!(attributes, NamedAttribute("targets", targets))
-    !isnothing(offloadingHandler) && push!(attributes, NamedAttribute("offloadingHandler", offloadingHandler))
-    
-    IR.create_operation(
-        "gpu.module", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(offloadingHandler) &&
+        push!(attributes, NamedAttribute("offloadingHandler", offloadingHandler))
+
+    return IR.create_operation(
+        "gpu.module",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -834,19 +1060,25 @@ current workitem/thread within all workgroups / grid along the x, y, or z
 %gidX = gpu.global_id x
 ```
 """
-function global_id(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function global_id(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.global_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.global_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -862,19 +1094,25 @@ Returns the number of thread blocks in the grid along the x, y, or z
 %gDimZ = gpu.grid_dim z
 ```
 """
-function grid_dim(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function grid_dim(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.grid_dim", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.grid_dim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -892,16 +1130,20 @@ the host after synchronizing with the device kernel completion.
 """
 function host_register(value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.host_register", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.host_register",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -915,16 +1157,20 @@ This operation may not be supported in every environment, there is not yet a
 """
 function host_unregister(value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.host_unregister", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.host_unregister",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -938,19 +1184,23 @@ Returns the lane id within the subgroup (warp/wave).
 %laneId = gpu.lane_id
 ```
 """
-function lane_id(; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function lane_id(; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "gpu.lane_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.lane_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1051,25 +1301,72 @@ module attributes {gpu.container_module} {
 }
 ```
 """
-function launch_func(asyncDependencies::Vector{Value}, gridSizeX::Value, gridSizeY::Value, gridSizeZ::Value, blockSizeX::Value, blockSizeY::Value, blockSizeZ::Value, clusterSizeX=nothing::Union{Nothing, Value}; clusterSizeY=nothing::Union{Nothing, Value}, clusterSizeZ=nothing::Union{Nothing, Value}, dynamicSharedMemorySize=nothing::Union{Nothing, Value}, kernelOperands::Vector{Value}, asyncObject=nothing::Union{Nothing, Value}, asyncToken=nothing::Union{Nothing, IR.Type}, kernel, location=Location())
+function launch_func(
+    asyncDependencies::Vector{Value},
+    gridSizeX::Value,
+    gridSizeY::Value,
+    gridSizeZ::Value,
+    blockSizeX::Value,
+    blockSizeY::Value,
+    blockSizeZ::Value,
+    clusterSizeX=nothing::Union{Nothing,Value};
+    clusterSizeY=nothing::Union{Nothing,Value},
+    clusterSizeZ=nothing::Union{Nothing,Value},
+    dynamicSharedMemorySize=nothing::Union{Nothing,Value},
+    kernelOperands::Vector{Value},
+    asyncObject=nothing::Union{Nothing,Value},
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    kernel,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., gridSizeX, gridSizeY, gridSizeZ, blockSizeX, blockSizeY, blockSizeZ, kernelOperands..., ]
+    operands = Value[
+        asyncDependencies...,
+        gridSizeX,
+        gridSizeY,
+        gridSizeZ,
+        blockSizeX,
+        blockSizeY,
+        blockSizeZ,
+        kernelOperands...,
+    ]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kernel", kernel), ]
+    attributes = NamedAttribute[NamedAttribute("kernel", kernel),]
     !isnothing(clusterSizeX) && push!(operands, clusterSizeX)
     !isnothing(clusterSizeY) && push!(operands, clusterSizeY)
     !isnothing(clusterSizeZ) && push!(operands, clusterSizeZ)
     !isnothing(dynamicSharedMemorySize) && push!(operands, dynamicSharedMemorySize)
     !isnothing(asyncObject) && push!(operands, asyncObject)
-    push!(attributes, operandsegmentsizes([length(asyncDependencies), 1, 1, 1, 1, 1, 1, Int(!isnothing(clusterSizeX)), Int(!isnothing(clusterSizeY)), Int(!isnothing(clusterSizeZ)), Int(!isnothing(dynamicSharedMemorySize)), length(kernelOperands), Int(!isnothing(asyncObject)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(asyncDependencies),
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            Int(!isnothing(clusterSizeX)),
+            Int(!isnothing(clusterSizeY)),
+            Int(!isnothing(clusterSizeZ)),
+            Int(!isnothing(dynamicSharedMemorySize)),
+            length(kernelOperands),
+            Int(!isnothing(asyncObject)),
+        ]),
+    )
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.launch_func", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.launch_func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1178,24 +1475,66 @@ know what value corresponds to threadIdx.x for coalescing). We can recover
 these properties by analyzing the operations producing values, but it is
 easier just to have that information by construction.
 """
-function launch(asyncDependencies::Vector{Value}, gridSizeX::Value, gridSizeY::Value, gridSizeZ::Value, blockSizeX::Value, blockSizeY::Value, blockSizeZ::Value, clusterSizeX=nothing::Union{Nothing, Value}; clusterSizeY=nothing::Union{Nothing, Value}, clusterSizeZ=nothing::Union{Nothing, Value}, dynamicSharedMemorySize=nothing::Union{Nothing, Value}, asyncToken=nothing::Union{Nothing, IR.Type}, body::Region, location=Location())
+function launch(
+    asyncDependencies::Vector{Value},
+    gridSizeX::Value,
+    gridSizeY::Value,
+    gridSizeZ::Value,
+    blockSizeX::Value,
+    blockSizeY::Value,
+    blockSizeZ::Value,
+    clusterSizeX=nothing::Union{Nothing,Value};
+    clusterSizeY=nothing::Union{Nothing,Value},
+    clusterSizeZ=nothing::Union{Nothing,Value},
+    dynamicSharedMemorySize=nothing::Union{Nothing,Value},
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., gridSizeX, gridSizeY, gridSizeZ, blockSizeX, blockSizeY, blockSizeZ, ]
-    owned_regions = Region[body, ]
+    operands = Value[
+        asyncDependencies...,
+        gridSizeX,
+        gridSizeY,
+        gridSizeZ,
+        blockSizeX,
+        blockSizeY,
+        blockSizeZ,
+    ]
+    owned_regions = Region[body,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(clusterSizeX) && push!(operands, clusterSizeX)
     !isnothing(clusterSizeY) && push!(operands, clusterSizeY)
     !isnothing(clusterSizeZ) && push!(operands, clusterSizeZ)
     !isnothing(dynamicSharedMemorySize) && push!(operands, dynamicSharedMemorySize)
-    push!(attributes, operandsegmentsizes([length(asyncDependencies), 1, 1, 1, 1, 1, 1, Int(!isnothing(clusterSizeX)), Int(!isnothing(clusterSizeY)), Int(!isnothing(clusterSizeZ)), Int(!isnothing(dynamicSharedMemorySize)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(asyncDependencies),
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            Int(!isnothing(clusterSizeX)),
+            Int(!isnothing(clusterSizeY)),
+            Int(!isnothing(clusterSizeZ)),
+            Int(!isnothing(dynamicSharedMemorySize)),
+        ]),
+    )
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.launch", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.launch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1217,19 +1556,29 @@ that case, it returns a !gpu.async.token.
 %token = gpu.memcpy async [%dep] %dst, %src : memref<?xf32, 1>, memref<?xf32>
 ```
 """
-function memcpy(asyncDependencies::Vector{Value}, dst::Value, src::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function memcpy(
+    asyncDependencies::Vector{Value},
+    dst::Value,
+    src::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., dst, src, ]
+    operands = Value[asyncDependencies..., dst, src]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.memcpy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.memcpy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1251,19 +1600,29 @@ that case, it returns a !gpu.async.token.
 %token = gpu.memset async [%dep] %dst, %value : memref<?xf32, 1>, f32
 ```
 """
-function memset(asyncDependencies::Vector{Value}, dst::Value, value::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function memset(
+    asyncDependencies::Vector{Value},
+    dst::Value,
+    value::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., dst, value, ]
+    operands = Value[asyncDependencies..., dst, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.memset", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.memset",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1278,12 +1637,16 @@ function module_end(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.module_end", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.module_end",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1298,19 +1661,23 @@ Returns the number of subgroups within a workgroup.
 %numSg = gpu.num_subgroups : index
 ```
 """
-function num_subgroups(; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function num_subgroups(; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "gpu.num_subgroups", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.num_subgroups",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1325,16 +1692,20 @@ imposed by one\'s target platform.
 """
 function printf(args::Vector{Value}; format, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[args..., ]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("format", format), ]
-    
-    IR.create_operation(
-        "gpu.printf", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("format", format),]
+
+    return IR.create_operation(
+        "gpu.printf",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1347,16 +1718,20 @@ by an invocation of the `gpu.func`.
 """
 function return_(operands::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.return", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.return",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1382,21 +1757,36 @@ The matrix arguments can also be associated with one of the following
 operators: NON_TRANSPOSE, TRANSPOSE, CONJUGATE_TRANSPOSE. The default value
 is NON_TRANSPOSE.
 """
-function sddmm_buffer_size(asyncDependencies::Vector{Value}, dnmatA::Value, dnmatB::Value, spmatC::Value; bufferSz::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, location=Location())
-    op_ty_results = IR.Type[bufferSz, ]
-    operands = Value[asyncDependencies..., dnmatA, dnmatB, spmatC, ]
+function sddmm_buffer_size(
+    asyncDependencies::Vector{Value},
+    dnmatA::Value,
+    dnmatB::Value,
+    spmatC::Value;
+    bufferSz::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    location=Location(),
+)
+    op_ty_results = IR.Type[bufferSz,]
+    operands = Value[asyncDependencies..., dnmatA, dnmatB, spmatC]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.sddmm_buffer_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.sddmm_buffer_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1422,21 +1812,36 @@ The matrix arguments can also be associated with one of the following
 operators: NON_TRANSPOSE, TRANSPOSE, CONJUGATE_TRANSPOSE. The default value
 is NON_TRANSPOSE.
 """
-function sddmm(asyncDependencies::Vector{Value}, dnmatA::Value, dnmatB::Value, spmatC::Value, buffer::Value; asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, location=Location())
+function sddmm(
+    asyncDependencies::Vector{Value},
+    dnmatA::Value,
+    dnmatB::Value,
+    spmatC::Value,
+    buffer::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., dnmatA, dnmatB, spmatC, buffer, ]
+    operands = Value[asyncDependencies..., dnmatA, dnmatB, spmatC, buffer]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.sddmm", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.sddmm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1458,19 +1863,31 @@ that case, it returns a `!gpu.async.token` in addition to the environment.
       : memref<?xf32>, memref<?xindex>, memref<?xindex>
 ```
 """
-function set_csr_pointers(asyncDependencies::Vector{Value}, spmat::Value, positions::Value, coordinates::Value, values::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function set_csr_pointers(
+    asyncDependencies::Vector{Value},
+    spmat::Value,
+    positions::Value,
+    coordinates::Value,
+    values::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., spmat, positions, coordinates, values, ]
+    operands = Value[asyncDependencies..., spmat, positions, coordinates, values]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.set_csr_pointers", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.set_csr_pointers",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1483,16 +1900,20 @@ thread-local.
 """
 function set_default_device(devIndex::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[devIndex, ]
+    operands = Value[devIndex,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.set_default_device", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.set_default_device",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1517,20 +1938,32 @@ shuffle. The width needs to be the same for all invocations that participate
 in the shuffle. Exactly the first `width` invocations of a subgroup need to
 execute this op in convergence.
 """
-function shuffle(value::Value, offset::Value, width::Value; shuffleResult=nothing::Union{Nothing, IR.Type}, valid=nothing::Union{Nothing, IR.Type}, mode, location=Location())
+function shuffle(
+    value::Value,
+    offset::Value,
+    width::Value;
+    shuffleResult=nothing::Union{Nothing,IR.Type},
+    valid=nothing::Union{Nothing,IR.Type},
+    mode,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, offset, width, ]
+    operands = Value[value, offset, width]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("mode", mode), ]
+    attributes = NamedAttribute[NamedAttribute("mode", mode),]
     !isnothing(shuffleResult) && push!(op_ty_results, shuffleResult)
     !isnothing(valid) && push!(op_ty_results, valid)
-    
-    IR.create_operation(
-        "gpu.shuffle", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.shuffle",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1554,21 +1987,36 @@ The matrix arguments can also be associated with one of the following
 operators: NON_TRANSPOSE, TRANSPOSE, CONJUGATE_TRANSPOSE. The default value
 is NON_TRANSPOSE.
 """
-function spgemm_copy(asyncDependencies::Vector{Value}, desc::Value, spmatA::Value, spmatB::Value, spmatC::Value; asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, location=Location())
+function spgemm_copy(
+    asyncDependencies::Vector{Value},
+    desc::Value,
+    spmatA::Value,
+    spmatB::Value,
+    spmatC::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., desc, spmatA, spmatB, spmatC, ]
+    operands = Value[asyncDependencies..., desc, spmatA, spmatB, spmatC]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.spgemm_copy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spgemm_copy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1590,19 +2038,28 @@ that case, it returns a `!gpu.async.token` in addition to the environment.
 %desc, %token = gpu.spgemm_create_descr async [%dep]
 ```
 """
-function spgemm_create_descr(asyncDependencies::Vector{Value}; desc::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[desc, ]
-    operands = Value[asyncDependencies..., ]
+function spgemm_create_descr(
+    asyncDependencies::Vector{Value};
+    desc::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[desc,]
+    operands = Value[asyncDependencies...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.spgemm_create_descr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spgemm_create_descr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1621,19 +2078,28 @@ that case, it returns a `!gpu.async.token` in addition to the environment.
 %token = gpu.spgemm_destroy_descr async [%dep] %desc
 ```
 """
-function spgemm_destroy_descr(asyncDependencies::Vector{Value}, desc::Value; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function spgemm_destroy_descr(
+    asyncDependencies::Vector{Value},
+    desc::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., desc, ]
+    operands = Value[asyncDependencies..., desc]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.spgemm_destroy_descr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spgemm_destroy_descr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1666,21 +2132,42 @@ The matrix arguments can also be associated with one of the following
 operators: NON_TRANSPOSE, TRANSPOSE, CONJUGATE_TRANSPOSE. The default value
 is NON_TRANSPOSE.
 """
-function spgemm_work_estimation_or_compute(asyncDependencies::Vector{Value}, desc::Value, spmatA::Value, spmatB::Value, spmatC::Value, bufferSz::Value, buffer::Value; bufferSzNew::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, kind, location=Location())
-    op_ty_results = IR.Type[bufferSzNew, ]
-    operands = Value[asyncDependencies..., desc, spmatA, spmatB, spmatC, bufferSz, buffer, ]
+function spgemm_work_estimation_or_compute(
+    asyncDependencies::Vector{Value},
+    desc::Value,
+    spmatA::Value,
+    spmatB::Value,
+    spmatC::Value,
+    bufferSz::Value,
+    buffer::Value;
+    bufferSzNew::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    kind,
+    location=Location(),
+)
+    op_ty_results = IR.Type[bufferSzNew,]
+    operands = Value[asyncDependencies..., desc, spmatA, spmatB, spmatC, bufferSz, buffer]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), NamedAttribute("kind", kind), ]
+    attributes = NamedAttribute[
+        NamedAttribute("computeType", computeType), NamedAttribute("kind", kind)
+    ]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.spgemm_work_estimation_or_compute", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spgemm_work_estimation_or_compute",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1706,22 +2193,37 @@ is NON_TRANSPOSE.
 %bufferszs, %token = gpu.spmm_buffer_size async [%dep] %spmatA{TRANSPOSE}, %dnmatB{TRANSPOSE}, %dnmatC : i64 into f32
 ```
 """
-function spmm_buffer_size(asyncDependencies::Vector{Value}, spmatA::Value, dnmatB::Value, dnmatC::Value; bufferSzs::Vector{IR.Type}, asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, location=Location())
-    op_ty_results = IR.Type[bufferSzs..., ]
-    operands = Value[asyncDependencies..., spmatA, dnmatB, dnmatC, ]
+function spmm_buffer_size(
+    asyncDependencies::Vector{Value},
+    spmatA::Value,
+    dnmatB::Value,
+    dnmatC::Value;
+    bufferSzs::Vector{IR.Type},
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    location=Location(),
+)
+    op_ty_results = IR.Type[bufferSzs...,]
+    operands = Value[asyncDependencies..., spmatA, dnmatB, dnmatC]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    push!(attributes, resultsegmentsizes([length(bufferSzs), Int(!isnothing(asyncToken)), ]))
+    push!(attributes, resultsegmentsizes([length(bufferSzs), Int(!isnothing(asyncToken))]))
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.spmm_buffer_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spmm_buffer_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1747,22 +2249,40 @@ is NON_TRANSPOSE.
 %token = gpu.spmm async [%dep] %spmatA{TRANSPOSE}, %dnmatB{TRANSPOSE}, %dnmatC, %buffers : type(\$buffers) into f32
 ```
 """
-function spmm(asyncDependencies::Vector{Value}, spmatA::Value, dnmatB::Value, dnmatC::Value, buffers::Vector{Value}; asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, modeB=nothing, computeType, location=Location())
+function spmm(
+    asyncDependencies::Vector{Value},
+    spmatA::Value,
+    dnmatB::Value,
+    dnmatC::Value,
+    buffers::Vector{Value};
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    modeB=nothing,
+    computeType,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., spmatA, dnmatB, dnmatC, buffers..., ]
+    operands = Value[asyncDependencies..., spmatA, dnmatB, dnmatC, buffers...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
-    push!(attributes, operandsegmentsizes([length(asyncDependencies), 1, 1, 1, length(buffers), ]))
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
+    push!(
+        attributes,
+        operandsegmentsizes([length(asyncDependencies), 1, 1, 1, length(buffers)]),
+    )
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
     !isnothing(modeB) && push!(attributes, NamedAttribute("modeB", modeB))
-    
-    IR.create_operation(
-        "gpu.spmm", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spmm",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1788,20 +2308,34 @@ is NON_TRANSPOSE.
 %buffersz, %token = gpu.spmv_buffer_size async [%dep] %spmatA{TRANSPOSE}, %dnX, %dnY into f32
 ```
 """
-function spmv_buffer_size(asyncDependencies::Vector{Value}, spmatA::Value, dnX::Value, dnY::Value; bufferSz::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, computeType, location=Location())
-    op_ty_results = IR.Type[bufferSz, ]
-    operands = Value[asyncDependencies..., spmatA, dnX, dnY, ]
+function spmv_buffer_size(
+    asyncDependencies::Vector{Value},
+    spmatA::Value,
+    dnX::Value,
+    dnY::Value;
+    bufferSz::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    computeType,
+    location=Location(),
+)
+    op_ty_results = IR.Type[bufferSz,]
+    operands = Value[asyncDependencies..., spmatA, dnX, dnY]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
-    
-    IR.create_operation(
-        "gpu.spmv_buffer_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spmv_buffer_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1827,20 +2361,34 @@ is NON_TRANSPOSE.
 %token = gpu.spmv async [%dep] %spmatA{TRANSPOSE}, %dnX, %dnY : memref<?xf64> into bf16
 ```
 """
-function spmv(asyncDependencies::Vector{Value}, spmatA::Value, dnX::Value, dnY::Value, buffer::Value; asyncToken=nothing::Union{Nothing, IR.Type}, modeA=nothing, computeType, location=Location())
+function spmv(
+    asyncDependencies::Vector{Value},
+    spmatA::Value,
+    dnX::Value,
+    dnY::Value,
+    buffer::Value;
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    modeA=nothing,
+    computeType,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., spmatA, dnX, dnY, buffer, ]
+    operands = Value[asyncDependencies..., spmatA, dnX, dnY, buffer]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("computeType", computeType), ]
+    attributes = NamedAttribute[NamedAttribute("computeType", computeType),]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
     !isnothing(modeA) && push!(attributes, NamedAttribute("modeA", modeA))
-    
-    IR.create_operation(
-        "gpu.spmv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spmv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1860,19 +2408,31 @@ that case, it returns a `!gpu.async.token` in addition to the environment.
 %rows, %cols, %nnz, %token = gpu.spmat_get_size async [%dep] %spmatC
 ```
 """
-function spmat_get_size(asyncDependencies::Vector{Value}, spmat::Value; rows::IR.Type, cols::IR.Type, nnz::IR.Type, asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
-    op_ty_results = IR.Type[rows, cols, nnz, ]
-    operands = Value[asyncDependencies..., spmat, ]
+function spmat_get_size(
+    asyncDependencies::Vector{Value},
+    spmat::Value;
+    rows::IR.Type,
+    cols::IR.Type,
+    nnz::IR.Type,
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
+    op_ty_results = IR.Type[rows, cols, nnz]
+    operands = Value[asyncDependencies..., spmat]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.spmat_get_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.spmat_get_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1888,19 +2448,23 @@ workgroup.
 %sgId = gpu.subgroup_id : index
 ```
 """
-function subgroup_id(; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function subgroup_id(; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "gpu.subgroup_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1935,21 +2499,33 @@ This op is meant to be used along with `gpu.subgroup_mma_store_matrix` and
   -> !gpu.mma_matrix<16x16xf16, \"COp\">
 ```
 """
-function subgroup_mma_compute(opA::Value, opB::Value, opC::Value; res=nothing::Union{Nothing, IR.Type}, a_transpose=nothing, b_transpose=nothing, location=Location())
+function subgroup_mma_compute(
+    opA::Value,
+    opB::Value,
+    opC::Value;
+    res=nothing::Union{Nothing,IR.Type},
+    a_transpose=nothing,
+    b_transpose=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[opA, opB, opC, ]
+    operands = Value[opA, opB, opC]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(res) && push!(op_ty_results, res)
     !isnothing(a_transpose) && push!(attributes, NamedAttribute("a_transpose", a_transpose))
     !isnothing(b_transpose) && push!(attributes, NamedAttribute("b_transpose", b_transpose))
-    
-    IR.create_operation(
-        "gpu.subgroup_mma_compute", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_mma_compute",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -1977,17 +2553,21 @@ This op is meant to be used along with `gpu.subgroup_mma_compute`.
 ```
 """
 function subgroup_mma_constant_matrix(value::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[value, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.subgroup_mma_constant_matrix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_mma_constant_matrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2011,18 +2591,24 @@ This op is meant to be used along with `gpu.subgroup_mma_compute`.
   -> !gpu.mma_matrix<16x16xf16, \"COp\">
 ```
 """
-function subgroup_mma_elementwise(args::Vector{Value}; res::IR.Type, opType, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+function subgroup_mma_elementwise(
+    args::Vector{Value}; res::IR.Type, opType, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("opType", opType), ]
-    
-    IR.create_operation(
-        "gpu.subgroup_mma_elementwise", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("opType", opType),]
+
+    return IR.create_operation(
+        "gpu.subgroup_mma_elementwise",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2054,19 +2640,30 @@ This op is often meant to be used along with `gpu.subgroup_mma_store_matrix` and
       : memref<32x32xf16, 3>, !gpu.mma_matrix<16x16xf16, \"AOp\">
 ```
 """
-function subgroup_mma_load_matrix(srcMemref::Value, indices::Vector{Value}; res::IR.Type, leadDimension, transpose=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[srcMemref, indices..., ]
+function subgroup_mma_load_matrix(
+    srcMemref::Value,
+    indices::Vector{Value};
+    res::IR.Type,
+    leadDimension,
+    transpose=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[srcMemref, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("leadDimension", leadDimension), ]
+    attributes = NamedAttribute[NamedAttribute("leadDimension", leadDimension),]
     !isnothing(transpose) && push!(attributes, NamedAttribute("transpose", transpose))
-    
-    IR.create_operation(
-        "gpu.subgroup_mma_load_matrix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_mma_load_matrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2093,19 +2690,30 @@ gpu.subgroup_mma_store_matrix %D, %sg[%i,%j] : { leadDimension = 32 : i32}
                 : !gpu.mma_matrix<16x16xf16, \"COp\">, memref<32x32xf16, 3>
 ```
 """
-function subgroup_mma_store_matrix(src::Value, dstMemref::Value, indices::Vector{Value}; leadDimension, transpose=nothing, location=Location())
+function subgroup_mma_store_matrix(
+    src::Value,
+    dstMemref::Value,
+    indices::Vector{Value};
+    leadDimension,
+    transpose=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, dstMemref, indices..., ]
+    operands = Value[src, dstMemref, indices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("leadDimension", leadDimension), ]
+    attributes = NamedAttribute[NamedAttribute("leadDimension", leadDimension),]
     !isnothing(transpose) && push!(attributes, NamedAttribute("transpose", transpose))
-    
-    IR.create_operation(
-        "gpu.subgroup_mma_store_matrix", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_mma_store_matrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2133,20 +2741,30 @@ of:
 *  Floating point types: `add`, `mul`, `minnumf`, `maxnumf`, `minimumf`,
    `maximumf`
 """
-function subgroup_reduce(value::Value; result=nothing::Union{Nothing, IR.Type}, op, uniform=nothing, location=Location())
+function subgroup_reduce(
+    value::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    op,
+    uniform=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, ]
+    operands = Value[value,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("op", op), ]
+    attributes = NamedAttribute[NamedAttribute("op", op),]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(uniform) && push!(attributes, NamedAttribute("uniform", uniform))
-    
-    IR.create_operation(
-        "gpu.subgroup_reduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_reduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2161,19 +2779,23 @@ Returns the number of threads within a subgroup.
 %sgSz = gpu.subgroup_size : index
 ```
 """
-function subgroup_size(; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function subgroup_size(; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "gpu.subgroup_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.subgroup_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2190,12 +2812,16 @@ function terminator(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.terminator", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.terminator",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2211,19 +2837,25 @@ along the x, y, or z `dimension`.
 %tIdX = gpu.thread_id x
 ```
 """
-function thread_id(; result_0=nothing::Union{Nothing, IR.Type}, dimension, location=Location())
+function thread_id(;
+    result_0=nothing::Union{Nothing,IR.Type}, dimension, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("dimension", dimension), ]
+    attributes = NamedAttribute[NamedAttribute("dimension", dimension),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "gpu.thread_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.thread_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -2260,19 +2892,27 @@ once this op completes. Example usage:
 gpu.wait [%t0, %t1]
 ```
 """
-function wait(asyncDependencies::Vector{Value}; asyncToken=nothing::Union{Nothing, IR.Type}, location=Location())
+function wait(
+    asyncDependencies::Vector{Value};
+    asyncToken=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[asyncDependencies..., ]
+    operands = Value[asyncDependencies...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncToken) && push!(op_ty_results, asyncToken)
-    
-    IR.create_operation(
-        "gpu.wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2290,16 +2930,20 @@ gpu.yield %f0, %f1 : f32, f32
 """
 function yield(values::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[values..., ]
+    operands = Value[values...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "gpu.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "gpu.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # gpu

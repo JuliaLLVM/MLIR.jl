@@ -1,6 +1,7 @@
 module pdl
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -19,19 +20,29 @@ pdl.apply_native_constraint \"myConstraint\"(%input, %attr, %op : !pdl.value, !p
 %attr = pdl.apply_native_constraint \"with_result\"(%root : !pdl.operation) : !pdl.attribute
 ```
 """
-function apply_native_constraint(args::Vector{Value}; results::Vector{IR.Type}, name, isNegated=nothing, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[args..., ]
+function apply_native_constraint(
+    args::Vector{Value};
+    results::Vector{IR.Type},
+    name,
+    isNegated=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
+    attributes = NamedAttribute[NamedAttribute("name", name),]
     !isnothing(isNegated) && push!(attributes, NamedAttribute("isNegated", isNegated))
-    
-    IR.create_operation(
-        "pdl.apply_native_constraint", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.apply_native_constraint",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -63,18 +74,24 @@ void registerNativeRewrite(PDLPatternModule &pdlModule) {
 }
 ```
 """
-function apply_native_rewrite(args::Vector{Value}; results::Vector{IR.Type}, name, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[args..., ]
+function apply_native_rewrite(
+    args::Vector{Value}; results::Vector{IR.Type}, name, location=Location()
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
-    
-    IR.create_operation(
-        "pdl.apply_native_rewrite", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("name", name),]
+
+    return IR.create_operation(
+        "pdl.apply_native_rewrite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -103,20 +120,29 @@ defined within a `pdl.rewrite` region, the constant value must be specified.
 %attr = pdl.attribute = \"hello\"
 ```
 """
-function attribute(valueType=nothing::Union{Nothing, Value}; attr::IR.Type, value=nothing, location=Location())
-    op_ty_results = IR.Type[attr, ]
+function attribute(
+    valueType=nothing::Union{Nothing,Value};
+    attr::IR.Type,
+    value=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[attr,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(valueType) && push!(operands, valueType)
     !isnothing(value) && push!(attributes, NamedAttribute("value", value))
-    
-    IR.create_operation(
-        "pdl.attribute", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.attribute",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -135,16 +161,20 @@ pdl.erase %root
 """
 function erase(opValue::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[opValue, ]
+    operands = Value[opValue,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "pdl.erase", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.erase",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -169,19 +199,25 @@ may partially constrain an operand by specifying an expected value type
 %operand = pdl.operand : %type
 ```
 """
-function operand(valueType=nothing::Union{Nothing, Value}; value::IR.Type, location=Location())
-    op_ty_results = IR.Type[value, ]
+function operand(
+    valueType=nothing::Union{Nothing,Value}; value::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[value,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(valueType) && push!(operands, valueType)
-    
-    IR.create_operation(
-        "pdl.operand", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.operand",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -206,19 +242,25 @@ operands by specifying expected value types (via `pdl.types` operations).
 %typed_operands = pdl.operands : %types
 ```
 """
-function operands(valueType=nothing::Union{Nothing, Value}; value::IR.Type, location=Location())
-    op_ty_results = IR.Type[value, ]
+function operands(
+    valueType=nothing::Union{Nothing,Value}; value::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[value,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(valueType) && push!(operands, valueType)
-    
-    IR.create_operation(
-        "pdl.operands", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.operands",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -319,20 +361,37 @@ def MyOp {
 %op = pdl.operation \"foo.op\" -> (%result, %otherResults : !pdl.type, !pdl.range<type>)
 ```
 """
-function operation(operandValues::Vector{Value}, attributeValues::Vector{Value}, typeValues::Vector{Value}; op::IR.Type, opName=nothing, attributeValueNames, location=Location())
-    op_ty_results = IR.Type[op, ]
-    operands = Value[operandValues..., attributeValues..., typeValues..., ]
+function operation(
+    operandValues::Vector{Value},
+    attributeValues::Vector{Value},
+    typeValues::Vector{Value};
+    op::IR.Type,
+    opName=nothing,
+    attributeValueNames,
+    location=Location(),
+)
+    op_ty_results = IR.Type[op,]
+    operands = Value[operandValues..., attributeValues..., typeValues...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("attributeValueNames", attributeValueNames), ]
-    push!(attributes, operandsegmentsizes([length(operandValues), length(attributeValues), length(typeValues), ]))
+    attributes = NamedAttribute[NamedAttribute("attributeValueNames", attributeValueNames),]
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(operandValues), length(attributeValues), length(typeValues)
+        ]),
+    )
     !isnothing(opName) && push!(attributes, NamedAttribute("opName", opName))
-    
-    IR.create_operation(
-        "pdl.operation", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.operation",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -363,16 +422,20 @@ pdl.pattern : benefit(1) {
 function pattern(; benefit, sym_name=nothing, bodyRegion::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[bodyRegion, ]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("benefit", benefit), ]
+    attributes = NamedAttribute[NamedAttribute("benefit", benefit),]
     !isnothing(sym_name) && push!(attributes, NamedAttribute("sym_name", sym_name))
-    
-    IR.create_operation(
-        "pdl.pattern", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.pattern",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -404,17 +467,21 @@ there are multiple sub ranges used for construction, we won\'t be able
 to determine their sizes during constraint time.
 """
 function range(arguments::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[arguments..., ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[arguments...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "pdl.range", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.range",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -443,20 +510,32 @@ pdl.replace %root with (%vals : !pdl.range<value>)
 pdl.replace %root with %otherOp
 ```
 """
-function replace(opValue::Value, replOperation=nothing::Union{Nothing, Value}; replValues::Vector{Value}, location=Location())
+function replace(
+    opValue::Value,
+    replOperation=nothing::Union{Nothing,Value};
+    replValues::Vector{Value},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[opValue, replValues..., ]
+    operands = Value[opValue, replValues...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(replOperation) && push!(operands, replOperation)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(replOperation)), length(replValues), ]))
-    
-    IR.create_operation(
-        "pdl.replace", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([1, Int(!isnothing(replOperation)), length(replValues)]),
+    )
+
+    return IR.create_operation(
+        "pdl.replace",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -483,17 +562,21 @@ as defined by the ODS definition of the operation.
 ```
 """
 function result(parent::Value; val::IR.Type, index, location=Location())
-    op_ty_results = IR.Type[val, ]
-    operands = Value[parent, ]
+    op_ty_results = IR.Type[val,]
+    operands = Value[parent,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("index", index), ]
-    
-    IR.create_operation(
-        "pdl.result", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("index", index),]
+
+    return IR.create_operation(
+        "pdl.result",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -527,18 +610,22 @@ operation.
 ```
 """
 function results(parent::Value; val::IR.Type, index=nothing, location=Location())
-    op_ty_results = IR.Type[val, ]
-    operands = Value[parent, ]
+    op_ty_results = IR.Type[val,]
+    operands = Value[parent,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(index) && push!(attributes, NamedAttribute("index", index))
-    
-    IR.create_operation(
-        "pdl.results", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.results",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -581,21 +668,31 @@ pdl.rewrite {
 }
 ```
 """
-function rewrite(root=nothing::Union{Nothing, Value}; externalArgs::Vector{Value}, name=nothing, bodyRegion::Region, location=Location())
+function rewrite(
+    root=nothing::Union{Nothing,Value};
+    externalArgs::Vector{Value},
+    name=nothing,
+    bodyRegion::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[externalArgs..., ]
-    owned_regions = Region[bodyRegion, ]
+    operands = Value[externalArgs...,]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(root) && push!(operands, root)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(root)), length(externalArgs), ]))
+    push!(attributes, operandsegmentsizes([Int(!isnothing(root)), length(externalArgs)]))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "pdl.rewrite", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "pdl.rewrite",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -618,18 +715,23 @@ partially constrain the result by specifying a constant `Type`.
 ```
 """
 function type(; result::IR.Type, constantType=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(constantType) && push!(attributes, NamedAttribute("constantType", constantType))
-    
-    IR.create_operation(
-        "pdl.type", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(constantType) &&
+        push!(attributes, NamedAttribute("constantType", constantType))
+
+    return IR.create_operation(
+        "pdl.type",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -652,18 +754,23 @@ an array of `Type`s.
 ```
 """
 function types(; result::IR.Type, constantTypes=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(constantTypes) && push!(attributes, NamedAttribute("constantTypes", constantTypes))
-    
-    IR.create_operation(
-        "pdl.types", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(constantTypes) &&
+        push!(attributes, NamedAttribute("constantTypes", constantTypes))
+
+    return IR.create_operation(
+        "pdl.types",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # pdl

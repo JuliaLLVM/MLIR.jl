@@ -1,6 +1,7 @@
 module emitc
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -22,17 +23,21 @@ can be applied to a single operand.
 ```
 """
 function apply(operand::Value; result::IR.Type, applicableOperator, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("applicableOperator", applicableOperator), ]
-    
-    IR.create_operation(
-        "emitc.apply", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("applicableOperator", applicableOperator),]
+
+    return IR.create_operation(
+        "emitc.apply",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -55,20 +60,32 @@ specifying order of operands and attributes in the call as follows:
 %0 = \"emitc.call\"() {callee = \"foo\"} : () -> i32
 ```
 """
-function call(operands::Vector{Value}; result_0::Vector{IR.Type}, callee, args=nothing, template_args=nothing, location=Location())
-    op_ty_results = IR.Type[result_0..., ]
-    operands = Value[operands..., ]
+function call(
+    operands::Vector{Value};
+    result_0::Vector{IR.Type},
+    callee,
+    args=nothing,
+    template_args=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0...,]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("callee", callee), ]
+    attributes = NamedAttribute[NamedAttribute("callee", callee),]
     !isnothing(args) && push!(attributes, NamedAttribute("args", args))
-    !isnothing(template_args) && push!(attributes, NamedAttribute("template_args", template_args))
-    
-    IR.create_operation(
-        "emitc.call", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(template_args) &&
+        push!(attributes, NamedAttribute("template_args", template_args))
+
+    return IR.create_operation(
+        "emitc.call",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -94,17 +111,21 @@ attribute and the EmitC opaque type.
 ```
 """
 function constant(; result_0::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[result_0, ]
+    op_ty_results = IR.Type[result_0,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "emitc.constant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "emitc.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -135,14 +156,19 @@ function include_(; include_, is_standard_include=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("include", include_), ]
-    !isnothing(is_standard_include) && push!(attributes, NamedAttribute("is_standard_include", is_standard_include))
-    
-    IR.create_operation(
-        "emitc.include", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("include", include_),]
+    !isnothing(is_standard_include) &&
+        push!(attributes, NamedAttribute("is_standard_include", is_standard_include))
+
+    return IR.create_operation(
+        "emitc.include",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # emitc

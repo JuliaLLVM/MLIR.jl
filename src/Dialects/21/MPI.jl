@@ -1,6 +1,7 @@
 module mpi
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -17,19 +18,30 @@ supported.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function allreduce(sendbuf::Value, recvbuf::Value, comm::Value; retval=nothing::Union{Nothing, IR.Type}, op, location=Location())
+function allreduce(
+    sendbuf::Value,
+    recvbuf::Value,
+    comm::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    op,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[sendbuf, recvbuf, comm, ]
+    operands = Value[sendbuf, recvbuf, comm]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("op", op), ]
+    attributes = NamedAttribute[NamedAttribute("op", op),]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.allreduce", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.allreduce",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -42,19 +54,23 @@ reached this routine.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function barrier(comm::Value; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function barrier(comm::Value; retval=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[comm, ]
+    operands = Value[comm,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.barrier", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -64,19 +80,25 @@ end
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function comm_rank(comm::Value; retval=nothing::Union{Nothing, IR.Type}, rank::IR.Type, location=Location())
-    op_ty_results = IR.Type[rank, ]
-    operands = Value[comm, ]
+function comm_rank(
+    comm::Value; retval=nothing::Union{Nothing,IR.Type}, rank::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[rank,]
+    operands = Value[comm,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.comm_rank", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.comm_rank",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -86,19 +108,25 @@ end
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function comm_size(comm::Value; retval=nothing::Union{Nothing, IR.Type}, size::IR.Type, location=Location())
-    op_ty_results = IR.Type[size, ]
-    operands = Value[comm, ]
+function comm_size(
+    comm::Value; retval=nothing::Union{Nothing,IR.Type}, size::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[size,]
+    operands = Value[comm,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.comm_size", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.comm_size",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -113,19 +141,30 @@ in the new communicator.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function comm_split(comm::Value, color::Value, key::Value; retval=nothing::Union{Nothing, IR.Type}, newcomm::IR.Type, location=Location())
-    op_ty_results = IR.Type[newcomm, ]
-    operands = Value[comm, color, key, ]
+function comm_split(
+    comm::Value,
+    color::Value,
+    key::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    newcomm::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[newcomm,]
+    operands = Value[comm, color, key]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.comm_split", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.comm_split",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -135,17 +174,21 @@ end
 This operation returns the predefined MPI_COMM_WORLD communicator.
 """
 function comm_world(; comm::IR.Type, location=Location())
-    op_ty_results = IR.Type[comm, ]
+    op_ty_results = IR.Type[comm,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "mpi.comm_world", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.comm_world",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -156,17 +199,21 @@ end
 MPI error classes.
 """
 function error_class(val::Value; errclass::IR.Type, location=Location())
-    op_ty_results = IR.Type[errclass, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[errclass,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "mpi.error_class", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.error_class",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -180,19 +227,23 @@ Notably, MPI_Init cannot be called again in the same program.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function finalize(; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function finalize(; retval=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.finalize", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.finalize",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -207,19 +258,31 @@ ranks.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function irecv(ref::Value, tag::Value, source::Value, comm::Value; retval=nothing::Union{Nothing, IR.Type}, req::IR.Type, location=Location())
-    op_ty_results = IR.Type[req, ]
-    operands = Value[ref, tag, source, comm, ]
+function irecv(
+    ref::Value,
+    tag::Value,
+    source::Value,
+    comm::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    req::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[req,]
+    operands = Value[ref, tag, source, comm]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.irecv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.irecv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -234,19 +297,31 @@ ranks.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function isend(ref::Value, tag::Value, dest::Value, comm::Value; retval=nothing::Union{Nothing, IR.Type}, req::IR.Type, location=Location())
-    op_ty_results = IR.Type[req, ]
-    operands = Value[ref, tag, dest, comm, ]
+function isend(
+    ref::Value,
+    tag::Value,
+    dest::Value,
+    comm::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    req::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[req,]
+    operands = Value[ref, tag, dest, comm]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.isend", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.isend",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -261,19 +336,23 @@ Passing &argc, &argv is not supported currently.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function init(; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function init(; retval=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.init", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.init",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -291,19 +370,30 @@ is not yet ported to MLIR.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function recv(ref::Value, tag::Value, source::Value, comm::Value; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function recv(
+    ref::Value,
+    tag::Value,
+    source::Value,
+    comm::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ref, tag, source, comm, ]
+    operands = Value[ref, tag, source, comm]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.recv", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.recv",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -314,17 +404,21 @@ This operation compares MPI status codes to known error class
 constants such as `MPI_SUCCESS`, or `MPI_ERR_COMM`.
 """
 function retval_check(val::Value; res::IR.Type, errclass, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[val,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("errclass", errclass), ]
-    
-    IR.create_operation(
-        "mpi.retval_check", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("errclass", errclass),]
+
+    return IR.create_operation(
+        "mpi.retval_check",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -338,19 +432,30 @@ the matching of multiple sends and receives between the same ranks.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function send(ref::Value, tag::Value, dest::Value, comm::Value; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function send(
+    ref::Value,
+    tag::Value,
+    dest::Value,
+    comm::Value;
+    retval=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ref, tag, dest, comm, ]
+    operands = Value[ref, tag, dest, comm]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.send", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.send",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -365,19 +470,23 @@ is not yet ported to MLIR.
 This operation can optionally return an `!mpi.retval` value that can be used
 to check for errors.
 """
-function wait(req::Value; retval=nothing::Union{Nothing, IR.Type}, location=Location())
+function wait(req::Value; retval=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[req, ]
+    operands = Value[req,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(retval) && push!(op_ty_results, retval)
-    
-    IR.create_operation(
-        "mpi.wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "mpi.wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # mpi

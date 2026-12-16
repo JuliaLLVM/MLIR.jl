@@ -1,6 +1,7 @@
 module arm_sme
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -42,17 +43,21 @@ Canonicalization will look through `arm_sme.cast_tile_to_vector` and fold
 the cast away if it comes from a `arm_sme.cast_vector_to_tile`.
 """
 function cast_tile_to_vector(tile_id::Value; vector::IR.Type, location=Location())
-    op_ty_results = IR.Type[vector, ]
-    operands = Value[tile_id, ]
+    op_ty_results = IR.Type[vector,]
+    operands = Value[tile_id,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.cast_tile_to_vector", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.cast_tile_to_vector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -85,17 +90,21 @@ Canonicalization will look through `arm_sme.cast_vector_to_tile` and fold
 the cast away if it comes from a `arm_sme.cast_tile_to_vector`.
 """
 function cast_vector_to_tile(vector::Value; tile_id::IR.Type, location=Location())
-    op_ty_results = IR.Type[tile_id, ]
-    operands = Value[vector, ]
+    op_ty_results = IR.Type[tile_id,]
+    operands = Value[vector,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.cast_vector_to_tile", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.cast_vector_to_tile",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -129,17 +138,21 @@ functions.
 ```
 """
 function get_tile_id(; tile_id::IR.Type, location=Location())
-    op_ty_results = IR.Type[tile_id, ]
+    op_ty_results = IR.Type[tile_id,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.get_tile_id", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.get_tile_id",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -147,18 +160,28 @@ end
 `intr_ld1b_horiz`
 
 """
-function intr_ld1b_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1b_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1b.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1b.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -166,18 +189,28 @@ end
 `intr_ld1b_vert`
 
 """
-function intr_ld1b_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1b_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1b.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1b.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -185,18 +218,28 @@ end
 `intr_ld1d_horiz`
 
 """
-function intr_ld1d_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1d_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1d.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1d.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -204,18 +247,28 @@ end
 `intr_ld1d_vert`
 
 """
-function intr_ld1d_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1d_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1d.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1d.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -223,18 +276,28 @@ end
 `intr_ld1h_horiz`
 
 """
-function intr_ld1h_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1h_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1h.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1h.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -242,18 +305,28 @@ end
 `intr_ld1h_vert`
 
 """
-function intr_ld1h_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1h_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1h.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1h.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -261,18 +334,28 @@ end
 `intr_ld1q_horiz`
 
 """
-function intr_ld1q_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1q_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1q.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1q.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -280,18 +363,28 @@ end
 `intr_ld1q_vert`
 
 """
-function intr_ld1q_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1q_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1q.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1q.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -299,18 +392,28 @@ end
 `intr_ld1w_horiz`
 
 """
-function intr_ld1w_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1w_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1w.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1w.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -318,18 +421,28 @@ end
 `intr_ld1w_vert`
 
 """
-function intr_ld1w_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_ld1w_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1w.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1w.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -337,18 +450,29 @@ end
 `intr_mopa`
 
 """
-function intr_mopa(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_mopa(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.mopa", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.mopa",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -356,18 +480,29 @@ end
 `intr_mopa_wide`
 
 """
-function intr_mopa_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_mopa_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.mopa.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.mopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -375,18 +510,29 @@ end
 `intr_mops`
 
 """
-function intr_mops(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_mops(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.mops", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.mops",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -394,18 +540,29 @@ end
 `intr_mops_wide`
 
 """
-function intr_mops_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_mops_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.mops.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.mops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -413,18 +570,29 @@ end
 `intr_smopa_wide`
 
 """
-function intr_smopa_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_smopa_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.smopa.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.smopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -432,18 +600,29 @@ end
 `intr_smops_wide`
 
 """
-function intr_smops_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_smops_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.smops.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.smops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -451,18 +630,28 @@ end
 `intr_st1b_horiz`
 
 """
-function intr_st1b_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1b_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1b.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1b.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -470,18 +659,28 @@ end
 `intr_st1b_vert`
 
 """
-function intr_st1b_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1b_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1b.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1b.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -489,18 +688,28 @@ end
 `intr_st1d_horiz`
 
 """
-function intr_st1d_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1d_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1d.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1d.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -508,18 +717,28 @@ end
 `intr_st1d_vert`
 
 """
-function intr_st1d_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1d_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1d.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1d.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -527,18 +746,28 @@ end
 `intr_st1h_horiz`
 
 """
-function intr_st1h_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1h_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1h.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1h.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -546,18 +775,28 @@ end
 `intr_st1h_vert`
 
 """
-function intr_st1h_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1h_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1h.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1h.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -565,18 +804,28 @@ end
 `intr_st1q_horiz`
 
 """
-function intr_st1q_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1q_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1q.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1q.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -584,18 +833,28 @@ end
 `intr_st1q_vert`
 
 """
-function intr_st1q_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1q_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1q.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1q.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -603,18 +862,28 @@ end
 `intr_st1w_horiz`
 
 """
-function intr_st1w_horiz(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1w_horiz(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1w.horiz", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1w.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -622,18 +891,28 @@ end
 `intr_st1w_vert`
 
 """
-function intr_st1w_vert(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value; location=Location())
+function intr_st1w_vert(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1w.vert", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.st1w.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -643,16 +922,20 @@ end
 """
 function intr_str(operand_0::Value, operand_1::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, ]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.str", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.str",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -660,18 +943,29 @@ end
 `intr_sumopa_wide`
 
 """
-function intr_sumopa_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_sumopa_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.sumopa.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.sumopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -679,18 +973,29 @@ end
 `intr_sumops_wide`
 
 """
-function intr_sumops_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_sumops_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.sumops.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.sumops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -698,18 +1003,29 @@ end
 `intr_umopa_wide`
 
 """
-function intr_umopa_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_umopa_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.umopa.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.umopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -717,18 +1033,29 @@ end
 `intr_umops_wide`
 
 """
-function intr_umops_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_umops_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.umops.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.umops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -736,18 +1063,29 @@ end
 `intr_usmopa_wide`
 
 """
-function intr_usmopa_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_usmopa_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.usmopa.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.usmopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -755,18 +1093,29 @@ end
 `intr_usmops_wide`
 
 """
-function intr_usmops_wide(operand_0::Value, operand_1::Value, operand_2::Value, operand_3::Value, operand_4::Value; location=Location())
+function intr_usmops_wide(
+    operand_0::Value,
+    operand_1::Value,
+    operand_2::Value,
+    operand_3::Value,
+    operand_4::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4, ]
+    operands = Value[operand_0, operand_1, operand_2, operand_3, operand_4]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.usmops.wide", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.usmops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -780,12 +1129,16 @@ function intr_za_disable(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.za.disable", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.za.disable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -799,12 +1152,16 @@ function intr_za_enable(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.za.enable", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.za.enable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -814,16 +1171,20 @@ end
 """
 function intr_zero(operand_0::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operand_0, ]
+    operands = Value[operand_0,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.zero", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.zero",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -851,18 +1212,24 @@ Example 3: Load a 128-bit element ZA tile from memory.
 %tile = arm_sme.tile_load %base[%c0, %c0] : memref<?x?xi128>, vector<[1]x[1]xi128>
 ```
 """
-function tile_load(base::Value, indices::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., ]
+function tile_load(
+    base::Value, indices::Vector{Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.tile_load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.tile_load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -891,18 +1258,24 @@ Example 3: Store a 128-bit element ZA tile to memory.
 arm_sme.tile_store %tile, %base[%c0, %c0] : vector<[1]x[1]xi128>, memref<?x?xi128>
 ```
 """
-function tile_store(valueToStore::Value, base::Value, indices::Vector{Value}; location=Location())
+function tile_store(
+    valueToStore::Value, base::Value, indices::Vector{Value}; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, base, indices..., ]
+    operands = Value[valueToStore, base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.tile_store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.tile_store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -922,17 +1295,21 @@ there\'s only one \"virtual tile\".
 ```
 """
 function zero(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.zero", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.zero",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # arm_sme

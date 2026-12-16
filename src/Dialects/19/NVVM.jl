@@ -1,6 +1,7 @@
 module nvvm
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -13,12 +14,16 @@ function barrier0(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.barrier0", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.barrier0",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -34,19 +39,25 @@ The default barrier id is 0 that is similar to `nvvm.barrier` Op. When
 [For more information, see PTX ISA]
 (https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#parallel-synchronization-and-communication-instructions-bar)
 """
-function barrier_arrive(barrierId=nothing::Union{Nothing, Value}; numberOfThreads::Value, location=Location())
+function barrier_arrive(
+    barrierId=nothing::Union{Nothing,Value}; numberOfThreads::Value, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[numberOfThreads, ]
+    operands = Value[numberOfThreads,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(barrierId) && push!(operands, barrierId)
-    
-    IR.create_operation(
-        "nvvm.barrier.arrive", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.barrier.arrive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -54,7 +65,11 @@ end
 `barrier`
 
 """
-function barrier(barrierId=nothing::Union{Nothing, Value}; numberOfThreads=nothing::Union{Nothing, Value}, location=Location())
+function barrier(
+    barrierId=nothing::Union{Nothing,Value};
+    numberOfThreads=nothing::Union{Nothing,Value},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
@@ -62,13 +77,20 @@ function barrier(barrierId=nothing::Union{Nothing, Value}; numberOfThreads=nothi
     attributes = NamedAttribute[]
     !isnothing(barrierId) && push!(operands, barrierId)
     !isnothing(numberOfThreads) && push!(operands, numberOfThreads)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(barrierId)), Int(!isnothing(numberOfThreads)), ]))
-    
-    IR.create_operation(
-        "nvvm.barrier", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([Int(!isnothing(barrierId)), Int(!isnothing(numberOfThreads))]),
+    )
+
+    return IR.create_operation(
+        "nvvm.barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -77,17 +99,21 @@ end
 
 """
 function read_ptx_sreg_ntid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ntid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ntid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -96,17 +122,21 @@ end
 
 """
 function read_ptx_sreg_ntid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ntid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ntid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -115,17 +145,21 @@ end
 
 """
 function read_ptx_sreg_ntid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ntid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ntid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -134,17 +168,21 @@ end
 
 """
 function read_ptx_sreg_ctaid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ctaid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ctaid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -153,17 +191,21 @@ end
 
 """
 function read_ptx_sreg_ctaid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ctaid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ctaid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -172,17 +214,21 @@ end
 
 """
 function read_ptx_sreg_ctaid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.ctaid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.ctaid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -191,17 +237,21 @@ end
 
 """
 function read_ptx_sreg_cluster_ctaid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.ctaid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.ctaid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -210,17 +260,21 @@ end
 
 """
 function read_ptx_sreg_cluster_ctaid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.ctaid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.ctaid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -229,17 +283,21 @@ end
 
 """
 function read_ptx_sreg_cluster_ctaid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.ctaid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.ctaid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -248,17 +306,21 @@ end
 
 """
 function read_ptx_sreg_clock64(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.clock64", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.clock64",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -267,17 +329,21 @@ end
 
 """
 function read_ptx_sreg_clock(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.clock", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.clock",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -300,12 +366,16 @@ function cluster_arrive(; aligned=nothing, location=Location())
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(aligned) && push!(attributes, NamedAttribute("aligned", aligned))
-    
-    IR.create_operation(
-        "nvvm.cluster.arrive", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cluster.arrive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -331,12 +401,16 @@ function cluster_arrive_relaxed(; aligned=nothing, location=Location())
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(aligned) && push!(attributes, NamedAttribute("aligned", aligned))
-    
-    IR.create_operation(
-        "nvvm.cluster.arrive.relaxed", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cluster.arrive.relaxed",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -345,17 +419,21 @@ end
 
 """
 function read_ptx_sreg_cluster_nctarank(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.nctarank", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.nctarank",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -364,17 +442,21 @@ end
 
 """
 function read_ptx_sreg_cluster_nctaid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.nctaid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.nctaid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -383,17 +465,21 @@ end
 
 """
 function read_ptx_sreg_cluster_nctaid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.nctaid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.nctaid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -402,17 +488,21 @@ end
 
 """
 function read_ptx_sreg_cluster_nctaid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.nctaid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.nctaid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -421,17 +511,21 @@ end
 
 """
 function read_ptx_sreg_nclusterid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nclusterid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nclusterid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -440,17 +534,21 @@ end
 
 """
 function read_ptx_sreg_nclusterid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nclusterid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nclusterid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -459,17 +557,21 @@ end
 
 """
 function read_ptx_sreg_nclusterid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nclusterid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nclusterid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -478,17 +580,21 @@ end
 
 """
 function read_ptx_sreg_cluster_ctarank(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.cluster.ctarank", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.cluster.ctarank",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -497,17 +603,21 @@ end
 
 """
 function read_ptx_sreg_clusterid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.clusterid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.clusterid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -516,17 +626,21 @@ end
 
 """
 function read_ptx_sreg_clusterid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.clusterid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.clusterid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -535,17 +649,21 @@ end
 
 """
 function read_ptx_sreg_clusterid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.clusterid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.clusterid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -566,12 +684,16 @@ function cluster_wait(; aligned=nothing, location=Location())
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(aligned) && push!(attributes, NamedAttribute("aligned", aligned))
-    
-    IR.create_operation(
-        "nvvm.cluster.wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cluster.wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -590,12 +712,16 @@ function cp_async_bulk_commit_group(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.cp.async.bulk.commit.group", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.bulk.commit.group",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -626,22 +752,48 @@ eviction policy that may be used during the memory access.
 [For more information, see PTX ISA]
 (https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async-bulk-tensor)
 """
-function cp_async_bulk_tensor_shared_cluster_global(dstMem::Value, tmaDescriptor::Value, coordinates::Vector{Value}, mbar::Value, im2colOffsets::Vector{Value}, multicastMask=nothing::Union{Nothing, Value}; l2CacheHint=nothing::Union{Nothing, Value}, predicate=nothing::Union{Nothing, Value}, location=Location())
+function cp_async_bulk_tensor_shared_cluster_global(
+    dstMem::Value,
+    tmaDescriptor::Value,
+    coordinates::Vector{Value},
+    mbar::Value,
+    im2colOffsets::Vector{Value},
+    multicastMask=nothing::Union{Nothing,Value};
+    l2CacheHint=nothing::Union{Nothing,Value},
+    predicate=nothing::Union{Nothing,Value},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dstMem, tmaDescriptor, coordinates..., mbar, im2colOffsets..., ]
+    operands = Value[dstMem, tmaDescriptor, coordinates..., mbar, im2colOffsets...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(multicastMask) && push!(operands, multicastMask)
     !isnothing(l2CacheHint) && push!(operands, l2CacheHint)
     !isnothing(predicate) && push!(operands, predicate)
-    push!(attributes, operandsegmentsizes([1, 1, length(coordinates), 1, length(im2colOffsets), Int(!isnothing(multicastMask)), Int(!isnothing(l2CacheHint)), Int(!isnothing(predicate)), ]))
-    
-    IR.create_operation(
-        "nvvm.cp.async.bulk.tensor.shared.cluster.global", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1,
+            1,
+            length(coordinates),
+            1,
+            length(im2colOffsets),
+            Int(!isnothing(multicastMask)),
+            Int(!isnothing(l2CacheHint)),
+            Int(!isnothing(predicate)),
+        ]),
+    )
+
+    return IR.create_operation(
+        "nvvm.cp.async.bulk.tensor.shared.cluster.global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -649,20 +801,33 @@ end
 `cp_async_bulk_tensor_global_shared_cta`
 
 """
-function cp_async_bulk_tensor_global_shared_cta(tmaDescriptor::Value, srcMem::Value, coordinates::Vector{Value}, predicate=nothing::Union{Nothing, Value}; location=Location())
+function cp_async_bulk_tensor_global_shared_cta(
+    tmaDescriptor::Value,
+    srcMem::Value,
+    coordinates::Vector{Value},
+    predicate=nothing::Union{Nothing,Value};
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tmaDescriptor, srcMem, coordinates..., ]
+    operands = Value[tmaDescriptor, srcMem, coordinates...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    push!(attributes, operandsegmentsizes([1, 1, length(coordinates), Int(!isnothing(predicate)), ]))
-    
-    IR.create_operation(
-        "nvvm.cp.async.bulk.tensor.global.shared.cta", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(coordinates), Int(!isnothing(predicate))]),
+    )
+
+    return IR.create_operation(
+        "nvvm.cp.async.bulk.tensor.global.shared.cta",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -687,14 +852,18 @@ function cp_async_bulk_wait_group(; group, read=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("group", group), ]
+    attributes = NamedAttribute[NamedAttribute("group", group),]
     !isnothing(read) && push!(attributes, NamedAttribute("read", read))
-    
-    IR.create_operation(
-        "nvvm.cp.async.bulk.wait_group", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.bulk.wait_group",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -708,12 +877,16 @@ function cp_async_commit_group(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.cp.async.commit.group", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.commit.group",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -730,17 +903,21 @@ mbarrier\'s state is updated.
 """
 function cp_async_mbarrier_arrive(addr::Value; noinc=nothing, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(noinc) && push!(attributes, NamedAttribute("noinc", noinc))
-    
-    IR.create_operation(
-        "nvvm.cp.async.mbarrier.arrive", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.mbarrier.arrive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -756,17 +933,21 @@ is updated. [For more information, refer PTX ISA]
 """
 function cp_async_mbarrier_arrive_shared(addr::Value; noinc=nothing, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(noinc) && push!(attributes, NamedAttribute("noinc", noinc))
-    
-    IR.create_operation(
-        "nvvm.cp.async.mbarrier.arrive.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.mbarrier.arrive.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -774,19 +955,32 @@ end
 `cp_async_shared_global`
 
 """
-function cp_async_shared_global(dst::Value, src::Value, cpSize=nothing::Union{Nothing, Value}; size, modifier, location=Location())
+function cp_async_shared_global(
+    dst::Value,
+    src::Value,
+    cpSize=nothing::Union{Nothing,Value};
+    size,
+    modifier,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dst, src, ]
+    operands = Value[dst, src]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("size", size), NamedAttribute("modifier", modifier), ]
+    attributes = NamedAttribute[
+        NamedAttribute("size", size), NamedAttribute("modifier", modifier)
+    ]
     !isnothing(cpSize) && push!(operands, cpSize)
-    
-    IR.create_operation(
-        "nvvm.cp.async.shared.global", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.cp.async.shared.global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -799,13 +993,17 @@ function cp_async_wait_group(; n, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("n", n), ]
-    
-    IR.create_operation(
-        "nvvm.cp.async.wait.group", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("n", n),]
+
+    return IR.create_operation(
+        "nvvm.cp.async.wait.group",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -814,17 +1012,21 @@ end
 
 """
 function elect_sync(; pred::IR.Type, location=Location())
-    op_ty_results = IR.Type[pred, ]
+    op_ty_results = IR.Type[pred,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.elect.sync", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.elect.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -841,12 +1043,16 @@ function fence_mbarrier_init(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.fence.mbarrier.init", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.fence.mbarrier.init",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -863,14 +1069,18 @@ function fence_proxy(; kind, space=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
     !isnothing(space) && push!(attributes, NamedAttribute("space", space))
-    
-    IR.create_operation(
-        "nvvm.fence.proxy", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.fence.proxy",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -884,12 +1094,16 @@ function fence_sc_cluster(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.fence.sc.cluster", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.fence.sc.cluster",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -898,17 +1112,21 @@ end
 
 """
 function read_ptx_sreg_nctaid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nctaid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nctaid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -917,17 +1135,21 @@ end
 
 """
 function read_ptx_sreg_nctaid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nctaid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nctaid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -936,17 +1158,21 @@ end
 
 """
 function read_ptx_sreg_nctaid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.nctaid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.nctaid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -955,17 +1181,21 @@ end
 
 """
 function read_ptx_sreg_laneid(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.laneid", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.laneid",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -974,17 +1204,23 @@ end
 
 """
 function ldmatrix(ptr::Value; res::IR.Type, num, layout, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptr, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("num", num), NamedAttribute("layout", layout), ]
-    
-    IR.create_operation(
-        "nvvm.ldmatrix", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("num", num), NamedAttribute("layout", layout)
+    ]
+
+    return IR.create_operation(
+        "nvvm.ldmatrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -992,19 +1228,28 @@ end
 `mbarrier_arrive_expect_tx`
 
 """
-function mbarrier_arrive_expect_tx(addr::Value, txcount::Value, predicate=nothing::Union{Nothing, Value}; location=Location())
+function mbarrier_arrive_expect_tx(
+    addr::Value,
+    txcount::Value,
+    predicate=nothing::Union{Nothing,Value};
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, txcount, ]
+    operands = Value[addr, txcount]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive.expect_tx", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive.expect_tx",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1012,19 +1257,28 @@ end
 `mbarrier_arrive_expect_tx_shared`
 
 """
-function mbarrier_arrive_expect_tx_shared(addr::Value, txcount::Value, predicate=nothing::Union{Nothing, Value}; location=Location())
+function mbarrier_arrive_expect_tx_shared(
+    addr::Value,
+    txcount::Value,
+    predicate=nothing::Union{Nothing,Value};
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, txcount, ]
+    operands = Value[addr, txcount]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive.expect_tx.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive.expect_tx.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1032,18 +1286,24 @@ end
 `mbarrier_arrive_nocomplete`
 
 """
-function mbarrier_arrive_nocomplete(addr::Value, count::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, count, ]
+function mbarrier_arrive_nocomplete(
+    addr::Value, count::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive.nocomplete", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive.nocomplete",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1051,18 +1311,24 @@ end
 `mbarrier_arrive_nocomplete_shared`
 
 """
-function mbarrier_arrive_nocomplete_shared(addr::Value, count::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, count, ]
+function mbarrier_arrive_nocomplete_shared(
+    addr::Value, count::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive.nocomplete.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive.nocomplete.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1071,17 +1337,21 @@ end
 
 """
 function mbarrier_arrive(addr::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1090,17 +1360,21 @@ end
 
 """
 function mbarrier_arrive_shared(addr::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.arrive.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.arrive.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1108,19 +1382,25 @@ end
 `mbarrier_init`
 
 """
-function mbarrier_init(addr::Value, count::Value, predicate=nothing::Union{Nothing, Value}; location=Location())
+function mbarrier_init(
+    addr::Value, count::Value, predicate=nothing::Union{Nothing,Value}; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, count, ]
+    operands = Value[addr, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    
-    IR.create_operation(
-        "nvvm.mbarrier.init", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.init",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1128,19 +1408,25 @@ end
 `mbarrier_init_shared`
 
 """
-function mbarrier_init_shared(addr::Value, count::Value, predicate=nothing::Union{Nothing, Value}; location=Location())
+function mbarrier_init_shared(
+    addr::Value, count::Value, predicate=nothing::Union{Nothing,Value}; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, count, ]
+    operands = Value[addr, count]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    
-    IR.create_operation(
-        "nvvm.mbarrier.init.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.init.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1150,16 +1436,20 @@ end
 """
 function mbarrier_inval(addr::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.inval", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.inval",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1169,16 +1459,20 @@ end
 """
 function mbarrier_inval_shared(addr::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[addr, ]
+    operands = Value[addr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.inval.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.inval.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1187,17 +1481,21 @@ end
 
 """
 function mbarrier_test_wait(addr::Value, state::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, state, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr, state]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.test.wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.test.wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1205,18 +1503,24 @@ end
 `mbarrier_test_wait_shared`
 
 """
-function mbarrier_test_wait_shared(addr::Value, state::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[addr, state, ]
+function mbarrier_test_wait_shared(
+    addr::Value, state::Value; res::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[addr, state]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.test.wait.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.test.wait.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1224,18 +1528,24 @@ end
 `mbarrier_try_wait_parity`
 
 """
-function mbarrier_try_wait_parity(addr::Value, phase::Value, ticks::Value; location=Location())
+function mbarrier_try_wait_parity(
+    addr::Value, phase::Value, ticks::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, phase, ticks, ]
+    operands = Value[addr, phase, ticks]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.try_wait.parity", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.try_wait.parity",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1243,18 +1553,24 @@ end
 `mbarrier_try_wait_parity_shared`
 
 """
-function mbarrier_try_wait_parity_shared(addr::Value, phase::Value, ticks::Value; location=Location())
+function mbarrier_try_wait_parity_shared(
+    addr::Value, phase::Value, ticks::Value; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[addr, phase, ticks, ]
+    operands = Value[addr, phase, ticks]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.mbarrier.try_wait.parity.shared", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.mbarrier.try_wait.parity.shared",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1326,23 +1642,50 @@ combinations are possible for certain layouts according to the table below.
        -> !llvm.struct<(vector<2xf16>, vector<2xf16>)>
 ```
 """
-function mma_sync(operandA::Vector{Value}, operandB::Vector{Value}, operandC::Vector{Value}; res::IR.Type, shape, b1Op=nothing, intOverflowBehavior=nothing, layoutA, layoutB, multiplicandAPtxType=nothing, multiplicandBPtxType=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[operandA..., operandB..., operandC..., ]
+function mma_sync(
+    operandA::Vector{Value},
+    operandB::Vector{Value},
+    operandC::Vector{Value};
+    res::IR.Type,
+    shape,
+    b1Op=nothing,
+    intOverflowBehavior=nothing,
+    layoutA,
+    layoutB,
+    multiplicandAPtxType=nothing,
+    multiplicandBPtxType=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[operandA..., operandB..., operandC...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("shape", shape), NamedAttribute("layoutA", layoutA), NamedAttribute("layoutB", layoutB), ]
-    push!(attributes, operandsegmentsizes([length(operandA), length(operandB), length(operandC), ]))
+    attributes = NamedAttribute[
+        NamedAttribute("shape", shape),
+        NamedAttribute("layoutA", layoutA),
+        NamedAttribute("layoutB", layoutB),
+    ]
+    push!(
+        attributes,
+        operandsegmentsizes([length(operandA), length(operandB), length(operandC)]),
+    )
     !isnothing(b1Op) && push!(attributes, NamedAttribute("b1Op", b1Op))
-    !isnothing(intOverflowBehavior) && push!(attributes, NamedAttribute("intOverflowBehavior", intOverflowBehavior))
-    !isnothing(multiplicandAPtxType) && push!(attributes, NamedAttribute("multiplicandAPtxType", multiplicandAPtxType))
-    !isnothing(multiplicandBPtxType) && push!(attributes, NamedAttribute("multiplicandBPtxType", multiplicandBPtxType))
-    
-    IR.create_operation(
-        "nvvm.mma.sync", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(intOverflowBehavior) &&
+        push!(attributes, NamedAttribute("intOverflowBehavior", intOverflowBehavior))
+    !isnothing(multiplicandAPtxType) &&
+        push!(attributes, NamedAttribute("multiplicandAPtxType", multiplicandAPtxType))
+    !isnothing(multiplicandBPtxType) &&
+        push!(attributes, NamedAttribute("multiplicandBPtxType", multiplicandBPtxType))
+
+    return IR.create_operation(
+        "nvvm.mma.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1350,19 +1693,25 @@ end
 `prefetch_tensormap`
 
 """
-function prefetch_tensormap(tmaDescriptor::Value, predicate=nothing::Union{Nothing, Value}; location=Location())
+function prefetch_tensormap(
+    tmaDescriptor::Value, predicate=nothing::Union{Nothing,Value}; location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tmaDescriptor, ]
+    operands = Value[tmaDescriptor,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(predicate) && push!(operands, predicate)
-    
-    IR.create_operation(
-        "nvvm.prefetch.tensormap", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.prefetch.tensormap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1371,17 +1720,21 @@ end
 
 """
 function rcp_approx_ftz_f(arg::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[arg, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[arg,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.rcp.approx.ftz.f", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.rcp.approx.ftz.f",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1389,18 +1742,24 @@ end
 `redux_sync`
 
 """
-function redux_sync(val::Value, mask_and_clamp::Value; res::IR.Type, kind, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[val, mask_and_clamp, ]
+function redux_sync(
+    val::Value, mask_and_clamp::Value; res::IR.Type, kind, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[val, mask_and_clamp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
-    
-    IR.create_operation(
-        "nvvm.redux.sync", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
+
+    return IR.create_operation(
+        "nvvm.redux.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1413,13 +1772,19 @@ function setmaxregister(; regCount, action, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("regCount", regCount), NamedAttribute("action", action), ]
-    
-    IR.create_operation(
-        "nvvm.setmaxregister", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("regCount", regCount), NamedAttribute("action", action)
+    ]
+
+    return IR.create_operation(
+        "nvvm.setmaxregister",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1437,19 +1802,35 @@ for clamping the source lane index.
 [For more information, refer PTX ISA]
 (https://docs.nvidia.com/cuda/parallel-thread-execution/#data-movement-and-conversion-instructions-shfl-sync)
 """
-function shfl_sync(thread_mask::Value, val::Value, offset::Value, mask_and_clamp::Value; res::IR.Type, kind, return_value_and_is_valid=nothing, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[thread_mask, val, offset, mask_and_clamp, ]
+function shfl_sync(
+    thread_mask::Value,
+    val::Value,
+    offset::Value,
+    mask_and_clamp::Value;
+    res::IR.Type,
+    kind,
+    return_value_and_is_valid=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[thread_mask, val, offset, mask_and_clamp]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
-    !isnothing(return_value_and_is_valid) && push!(attributes, NamedAttribute("return_value_and_is_valid", return_value_and_is_valid))
-    
-    IR.create_operation(
-        "nvvm.shfl.sync", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
+    !isnothing(return_value_and_is_valid) && push!(
+        attributes,
+        NamedAttribute("return_value_and_is_valid", return_value_and_is_valid),
+    )
+
+    return IR.create_operation(
+        "nvvm.shfl.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1463,16 +1844,20 @@ location indicated by the address operand \$ptr in shared memory.
 """
 function stmatrix(ptr::Value, sources::Vector{Value}; layout, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[ptr, sources..., ]
+    operands = Value[ptr, sources...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("layout", layout), ]
-    
-    IR.create_operation(
-        "nvvm.stmatrix", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("layout", layout),]
+
+    return IR.create_operation(
+        "nvvm.stmatrix",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1482,16 +1867,20 @@ end
 """
 function bar_warp_sync(mask::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[mask, ]
+    operands = Value[mask,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.bar.warp.sync", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.bar.warp.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1500,17 +1889,21 @@ end
 
 """
 function read_ptx_sreg_tid_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.tid.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.tid.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1519,17 +1912,21 @@ end
 
 """
 function read_ptx_sreg_tid_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.tid.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.tid.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1538,17 +1935,21 @@ end
 
 """
 function read_ptx_sreg_tid_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.tid.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.tid.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1557,17 +1958,21 @@ end
 
 """
 function vote_ballot_sync(mask::Value, pred::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[mask, pred, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[mask, pred]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.vote.ballot.sync", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.vote.ballot.sync",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1575,18 +1980,40 @@ end
 `wmma_load`
 
 """
-function wmma_load(ptr::Value, stride::Value; res::IR.Type, m, n, k, layout, eltype, frag, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[ptr, stride, ]
+function wmma_load(
+    ptr::Value,
+    stride::Value;
+    res::IR.Type,
+    m,
+    n,
+    k,
+    layout,
+    eltype,
+    frag,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[ptr, stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("m", m), NamedAttribute("n", n), NamedAttribute("k", k), NamedAttribute("layout", layout), NamedAttribute("eltype", eltype), NamedAttribute("frag", frag), ]
-    
-    IR.create_operation(
-        "nvvm.wmma.load", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("m", m),
+        NamedAttribute("n", n),
+        NamedAttribute("k", k),
+        NamedAttribute("layout", layout),
+        NamedAttribute("eltype", eltype),
+        NamedAttribute("frag", frag),
+    ]
+
+    return IR.create_operation(
+        "nvvm.wmma.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1594,18 +2021,41 @@ end
 `wmma_mma`
 
 """
-function wmma_mma(args::Vector{Value}; res::IR.Type, m, n, k, layoutA, layoutB, eltypeA, eltypeB, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+function wmma_mma(
+    args::Vector{Value};
+    res::IR.Type,
+    m,
+    n,
+    k,
+    layoutA,
+    layoutB,
+    eltypeA,
+    eltypeB,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("m", m), NamedAttribute("n", n), NamedAttribute("k", k), NamedAttribute("layoutA", layoutA), NamedAttribute("layoutB", layoutB), NamedAttribute("eltypeA", eltypeA), NamedAttribute("eltypeB", eltypeB), ]
-    
-    IR.create_operation(
-        "nvvm.wmma.mma", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("m", m),
+        NamedAttribute("n", n),
+        NamedAttribute("k", k),
+        NamedAttribute("layoutA", layoutA),
+        NamedAttribute("layoutB", layoutB),
+        NamedAttribute("eltypeA", eltypeA),
+        NamedAttribute("eltypeB", eltypeB),
+    ]
+
+    return IR.create_operation(
+        "nvvm.wmma.mma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1613,18 +2063,38 @@ end
 `wmma_store`
 
 """
-function wmma_store(ptr::Value, args::Vector{Value}, stride::Value; m, n, k, layout, eltype, location=Location())
+function wmma_store(
+    ptr::Value,
+    args::Vector{Value},
+    stride::Value;
+    m,
+    n,
+    k,
+    layout,
+    eltype,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[ptr, args..., stride, ]
+    operands = Value[ptr, args..., stride]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("m", m), NamedAttribute("n", n), NamedAttribute("k", k), NamedAttribute("layout", layout), NamedAttribute("eltype", eltype), ]
-    
-    IR.create_operation(
-        "nvvm.wmma.store", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("m", m),
+        NamedAttribute("n", n),
+        NamedAttribute("k", k),
+        NamedAttribute("layout", layout),
+        NamedAttribute("eltype", eltype),
+    ]
+
+    return IR.create_operation(
+        "nvvm.wmma.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1633,17 +2103,21 @@ end
 
 """
 function read_ptx_sreg_warpsize(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.read.ptx.sreg.warpsize", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.read.ptx.sreg.warpsize",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1661,12 +2135,16 @@ function wgmma_fence_aligned(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.wgmma.fence.aligned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.wgmma.fence.aligned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1683,12 +2161,16 @@ function wgmma_commit_group_sync_aligned(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "nvvm.wgmma.commit.group.sync.aligned", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.wgmma.commit.group.sync.aligned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1751,19 +2233,49 @@ Supported shapes:
 
 [For more information, see PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#asynchronous-warpgroup-level-matrix-instructions)
 """
-function wgmma_mma_async(inouts::Value, descriptorA::Value, descriptorB::Value; results::IR.Type, shape, typeA, typeB, typeD, scaleD, scaleA, scaleB, layoutA, layoutB, satfinite=nothing, location=Location())
-    op_ty_results = IR.Type[results, ]
-    operands = Value[inouts, descriptorA, descriptorB, ]
+function wgmma_mma_async(
+    inouts::Value,
+    descriptorA::Value,
+    descriptorB::Value;
+    results::IR.Type,
+    shape,
+    typeA,
+    typeB,
+    typeD,
+    scaleD,
+    scaleA,
+    scaleB,
+    layoutA,
+    layoutB,
+    satfinite=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results,]
+    operands = Value[inouts, descriptorA, descriptorB]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("shape", shape), NamedAttribute("typeA", typeA), NamedAttribute("typeB", typeB), NamedAttribute("typeD", typeD), NamedAttribute("scaleD", scaleD), NamedAttribute("scaleA", scaleA), NamedAttribute("scaleB", scaleB), NamedAttribute("layoutA", layoutA), NamedAttribute("layoutB", layoutB), ]
+    attributes = NamedAttribute[
+        NamedAttribute("shape", shape),
+        NamedAttribute("typeA", typeA),
+        NamedAttribute("typeB", typeB),
+        NamedAttribute("typeD", typeD),
+        NamedAttribute("scaleD", scaleD),
+        NamedAttribute("scaleA", scaleA),
+        NamedAttribute("scaleB", scaleB),
+        NamedAttribute("layoutA", layoutA),
+        NamedAttribute("layoutB", layoutB),
+    ]
     !isnothing(satfinite) && push!(attributes, NamedAttribute("satfinite", satfinite))
-    
-    IR.create_operation(
-        "nvvm.wgmma.mma_async", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "nvvm.wgmma.mma_async",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1779,13 +2291,17 @@ function wgmma_wait_group_sync_aligned(; group, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("group", group), ]
-    
-    IR.create_operation(
-        "nvvm.wgmma.wait.group.sync.aligned", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("group", group),]
+
+    return IR.create_operation(
+        "nvvm.wgmma.wait.group.sync.aligned",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # nvvm

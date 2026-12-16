@@ -1,6 +1,7 @@
 module builtin
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -45,16 +46,23 @@ func @example_fn_attr() attributes {dialectName.attrName = false}
 function func(; sym_name, type, sym_visibility=nothing, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    !isnothing(sym_visibility) && push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
-    
-    IR.create_operation(
-        "builtin.func", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+    !isnothing(sym_visibility) &&
+        push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
+
+    return IR.create_operation(
+        "builtin.func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -77,20 +85,27 @@ module {
 }
 ```
 """
-function module_(; sym_name=nothing, sym_visibility=nothing, body::Region, location=Location())
+function module_(;
+    sym_name=nothing, sym_visibility=nothing, body::Region, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sym_name) && push!(attributes, NamedAttribute("sym_name", sym_name))
-    !isnothing(sym_visibility) && push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
-    
-    IR.create_operation(
-        "builtin.module", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(sym_visibility) &&
+        push!(attributes, NamedAttribute("sym_visibility", sym_visibility))
+
+    return IR.create_operation(
+        "builtin.module",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -128,18 +143,24 @@ operands of arity 0-N.
 %result3 = unrealized_conversion_cast %operand, %operand : !foo.type, !foo.type to !bar.tuple_type<!foo.type, !foo.type>
 ```
 """
-function unrealized_conversion_cast(inputs::Vector{Value}; outputs::Vector{IR.Type}, location=Location())
-    op_ty_results = IR.Type[outputs..., ]
-    operands = Value[inputs..., ]
+function unrealized_conversion_cast(
+    inputs::Vector{Value}; outputs::Vector{IR.Type}, location=Location()
+)
+    op_ty_results = IR.Type[outputs...,]
+    operands = Value[inputs...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "builtin.unrealized_conversion_cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "builtin.unrealized_conversion_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # builtin

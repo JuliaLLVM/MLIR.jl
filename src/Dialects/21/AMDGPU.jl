@@ -1,6 +1,7 @@
 module amdgpu
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -21,23 +22,38 @@ This operation represents DPP functionality in a GPU program.
 - Broadcast the 15th lane of each row to the next row (`row_bcast`)
 - Broadcast lane 31 to rows 2 and 3 (`row_bcast`)
 """
-function dpp(old::Value, src::Value; result=nothing::Union{Nothing, IR.Type}, kind, permArgument=nothing, row_mask=nothing, bank_mask=nothing, bound_ctrl=nothing, location=Location())
+function dpp(
+    old::Value,
+    src::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    kind,
+    permArgument=nothing,
+    row_mask=nothing,
+    bank_mask=nothing,
+    bound_ctrl=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[old, src, ]
+    operands = Value[old, src]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("kind", kind), ]
+    attributes = NamedAttribute[NamedAttribute("kind", kind),]
     !isnothing(result) && push!(op_ty_results, result)
-    !isnothing(permArgument) && push!(attributes, NamedAttribute("permArgument", permArgument))
+    !isnothing(permArgument) &&
+        push!(attributes, NamedAttribute("permArgument", permArgument))
     !isnothing(row_mask) && push!(attributes, NamedAttribute("row_mask", row_mask))
     !isnothing(bank_mask) && push!(attributes, NamedAttribute("bank_mask", bank_mask))
     !isnothing(bound_ctrl) && push!(attributes, NamedAttribute("bound_ctrl", bound_ctrl))
-    
-    IR.create_operation(
-        "amdgpu.dpp", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.dpp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -57,17 +73,21 @@ the remaining values in the <4 x i8> will be filled with
 undefined values as needed.
 """
 function ext_packed_fp8(source::Value; res::IR.Type, index, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("index", index), ]
-    
-    IR.create_operation(
-        "amdgpu.ext_packed_fp8", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("index", index),]
+
+    return IR.create_operation(
+        "amdgpu.ext_packed_fp8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -108,22 +128,37 @@ If the value of the memref\'s offset is not uniform (independent of the lane/thr
 this will lead to substantially decreased performance due to the need for
 a waterfall loop on the base address of the buffer resource.
 """
-function fat_raw_buffer_cast(source::Value, validBytes=nothing::Union{Nothing, Value}; cacheSwizzleStride=nothing::Union{Nothing, Value}, result=nothing::Union{Nothing, IR.Type}, location=Location())
+function fat_raw_buffer_cast(
+    source::Value,
+    validBytes=nothing::Union{Nothing,Value};
+    cacheSwizzleStride=nothing::Union{Nothing,Value},
+    result=nothing::Union{Nothing,IR.Type},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[source, ]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(validBytes) && push!(operands, validBytes)
     !isnothing(cacheSwizzleStride) && push!(operands, cacheSwizzleStride)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(validBytes)), Int(!isnothing(cacheSwizzleStride)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, Int(!isnothing(validBytes)), Int(!isnothing(cacheSwizzleStride))
+        ]),
+    )
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "amdgpu.fat_raw_buffer_cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.fat_raw_buffer_cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -150,18 +185,29 @@ will write to.
 
 Note: only supported on gfx9 and gfx10.
 """
-function gather_to_lds(src::Value, srcIndices::Vector{Value}, dst::Value, dstIndices::Vector{Value}; transferType, location=Location())
+function gather_to_lds(
+    src::Value,
+    srcIndices::Vector{Value},
+    dst::Value,
+    dstIndices::Vector{Value};
+    transferType,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, srcIndices..., dst, dstIndices..., ]
+    operands = Value[src, srcIndices..., dst, dstIndices...]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("transferType", transferType), ]
-    
-    IR.create_operation(
-        "amdgpu.gather_to_lds", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("transferType", transferType),]
+
+    return IR.create_operation(
+        "amdgpu.gather_to_lds",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -191,12 +237,16 @@ function lds_barrier(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "amdgpu.lds_barrier", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.lds_barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -229,26 +279,53 @@ order (that is, v[0] will go to arg[7:0], v[1] to arg[15:8] and so on).
 The negateA, negateB, and negateC flags are only supported for double-precision
 operations on gfx94x.
 """
-function mfma(sourceA::Value, sourceB::Value, destC::Value; destD=nothing::Union{Nothing, IR.Type}, m, n, k, blocks, cbsz=nothing, abid=nothing, blgp=nothing, reducePrecision=nothing, negateA=nothing, negateB=nothing, negateC=nothing, location=Location())
+function mfma(
+    sourceA::Value,
+    sourceB::Value,
+    destC::Value;
+    destD=nothing::Union{Nothing,IR.Type},
+    m,
+    n,
+    k,
+    blocks,
+    cbsz=nothing,
+    abid=nothing,
+    blgp=nothing,
+    reducePrecision=nothing,
+    negateA=nothing,
+    negateB=nothing,
+    negateC=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[sourceA, sourceB, destC, ]
+    operands = Value[sourceA, sourceB, destC]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("m", m), NamedAttribute("n", n), NamedAttribute("k", k), NamedAttribute("blocks", blocks), ]
+    attributes = NamedAttribute[
+        NamedAttribute("m", m),
+        NamedAttribute("n", n),
+        NamedAttribute("k", k),
+        NamedAttribute("blocks", blocks),
+    ]
     !isnothing(destD) && push!(op_ty_results, destD)
     !isnothing(cbsz) && push!(attributes, NamedAttribute("cbsz", cbsz))
     !isnothing(abid) && push!(attributes, NamedAttribute("abid", abid))
     !isnothing(blgp) && push!(attributes, NamedAttribute("blgp", blgp))
-    !isnothing(reducePrecision) && push!(attributes, NamedAttribute("reducePrecision", reducePrecision))
+    !isnothing(reducePrecision) &&
+        push!(attributes, NamedAttribute("reducePrecision", reducePrecision))
     !isnothing(negateA) && push!(attributes, NamedAttribute("negateA", negateA))
     !isnothing(negateB) && push!(attributes, NamedAttribute("negateB", negateB))
     !isnothing(negateC) && push!(attributes, NamedAttribute("negateC", negateC))
-    
-    IR.create_operation(
-        "amdgpu.mfma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.mfma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -264,19 +341,30 @@ The reason for this odd signature is that AMD GPUs cannot easily work with
 sub-registers, and so the conversion intrinsics take 32-bit wide
 packed vectors of float values.
 """
-function packed_scaled_trunc(source::Value, scale::Value, existing=nothing::Union{Nothing, Value}; res::IR.Type, index, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[source, scale, ]
+function packed_scaled_trunc(
+    source::Value,
+    scale::Value,
+    existing=nothing::Union{Nothing,Value};
+    res::IR.Type,
+    index,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[source, scale]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("index", index), ]
+    attributes = NamedAttribute[NamedAttribute("index", index),]
     !isnothing(existing) && push!(operands, existing)
-    
-    IR.create_operation(
-        "amdgpu.packed_scaled_trunc", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.packed_scaled_trunc",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -294,19 +382,30 @@ sub-registers, and so the conversion intrinsics (which are currently the
 only way to work with 8-bit float types) take packed vectors of 4 8-bit
 values.
 """
-function packed_stoch_round_fp8(source::Value, stochiasticParam::Value, existing=nothing::Union{Nothing, Value}; res::IR.Type, storeIndex, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[source, stochiasticParam, ]
+function packed_stoch_round_fp8(
+    source::Value,
+    stochiasticParam::Value,
+    existing=nothing::Union{Nothing,Value};
+    res::IR.Type,
+    storeIndex,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[source, stochiasticParam]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("storeIndex", storeIndex), ]
+    attributes = NamedAttribute[NamedAttribute("storeIndex", storeIndex),]
     !isnothing(existing) && push!(operands, existing)
-    
-    IR.create_operation(
-        "amdgpu.packed_stoch_round_fp8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.packed_stoch_round_fp8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -323,21 +422,35 @@ sub-registers, and so the conversion intrinsics (which are currently the
 only way to work with 8-bit float types) take packed vectors of 4 8-bit
 values.
 """
-function packed_trunc_2xfp8(sourceA::Value, sourceB=nothing::Union{Nothing, Value}; existing=nothing::Union{Nothing, Value}, res::IR.Type, wordIndex, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[sourceA, ]
+function packed_trunc_2xfp8(
+    sourceA::Value,
+    sourceB=nothing::Union{Nothing,Value};
+    existing=nothing::Union{Nothing,Value},
+    res::IR.Type,
+    wordIndex,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[sourceA,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("wordIndex", wordIndex), ]
+    attributes = NamedAttribute[NamedAttribute("wordIndex", wordIndex),]
     !isnothing(sourceB) && push!(operands, sourceB)
     !isnothing(existing) && push!(operands, existing)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(sourceB)), Int(!isnothing(existing)), ]))
-    
-    IR.create_operation(
-        "amdgpu.packed_trunc_2xfp8", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([1, Int(!isnothing(sourceB)), Int(!isnothing(existing))]),
+    )
+
+    return IR.create_operation(
+        "amdgpu.packed_trunc_2xfp8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -360,23 +473,40 @@ Out of bounds atomic operations are ignored in hardware.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_atomic_cmpswap(src::Value, cmp::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; value=nothing::Union{Nothing, IR.Type}, boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_atomic_cmpswap(
+    src::Value,
+    cmp::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    value=nothing::Union{Nothing,IR.Type},
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, cmp, memref, indices..., ]
+    operands = Value[src, cmp, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(value) && push!(op_ty_results, value)
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_atomic_cmpswap", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_atomic_cmpswap",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -400,22 +530,37 @@ Out of bounds atomic operations are ignored in hardware.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_atomic_fadd(value::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_atomic_fadd(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_atomic_fadd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_atomic_fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -438,22 +583,37 @@ Out of bounds atomic operations are ignored in hardware.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_atomic_fmax(value::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_atomic_fmax(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_atomic_fmax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_atomic_fmax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -476,22 +636,37 @@ Out of bounds atomic operations are ignored in hardware.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_atomic_smax(value::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_atomic_smax(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_atomic_smax", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_atomic_smax",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -514,22 +689,37 @@ Out of bounds atomic operations are ignored in hardware.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_atomic_umin(value::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_atomic_umin(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_atomic_umin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_atomic_umin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -565,22 +755,36 @@ are translated to intrinsic arguments as follows:
   to 2 to disable bounds checks, otherwise it is 3
 - The cache coherency bits are off
 """
-function raw_buffer_load(memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; value::IR.Type, boundsCheck=nothing, indexOffset=nothing, location=Location())
-    op_ty_results = IR.Type[value, ]
-    operands = Value[memref, indices..., ]
+function raw_buffer_load(
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    value::IR.Type,
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[value,]
+    operands = Value[memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes, operandsegmentsizes([1, length(indices), Int(!isnothing(sgprOffset))])
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -604,22 +808,37 @@ components is partically completed is chipset-dependent.
 See `amdgpu.raw_buffer_load` for a description of how the underlying
 instruction is constructed.
 """
-function raw_buffer_store(value::Value, memref::Value, indices::Vector{Value}, sgprOffset=nothing::Union{Nothing, Value}; boundsCheck=nothing, indexOffset=nothing, location=Location())
+function raw_buffer_store(
+    value::Value,
+    memref::Value,
+    indices::Vector{Value},
+    sgprOffset=nothing::Union{Nothing,Value};
+    boundsCheck=nothing,
+    indexOffset=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[value, memref, indices..., ]
+    operands = Value[value, memref, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(sgprOffset) && push!(operands, sgprOffset)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([1, 1, length(indices), Int(!isnothing(sgprOffset))]),
+    )
     !isnothing(boundsCheck) && push!(attributes, NamedAttribute("boundsCheck", boundsCheck))
     !isnothing(indexOffset) && push!(attributes, NamedAttribute("indexOffset", indexOffset))
-    
-    IR.create_operation(
-        "amdgpu.raw_buffer_store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.raw_buffer_store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -638,18 +857,24 @@ If the passed-in vector has fewer than two elements, or the input is scalar,
 the remaining values in the <2 x i8> will be filled with
 undefined values as needed.
 """
-function scaled_ext_packed(source::Value, scale::Value; res::IR.Type, index, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[source, scale, ]
+function scaled_ext_packed(
+    source::Value, scale::Value; res::IR.Type, index, location=Location()
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[source, scale]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("index", index), ]
-    
-    IR.create_operation(
-        "amdgpu.scaled_ext_packed", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("index", index),]
+
+    return IR.create_operation(
+        "amdgpu.scaled_ext_packed",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -680,19 +905,42 @@ are omitted from this wrapper.
 - The `negateA`, `negateB`, and `negateC` flags in `amdgpu.mfma` are only supported for 
 double-precision operations on gfx94x and so are not included here.
 """
-function scaled_mfma(sourceA::Value, sourceB::Value, destC::Value, scalesA::Value, scalesB::Value; destD=nothing::Union{Nothing, IR.Type}, m, n, k, scalesIdxA, scalesIdxB, location=Location())
+function scaled_mfma(
+    sourceA::Value,
+    sourceB::Value,
+    destC::Value,
+    scalesA::Value,
+    scalesB::Value;
+    destD=nothing::Union{Nothing,IR.Type},
+    m,
+    n,
+    k,
+    scalesIdxA,
+    scalesIdxB,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[sourceA, sourceB, destC, scalesA, scalesB, ]
+    operands = Value[sourceA, sourceB, destC, scalesA, scalesB]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("m", m), NamedAttribute("n", n), NamedAttribute("k", k), NamedAttribute("scalesIdxA", scalesIdxA), NamedAttribute("scalesIdxB", scalesIdxB), ]
+    attributes = NamedAttribute[
+        NamedAttribute("m", m),
+        NamedAttribute("n", n),
+        NamedAttribute("k", k),
+        NamedAttribute("scalesIdxA", scalesIdxA),
+        NamedAttribute("scalesIdxB", scalesIdxB),
+    ]
     !isnothing(destD) && push!(op_ty_results, destD)
-    
-    IR.create_operation(
-        "amdgpu.scaled_mfma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.scaled_mfma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -708,13 +956,17 @@ function sched_barrier(; opts, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("opts", opts), ]
-    
-    IR.create_operation(
-        "amdgpu.sched_barrier", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("opts", opts),]
+
+    return IR.create_operation(
+        "amdgpu.sched_barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -727,19 +979,34 @@ as separate fields so user won\'t need to do manual bitpacking.
 Supports arbitrary int/float/vector types, which will be repacked to i32 and
 one or more `rocdl.ds_swizzle` ops during lowering.
 """
-function swizzle_bitmode(src::Value; result=nothing::Union{Nothing, IR.Type}, and_mask, or_mask, xor_mask, location=Location())
+function swizzle_bitmode(
+    src::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    and_mask,
+    or_mask,
+    xor_mask,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[src, ]
+    operands = Value[src,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("and_mask", and_mask), NamedAttribute("or_mask", or_mask), NamedAttribute("xor_mask", xor_mask), ]
+    attributes = NamedAttribute[
+        NamedAttribute("and_mask", and_mask),
+        NamedAttribute("or_mask", or_mask),
+        NamedAttribute("xor_mask", xor_mask),
+    ]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "amdgpu.swizzle_bitmode", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.swizzle_bitmode",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -768,18 +1035,24 @@ Operands:
 
 Note: Lowering is only supported on gfx950 and up.
 """
-function transpose_load(src::Value, srcIndices::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[src, srcIndices..., ]
+function transpose_load(
+    src::Value, srcIndices::Vector{Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[src, srcIndices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "amdgpu.transpose_load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.transpose_load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -804,23 +1077,38 @@ all values are valid and the `subwordOffset` must be `0`, as it cannot be used.
 The `clamp` flag is used to saturate the output of type T to numeric_limits<T>::max()
 in case of overflow.
 """
-function wmma(sourceA::Value, sourceB::Value, destC::Value; destD=nothing::Union{Nothing, IR.Type}, subwordOffset=nothing, unsignedA=nothing, unsignedB=nothing, clamp=nothing, location=Location())
+function wmma(
+    sourceA::Value,
+    sourceB::Value,
+    destC::Value;
+    destD=nothing::Union{Nothing,IR.Type},
+    subwordOffset=nothing,
+    unsignedA=nothing,
+    unsignedB=nothing,
+    clamp=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[sourceA, sourceB, destC, ]
+    operands = Value[sourceA, sourceB, destC]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(destD) && push!(op_ty_results, destD)
-    !isnothing(subwordOffset) && push!(attributes, NamedAttribute("subwordOffset", subwordOffset))
+    !isnothing(subwordOffset) &&
+        push!(attributes, NamedAttribute("subwordOffset", subwordOffset))
     !isnothing(unsignedA) && push!(attributes, NamedAttribute("unsignedA", unsignedA))
     !isnothing(unsignedB) && push!(attributes, NamedAttribute("unsignedB", unsignedB))
     !isnothing(clamp) && push!(attributes, NamedAttribute("clamp", clamp))
-    
-    IR.create_operation(
-        "amdgpu.wmma", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "amdgpu.wmma",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 end # amdgpu

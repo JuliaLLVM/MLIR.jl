@@ -1,6 +1,7 @@
 module rocdl
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -13,12 +14,16 @@ function barrier(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.barrier", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.barrier",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -27,17 +32,21 @@ end
 
 """
 function workgroup_dim_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.dim.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.dim.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -46,17 +55,21 @@ end
 
 """
 function workgroup_dim_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.dim.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.dim.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -65,17 +78,21 @@ end
 
 """
 function workgroup_dim_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.dim.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.dim.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -84,17 +101,21 @@ end
 
 """
 function workgroup_id_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.id.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.id.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -103,17 +124,21 @@ end
 
 """
 function workgroup_id_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.id.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.id.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -122,17 +147,21 @@ end
 
 """
 function workgroup_id_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workgroup.id.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workgroup.id.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -141,17 +170,21 @@ end
 
 """
 function grid_dim_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.grid.dim.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.grid.dim.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -160,17 +193,21 @@ end
 
 """
 function grid_dim_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.grid.dim.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.grid.dim.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -179,17 +216,21 @@ end
 
 """
 function grid_dim_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.grid.dim.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.grid.dim.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -197,18 +238,30 @@ end
 `buffer_load`
 
 """
-function buffer_load(rsrc::Value, vindex::Value, offset::Value, glc::Value, slc::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[rsrc, vindex, offset, glc, slc, ]
+function buffer_load(
+    rsrc::Value,
+    vindex::Value,
+    offset::Value,
+    glc::Value,
+    slc::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[rsrc, vindex, offset, glc, slc]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.buffer.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.buffer.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -216,18 +269,30 @@ end
 `buffer_store`
 
 """
-function buffer_store(vdata::Value, rsrc::Value, vindex::Value, offset::Value, glc::Value, slc::Value; location=Location())
+function buffer_store(
+    vdata::Value,
+    rsrc::Value,
+    vindex::Value,
+    offset::Value,
+    glc::Value,
+    slc::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vdata, rsrc, vindex, offset, glc, slc, ]
+    operands = Value[vdata, rsrc, vindex, offset, glc, slc]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.buffer.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.buffer.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -235,18 +300,29 @@ end
 `raw_buffer_atomic_fadd`
 
 """
-function raw_buffer_atomic_fadd(vdata::Value, rsrc::Value, offset::Value, soffset::Value, aux::Value; location=Location())
+function raw_buffer_atomic_fadd(
+    vdata::Value,
+    rsrc::Value,
+    offset::Value,
+    soffset::Value,
+    aux::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vdata, rsrc, offset, soffset, aux, ]
+    operands = Value[vdata, rsrc, offset, soffset, aux]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.raw.buffer.atomic.fadd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.raw.buffer.atomic.fadd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -254,18 +330,29 @@ end
 `raw_buffer_load`
 
 """
-function raw_buffer_load(rsrc::Value, offset::Value, soffset::Value, aux::Value; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[rsrc, offset, soffset, aux, ]
+function raw_buffer_load(
+    rsrc::Value,
+    offset::Value,
+    soffset::Value,
+    aux::Value;
+    res::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[rsrc, offset, soffset, aux]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.raw.buffer.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.raw.buffer.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -273,18 +360,29 @@ end
 `raw_buffer_store`
 
 """
-function raw_buffer_store(vdata::Value, rsrc::Value, offset::Value, soffset::Value, aux::Value; location=Location())
+function raw_buffer_store(
+    vdata::Value,
+    rsrc::Value,
+    offset::Value,
+    soffset::Value,
+    aux::Value;
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vdata, rsrc, offset, soffset, aux, ]
+    operands = Value[vdata, rsrc, offset, soffset, aux]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.raw.buffer.store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.raw.buffer.store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -293,17 +391,21 @@ end
 
 """
 function workitem_id_x(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workitem.id.x", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workitem.id.x",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -312,17 +414,21 @@ end
 
 """
 function workitem_id_y(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workitem.id.y", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workitem.id.y",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -331,17 +437,21 @@ end
 
 """
 function workitem_id_z(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.workitem.id.z", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.workitem.id.z",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -350,17 +460,21 @@ end
 
 """
 function mfma_f32_16x16x16bf16_1k(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x16bf16.1k", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x16bf16.1k",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -369,17 +483,21 @@ end
 
 """
 function mfma_f32_16x16x16f16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x16f16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x16f16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -388,17 +506,21 @@ end
 
 """
 function mfma_f32_16x16x1f32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x1f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x1f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -407,17 +529,21 @@ end
 
 """
 function mfma_f32_16x16x2bf16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x2bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x2bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -426,17 +552,21 @@ end
 
 """
 function mfma_f32_16x16x4bf16_1k(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x4bf16.1k", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x4bf16.1k",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -445,17 +575,21 @@ end
 
 """
 function mfma_f32_16x16x4f16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x4f16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x4f16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -464,17 +598,21 @@ end
 
 """
 function mfma_f32_16x16x4f32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x4f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x4f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -483,17 +621,21 @@ end
 
 """
 function mfma_f32_16x16x8_xf32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x8.xf32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x8.xf32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -502,17 +644,21 @@ end
 
 """
 function mfma_f32_16x16x8bf16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.16x16x8bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.16x16x8bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -521,17 +667,21 @@ end
 
 """
 function mfma_f32_32x32x1f32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x1f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x1f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -540,17 +690,21 @@ end
 
 """
 function mfma_f32_32x32x2bf16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x2bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x2bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -559,17 +713,21 @@ end
 
 """
 function mfma_f32_32x32x2f32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x2f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x2f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -578,17 +736,21 @@ end
 
 """
 function mfma_f32_32x32x4_xf32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x4.xf32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x4.xf32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -597,17 +759,21 @@ end
 
 """
 function mfma_f32_32x32x4bf16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x4bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x4bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -616,17 +782,21 @@ end
 
 """
 function mfma_f32_32x32x4bf16_1k(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x4bf16.1k", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x4bf16.1k",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -635,17 +805,21 @@ end
 
 """
 function mfma_f32_32x32x4f16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x4f16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x4f16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -654,17 +828,21 @@ end
 
 """
 function mfma_f32_32x32x8bf16_1k(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x8bf16.1k", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x8bf16.1k",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -673,17 +851,21 @@ end
 
 """
 function mfma_f32_32x32x8f16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.32x32x8f16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.32x32x8f16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -692,17 +874,21 @@ end
 
 """
 function mfma_f32_4x4x1f32(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.4x4x1f32", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.4x4x1f32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -711,17 +897,21 @@ end
 
 """
 function mfma_f32_4x4x2bf16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.4x4x2bf16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.4x4x2bf16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -730,17 +920,21 @@ end
 
 """
 function mfma_f32_4x4x4bf16_1k(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.4x4x4bf16.1k", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.4x4x4bf16.1k",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -749,17 +943,21 @@ end
 
 """
 function mfma_f32_4x4x4f16(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f32.4x4x4f16", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f32.4x4x4f16",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -768,17 +966,21 @@ end
 
 """
 function mfma_f64_16x16x4f64(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f64.16x16x4f64", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f64.16x16x4f64",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -787,17 +989,21 @@ end
 
 """
 function mfma_f64_4x4x4f64(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.f64.4x4x4f64", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.f64.4x4x4f64",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -806,17 +1012,21 @@ end
 
 """
 function mfma_i32_16x16x16i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.16x16x16i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.16x16x16i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -825,17 +1035,21 @@ end
 
 """
 function mfma_i32_16x16x32_i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.16x16x32.i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.16x16x32.i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -844,17 +1058,21 @@ end
 
 """
 function mfma_i32_16x16x4i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.16x16x4i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.16x16x4i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -863,17 +1081,21 @@ end
 
 """
 function mfma_i32_32x32x16_i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.32x32x16.i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.32x32x16.i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -882,17 +1104,21 @@ end
 
 """
 function mfma_i32_32x32x4i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.32x32x4i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.32x32x4i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -901,17 +1127,21 @@ end
 
 """
 function mfma_i32_32x32x8i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.32x32x8i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.32x32x8i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -920,17 +1150,21 @@ end
 
 """
 function mfma_i32_4x4x4i8(args::Vector{Value}; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[args..., ]
+    op_ty_results = IR.Type[res,]
+    operands = Value[args...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "rocdl.mfma.i32.4x4x4i8", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "rocdl.mfma.i32.4x4x4i8",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # rocdl

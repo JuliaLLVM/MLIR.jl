@@ -1,6 +1,7 @@
 module ub
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -22,18 +23,22 @@ Examples:
 ```
 """
 function poison(; result::IR.Type, value=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(value) && push!(attributes, NamedAttribute("value", value))
-    
-    IR.create_operation(
-        "ub.poison", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "ub.poison",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # ub

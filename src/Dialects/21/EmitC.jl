@@ -1,6 +1,7 @@
 module emitc
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -23,17 +24,21 @@ float* v6 = v3 + v4;
 ```
 """
 function add(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -56,17 +61,21 @@ can be applied to a single operand.
 ```
 """
 function apply(operand::Value; result::IR.Type, applicableOperator, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("applicableOperator", applicableOperator), ]
-    
-    IR.create_operation(
-        "emitc.apply", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("applicableOperator", applicableOperator),]
+
+    return IR.create_operation(
+        "emitc.apply",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -91,16 +100,20 @@ emitted as a C/C++ \'=\' operator.
 """
 function assign(var::Value, value::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[var, value, ]
+    operands = Value[var, value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.assign", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.assign",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -121,17 +134,21 @@ int32_t v3 = v1 & v2;
 ```
 """
 function bitwise_and(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -152,17 +169,21 @@ int32_t v3 = v1 << v2;
 ```
 """
 function bitwise_left_shift(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_left_shift", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_left_shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -183,17 +204,21 @@ int32_t v2 = ~v1;
 ```
 """
 function bitwise_not(operand_0::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -214,17 +239,21 @@ int32_t v3 = v1 | v2;
 ```
 """
 function bitwise_or(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -245,17 +274,21 @@ int32_t v3 = v1 >> v2;
 ```
 """
 function bitwise_right_shift(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_right_shift", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_right_shift",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -276,17 +309,21 @@ int32_t v3 = v1 ^ v2;
 ```
 """
 function bitwise_xor(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.bitwise_xor", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.bitwise_xor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -304,20 +341,31 @@ symbol reference attribute named \"callee\".
 %2 = emitc.call @my_add(%0, %1) : (f32, f32) -> f32
 ```
 """
-function call(operands::Vector{Value}; result_0::Vector{IR.Type}, callee, arg_attrs=nothing, res_attrs=nothing, location=Location())
-    op_ty_results = IR.Type[result_0..., ]
-    operands = Value[operands..., ]
+function call(
+    operands::Vector{Value};
+    result_0::Vector{IR.Type},
+    callee,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0...,]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("callee", callee), ]
+    attributes = NamedAttribute[NamedAttribute("callee", callee),]
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    
-    IR.create_operation(
-        "emitc.call", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.call",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -341,20 +389,32 @@ of operands and attributes in the call as follows:
 %0 = \"emitc.call_opaque\"() {callee = \"foo\"} : () -> i32
 ```
 """
-function call_opaque(operands::Vector{Value}; result_0::Vector{IR.Type}, callee, args=nothing, template_args=nothing, location=Location())
-    op_ty_results = IR.Type[result_0..., ]
-    operands = Value[operands..., ]
+function call_opaque(
+    operands::Vector{Value};
+    result_0::Vector{IR.Type},
+    callee,
+    args=nothing,
+    template_args=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result_0...,]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("callee", callee), ]
+    attributes = NamedAttribute[NamedAttribute("callee", callee),]
     !isnothing(args) && push!(attributes, NamedAttribute("args", args))
-    !isnothing(template_args) && push!(attributes, NamedAttribute("template_args", template_args))
-    
-    IR.create_operation(
-        "emitc.call_opaque", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(template_args) &&
+        push!(attributes, NamedAttribute("template_args", template_args))
+
+    return IR.create_operation(
+        "emitc.call_opaque",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -377,17 +437,21 @@ and EmitC types.
 ```
 """
 function cast(source::Value; dest::IR.Type, location=Location())
-    op_ty_results = IR.Type[dest, ]
-    operands = Value[source, ]
+    op_ty_results = IR.Type[dest,]
+    operands = Value[source,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.cast", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.cast",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -426,16 +490,21 @@ emitc.class final @modelClass {
 function class(; sym_name, final_specifier=nothing, body::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    !isnothing(final_specifier) && push!(attributes, NamedAttribute("final_specifier", final_specifier))
-    
-    IR.create_operation(
-        "emitc.class", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+    !isnothing(final_specifier) &&
+        push!(attributes, NamedAttribute("final_specifier", final_specifier))
+
+    return IR.create_operation(
+        "emitc.class",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -472,17 +541,21 @@ std::valarray<bool> v6 = v3 < v4;
 ```
 """
 function cmp(lhs::Value, rhs::Value; result_0::IR.Type, predicate, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("predicate", predicate), ]
-    
-    IR.create_operation(
-        "emitc.cmp", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("predicate", predicate),]
+
+    return IR.create_operation(
+        "emitc.cmp",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -510,18 +583,28 @@ int32_t v5 = 11;
 int32_t v6 = v3 ? v4 : v5;
 ```
 """
-function conditional(condition::Value, true_value::Value, false_value::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[condition, true_value, false_value, ]
+function conditional(
+    condition::Value,
+    true_value::Value,
+    false_value::Value;
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[condition, true_value, false_value]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.conditional", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.conditional",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -547,17 +630,21 @@ it should not be used with pointers.
 ```
 """
 function constant(; result_0::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[result_0, ]
+    op_ty_results = IR.Type[result_0,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "emitc.constant", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "emitc.constant",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -600,13 +687,17 @@ function declare_func(; sym_name, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "emitc.declare_func", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "emitc.declare_func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -630,17 +721,21 @@ float v6 = v3 / v4;
 ```
 """
 function div(operand_0::Value, operand_1::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, operand_1, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.div", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.div",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -680,19 +775,26 @@ to be emitted as seen above, i.e. as the rhs of an EmitC SSA value
 definition. Otherwise, the expression may be emitted inline, i.e. directly
 at its use.
 """
-function expression(; result::IR.Type, do_not_inline=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[result, ]
+function expression(;
+    result::IR.Type, do_not_inline=nothing, region::Region, location=Location()
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    !isnothing(do_not_inline) && push!(attributes, NamedAttribute("do_not_inline", do_not_inline))
-    
-    IR.create_operation(
-        "emitc.expression", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(do_not_inline) &&
+        push!(attributes, NamedAttribute("do_not_inline", do_not_inline))
+
+    return IR.create_operation(
+        "emitc.expression",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -716,14 +818,20 @@ function field(; sym_name, type, attrs=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
     !isnothing(attrs) && push!(attributes, NamedAttribute("attrs", attrs))
-    
-    IR.create_operation(
-        "emitc.field", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.field",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -749,15 +857,19 @@ emitc.file \"main\" {
 function file(; id, bodyRegion::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[bodyRegion, ]
+    owned_regions = Region[bodyRegion,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("id", id), ]
-    
-    IR.create_operation(
-        "emitc.file", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("id", id),]
+
+    return IR.create_operation(
+        "emitc.file",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -793,18 +905,24 @@ emitc.for %iv_32 = %lb_32 to %ub_32 step %step_32 : i32 {
 }
 ```
 """
-function for_(lowerBound::Value, upperBound::Value, step::Value; region::Region, location=Location())
+function for_(
+    lowerBound::Value, upperBound::Value, step::Value; region::Region, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[lowerBound, upperBound, step, ]
-    owned_regions = Region[region, ]
+    operands = Value[lowerBound, upperBound, step]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.for", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.for",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -848,21 +966,35 @@ emitc.func private @extern_func(i32)
                     attributes {specifiers = [\"extern\"]}
 ```
 """
-function func(; sym_name, function_type, specifiers=nothing, arg_attrs=nothing, res_attrs=nothing, body::Region, location=Location())
+function func(;
+    sym_name,
+    function_type,
+    specifiers=nothing,
+    arg_attrs=nothing,
+    res_attrs=nothing,
+    body::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[body, ]
+    owned_regions = Region[body,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("function_type", function_type), ]
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("function_type", function_type)
+    ]
     !isnothing(specifiers) && push!(attributes, NamedAttribute("specifiers", specifiers))
     !isnothing(arg_attrs) && push!(attributes, NamedAttribute("arg_attrs", arg_attrs))
     !isnothing(res_attrs) && push!(attributes, NamedAttribute("res_attrs", res_attrs))
-    
-    IR.create_operation(
-        "emitc.func", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.func",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -879,17 +1011,21 @@ named field from a given class instance.
 ```
 """
 function get_field(; result::IR.Type, field_name, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("field_name", field_name), ]
-    
-    IR.create_operation(
-        "emitc.get_field", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("field_name", field_name),]
+
+    return IR.create_operation(
+        "emitc.get_field",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -908,17 +1044,21 @@ to that lvalue is undefined.
 ```
 """
 function get_global(; result::IR.Type, name, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("name", name), ]
-    
-    IR.create_operation(
-        "emitc.get_global", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("name", name),]
+
+    return IR.create_operation(
+        "emitc.get_global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -955,22 +1095,40 @@ emitc.global extern @x : !emitc.array<2xf32>
 emitc.global static const @x : i32 = 0
 ```
 """
-function global_(; sym_name, type, initial_value=nothing, extern_specifier=nothing, static_specifier=nothing, const_specifier=nothing, location=Location())
+function global_(;
+    sym_name,
+    type,
+    initial_value=nothing,
+    extern_specifier=nothing,
+    static_specifier=nothing,
+    const_specifier=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    !isnothing(initial_value) && push!(attributes, NamedAttribute("initial_value", initial_value))
-    !isnothing(extern_specifier) && push!(attributes, NamedAttribute("extern_specifier", extern_specifier))
-    !isnothing(static_specifier) && push!(attributes, NamedAttribute("static_specifier", static_specifier))
-    !isnothing(const_specifier) && push!(attributes, NamedAttribute("const_specifier", const_specifier))
-    
-    IR.create_operation(
-        "emitc.global", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+    !isnothing(initial_value) &&
+        push!(attributes, NamedAttribute("initial_value", initial_value))
+    !isnothing(extern_specifier) &&
+        push!(attributes, NamedAttribute("extern_specifier", extern_specifier))
+    !isnothing(static_specifier) &&
+        push!(attributes, NamedAttribute("static_specifier", static_specifier))
+    !isnothing(const_specifier) &&
+        push!(attributes, NamedAttribute("const_specifier", const_specifier))
+
+    return IR.create_operation(
+        "emitc.global",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -996,16 +1154,20 @@ results.
 """
 function if_(condition::Value; thenRegion::Region, elseRegion::Region, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[condition, ]
-    owned_regions = Region[thenRegion, elseRegion, ]
+    operands = Value[condition,]
+    owned_regions = Region[thenRegion, elseRegion]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.if", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.if",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1036,14 +1198,19 @@ function include_(; include_, is_standard_include=nothing, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("include", include_), ]
-    !isnothing(is_standard_include) && push!(attributes, NamedAttribute("is_standard_include", is_standard_include))
-    
-    IR.create_operation(
-        "emitc.include", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("include", include_),]
+    !isnothing(is_standard_include) &&
+        push!(attributes, NamedAttribute("is_standard_include", is_standard_include))
+
+    return IR.create_operation(
+        "emitc.include",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1065,17 +1232,21 @@ float v2 = v1 + M_PI;
 ```
 """
 function literal(; result::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "emitc.literal", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "emitc.literal",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1097,17 +1268,21 @@ int32_t v2 = v1;
 ```
 """
 function load(operand::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1128,17 +1303,21 @@ bool v3 = v1 && v2;
 ```
 """
 function logical_and(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.logical_and", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.logical_and",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1159,17 +1338,21 @@ bool v2 = !v1;
 ```
 """
 function logical_not(operand_0::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.logical_not", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.logical_not",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1190,17 +1373,21 @@ bool v3 = v1 || v2;
 ```
 """
 function logical_or(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.logical_or", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.logical_or",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1219,17 +1406,21 @@ can be applied.
 ```
 """
 function member_of_ptr(operand::Value; result_0::IR.Type, member, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("member", member), ]
-    
-    IR.create_operation(
-        "emitc.member_of_ptr", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("member", member),]
+
+    return IR.create_operation(
+        "emitc.member_of_ptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1247,17 +1438,21 @@ applied.
 ```
 """
 function member(operand::Value; result_0::IR.Type, member, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("member", member), ]
-    
-    IR.create_operation(
-        "emitc.member", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("member", member),]
+
+    return IR.create_operation(
+        "emitc.member",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1281,17 +1476,21 @@ float v6 = v3 * v4;
 ```
 """
 function mul(operand_0::Value, operand_1::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, operand_1, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.mul", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.mul",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1313,17 +1512,21 @@ int32_t v5 = v1 % v2;
 ```
 """
 function rem(operand_0::Value, operand_1::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, operand_1, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0, operand_1]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.rem", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.rem",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1344,19 +1547,23 @@ emitc.func @foo() -> (i32) {
 }
 ```
 """
-function return_(operand=nothing::Union{Nothing, Value}; location=Location())
+function return_(operand=nothing::Union{Nothing,Value}; location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(operand) && push!(operands, operand)
-    
-    IR.create_operation(
-        "emitc.return", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.return",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1383,17 +1590,21 @@ ptrdiff_t v9 = v5 - v6;
 ```
 """
 function sub(lhs::Value, rhs::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[lhs, rhs, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.sub", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.sub",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1414,18 +1625,24 @@ to variables or arguments of array, pointer and opaque type.
        -> !emitc.lvalue<i32>
 ```
 """
-function subscript(value::Value, indices::Vector{Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[value, indices..., ]
+function subscript(
+    value::Value, indices::Vector{Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[value, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.subscript", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.subscript",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1484,18 +1701,28 @@ default: {
 }
 ```
 """
-function switch(arg::Value; cases, defaultRegion::Region, caseRegions::Vector{Region}, location=Location())
+function switch(
+    arg::Value;
+    cases,
+    defaultRegion::Region,
+    caseRegions::Vector{Region},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[arg, ]
-    owned_regions = Region[defaultRegion, caseRegions..., ]
+    operands = Value[arg,]
+    owned_regions = Region[defaultRegion, caseRegions...]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("cases", cases), ]
-    
-    IR.create_operation(
-        "emitc.switch", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("cases", cases),]
+
+    return IR.create_operation(
+        "emitc.switch",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1516,17 +1743,21 @@ int32_t v2 = -v1;
 ```
 """
 function unary_minus(operand_0::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.unary_minus", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.unary_minus",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1547,17 +1778,21 @@ int32_t v2 = +v1;
 ```
 """
 function unary_plus(operand_0::Value; result_0::IR.Type, location=Location())
-    op_ty_results = IR.Type[result_0, ]
-    operands = Value[operand_0, ]
+    op_ty_results = IR.Type[result_0,]
+    operands = Value[operand_0,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "emitc.unary_plus", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.unary_plus",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1596,17 +1831,21 @@ emitc.call_opaque \"write\"(%2, %3)
 ```
 """
 function variable(; result_0::IR.Type, value, location=Location())
-    op_ty_results = IR.Type[result_0, ]
+    op_ty_results = IR.Type[result_0,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "emitc.variable", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "emitc.variable",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1661,16 +1900,20 @@ typedef float f32;
 """
 function verbatim(fmtArgs::Vector{Value}; value, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[fmtArgs..., ]
+    operands = Value[fmtArgs...,]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("value", value), ]
-    
-    IR.create_operation(
-        "emitc.verbatim", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("value", value),]
+
+    return IR.create_operation(
+        "emitc.verbatim",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1686,19 +1929,23 @@ may be left out in the custom syntax and the builders will insert one
 implicitly. Otherwise, it has to be present in the syntax to indicate which
 value is yielded.
 """
-function yield(result=nothing::Union{Nothing, Value}; location=Location())
+function yield(result=nothing::Union{Nothing,Value}; location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(operands, result)
-    
-    IR.create_operation(
-        "emitc.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "emitc.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # emitc

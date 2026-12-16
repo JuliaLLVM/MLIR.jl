@@ -1,6 +1,7 @@
 module acc
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -33,15 +34,19 @@ The region has the following allowed forms:
 function atomic_capture(; region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.atomic.capture", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.atomic.capture",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -55,16 +60,20 @@ The operand `v` is the address where the value is stored after reading.
 """
 function atomic_read(x::Value, v::Value; element_type, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[x, v, ]
+    operands = Value[x, v]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("element_type", element_type), ]
-    
-    IR.create_operation(
-        "acc.atomic.read", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("element_type", element_type),]
+
+    return IR.create_operation(
+        "acc.atomic.read",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -94,16 +103,20 @@ operations.
 """
 function atomic_update(x::Value; region::Region, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[x, ]
-    owned_regions = Region[region, ]
+    operands = Value[x,]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.atomic.update", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.atomic.update",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -119,16 +132,20 @@ dereference to type(expr).
 """
 function atomic_write(x::Value, expr::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[x, expr, ]
+    operands = Value[x, expr]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.atomic.write", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.atomic.write",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -154,24 +171,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function attach(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function attach(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.attach", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.attach",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -197,24 +228,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function cache(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function cache(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.cache", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.cache",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -240,24 +285,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function copyin(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function copyin(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.copyin", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.copyin",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -280,9 +339,18 @@ end
     done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
     - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function copyout(accPtr::Value, varPtr::Value, bounds::Vector{Value}; dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
+function copyout(
+    accPtr::Value,
+    varPtr::Value,
+    bounds::Vector{Value};
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[accPtr, varPtr, bounds..., ]
+    operands = Value[accPtr, varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -290,12 +358,16 @@ function copyout(accPtr::Value, varPtr::Value, bounds::Vector{Value}; dataClause
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.copyout", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.copyout",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -321,24 +393,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function create(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function create(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.create", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.create",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -379,8 +465,17 @@ integer :: array(1:10)
 acc.bounds lb(1) ub(9) extent(9) startIdx(1)
 ```
 """
-function bounds(lowerbound=nothing::Union{Nothing, Value}; upperbound=nothing::Union{Nothing, Value}, extent=nothing::Union{Nothing, Value}, stride=nothing::Union{Nothing, Value}, startIdx=nothing::Union{Nothing, Value}, result::IR.Type, strideInBytes=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
+function bounds(
+    lowerbound=nothing::Union{Nothing,Value};
+    upperbound=nothing::Union{Nothing,Value},
+    extent=nothing::Union{Nothing,Value},
+    stride=nothing::Union{Nothing,Value},
+    startIdx=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    strideInBytes=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
@@ -390,14 +485,28 @@ function bounds(lowerbound=nothing::Union{Nothing, Value}; upperbound=nothing::U
     !isnothing(extent) && push!(operands, extent)
     !isnothing(stride) && push!(operands, stride)
     !isnothing(startIdx) && push!(operands, startIdx)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(lowerbound)), Int(!isnothing(upperbound)), Int(!isnothing(extent)), Int(!isnothing(stride)), Int(!isnothing(startIdx)), ]))
-    !isnothing(strideInBytes) && push!(attributes, NamedAttribute("strideInBytes", strideInBytes))
-    
-    IR.create_operation(
-        "acc.bounds", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(lowerbound)),
+            Int(!isnothing(upperbound)),
+            Int(!isnothing(extent)),
+            Int(!isnothing(stride)),
+            Int(!isnothing(startIdx)),
+        ]),
+    )
+    !isnothing(strideInBytes) &&
+        push!(attributes, NamedAttribute("strideInBytes", strideInBytes))
+
+    return IR.create_operation(
+        "acc.bounds",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -419,27 +528,57 @@ acc.data present(%a: memref<10x10xf32>, %b: memref<10x10xf32>,
 }
 ```
 """
-function data(ifCond=nothing::Union{Nothing, Value}; async::Vector{Value}, waitDevnum=nothing::Union{Nothing, Value}, waitOperands::Vector{Value}, dataClauseOperands::Vector{Value}, asyncDeviceType=nothing, asyncOnly=nothing, waitOperandsSegments=nothing, waitOperandsDeviceType=nothing, waitOnly=nothing, defaultAttr=nothing, region::Region, location=Location())
+function data(
+    ifCond=nothing::Union{Nothing,Value};
+    async::Vector{Value},
+    waitDevnum=nothing::Union{Nothing,Value},
+    waitOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    asyncDeviceType=nothing,
+    asyncOnly=nothing,
+    waitOperandsSegments=nothing,
+    waitOperandsDeviceType=nothing,
+    waitOnly=nothing,
+    defaultAttr=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[async..., waitOperands..., dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[async..., waitOperands..., dataClauseOperands...]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(waitDevnum) && push!(operands, waitDevnum)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(ifCond)), length(async), Int(!isnothing(waitDevnum)), length(waitOperands), length(dataClauseOperands), ]))
-    !isnothing(asyncDeviceType) && push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(ifCond)),
+            length(async),
+            Int(!isnothing(waitDevnum)),
+            length(waitOperands),
+            length(dataClauseOperands),
+        ]),
+    )
+    !isnothing(asyncDeviceType) &&
+        push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
     !isnothing(asyncOnly) && push!(attributes, NamedAttribute("asyncOnly", asyncOnly))
-    !isnothing(waitOperandsSegments) && push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
-    !isnothing(waitOperandsDeviceType) && push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
+    !isnothing(waitOperandsSegments) &&
+        push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
+    !isnothing(waitOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
     !isnothing(waitOnly) && push!(attributes, NamedAttribute("waitOnly", waitOnly))
     !isnothing(defaultAttr) && push!(attributes, NamedAttribute("defaultAttr", defaultAttr))
-    
-    IR.create_operation(
-        "acc.data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -465,24 +604,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function declare_device_resident(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function declare_device_resident(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.declare_device_resident", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.declare_device_resident",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -500,18 +653,24 @@ Example showing `acc declare create(a)`:
 acc.declare_enter dataOperands(%0 : !llvm.ptr)
 ```
 """
-function declare_enter(dataClauseOperands::Vector{Value}; token::IR.Type, location=Location())
-    op_ty_results = IR.Type[token, ]
-    operands = Value[dataClauseOperands..., ]
+function declare_enter(
+    dataClauseOperands::Vector{Value}; token::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[token,]
+    operands = Value[dataClauseOperands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.declare_enter", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.declare_enter",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -530,20 +689,31 @@ acc.declare_exit dataOperands(%0 : !llvm.ptr)
 acc.delete accPtr(%0 : !llvm.ptr) {dataClause = #acc<data_clause declare_device_resident>}
 ```
 """
-function declare_exit(token=nothing::Union{Nothing, Value}; dataClauseOperands::Vector{Value}, location=Location())
+function declare_exit(
+    token=nothing::Union{Nothing,Value};
+    dataClauseOperands::Vector{Value},
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dataClauseOperands..., ]
+    operands = Value[dataClauseOperands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(token) && push!(operands, token)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(token)), length(dataClauseOperands), ]))
-    
-    IR.create_operation(
-        "acc.declare_exit", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([Int(!isnothing(token)), length(dataClauseOperands)]),
+    )
+
+    return IR.create_operation(
+        "acc.declare_exit",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -569,24 +739,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function declare_link(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function declare_link(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.declare_link", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.declare_link",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -607,16 +791,20 @@ acc.declare dataOperands(%pa: memref<10x10xf32>) {
 """
 function declare(dataClauseOperands::Vector{Value}; region::Region, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[dataClauseOperands...,]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.declare", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.declare",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -639,9 +827,17 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function delete(accPtr::Value, bounds::Vector{Value}; dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
+function delete(
+    accPtr::Value,
+    bounds::Vector{Value};
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[accPtr, bounds..., ]
+    operands = Value[accPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -649,12 +845,16 @@ function delete(accPtr::Value, bounds::Vector{Value}; dataClause=nothing, struct
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.delete", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.delete",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -677,9 +877,17 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function detach(accPtr::Value, bounds::Vector{Value}; dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
+function detach(
+    accPtr::Value,
+    bounds::Vector{Value};
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[accPtr, bounds..., ]
+    operands = Value[accPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -687,12 +895,16 @@ function detach(accPtr::Value, bounds::Vector{Value}; dataClause=nothing, struct
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.detach", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.detach",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -718,24 +930,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function deviceptr(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function deviceptr(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.deviceptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.deviceptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -750,24 +976,46 @@ The \"acc.enter_data\" operation represents the OpenACC enter data directive.
 acc.enter_data create(%d1 : memref<10xf32>) attributes {async}
 ```
 """
-function enter_data(ifCond=nothing::Union{Nothing, Value}; asyncOperand=nothing::Union{Nothing, Value}, waitDevnum=nothing::Union{Nothing, Value}, waitOperands::Vector{Value}, dataClauseOperands::Vector{Value}, async=nothing, wait=nothing, location=Location())
+function enter_data(
+    ifCond=nothing::Union{Nothing,Value};
+    asyncOperand=nothing::Union{Nothing,Value},
+    waitDevnum=nothing::Union{Nothing,Value},
+    waitOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    async=nothing,
+    wait=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[waitOperands..., dataClauseOperands..., ]
+    operands = Value[waitOperands..., dataClauseOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(asyncOperand) && push!(operands, asyncOperand)
     !isnothing(waitDevnum) && push!(operands, waitDevnum)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(ifCond)), Int(!isnothing(asyncOperand)), Int(!isnothing(waitDevnum)), length(waitOperands), length(dataClauseOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(asyncOperand)),
+            Int(!isnothing(waitDevnum)),
+            length(waitOperands),
+            length(dataClauseOperands),
+        ]),
+    )
     !isnothing(async) && push!(attributes, NamedAttribute("async", async))
     !isnothing(wait) && push!(attributes, NamedAttribute("wait", wait))
-    
-    IR.create_operation(
-        "acc.enter_data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.enter_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -782,25 +1030,48 @@ The \"acc.exit_data\" operation represents the OpenACC exit data directive.
 acc.exit_data delete(%d1 : memref<10xf32>) attributes {async}
 ```
 """
-function exit_data(ifCond=nothing::Union{Nothing, Value}; asyncOperand=nothing::Union{Nothing, Value}, waitDevnum=nothing::Union{Nothing, Value}, waitOperands::Vector{Value}, dataClauseOperands::Vector{Value}, async=nothing, wait=nothing, finalize=nothing, location=Location())
+function exit_data(
+    ifCond=nothing::Union{Nothing,Value};
+    asyncOperand=nothing::Union{Nothing,Value},
+    waitDevnum=nothing::Union{Nothing,Value},
+    waitOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    async=nothing,
+    wait=nothing,
+    finalize=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[waitOperands..., dataClauseOperands..., ]
+    operands = Value[waitOperands..., dataClauseOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(asyncOperand) && push!(operands, asyncOperand)
     !isnothing(waitDevnum) && push!(operands, waitDevnum)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(ifCond)), Int(!isnothing(asyncOperand)), Int(!isnothing(waitDevnum)), length(waitOperands), length(dataClauseOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(asyncOperand)),
+            Int(!isnothing(waitDevnum)),
+            length(waitOperands),
+            length(dataClauseOperands),
+        ]),
+    )
     !isnothing(async) && push!(attributes, NamedAttribute("async", async))
     !isnothing(wait) && push!(attributes, NamedAttribute("wait", wait))
     !isnothing(finalize) && push!(attributes, NamedAttribute("finalize", finalize))
-    
-    IR.create_operation(
-        "acc.exit_data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.exit_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -826,24 +1097,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function firstprivate(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function firstprivate(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.firstprivate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.firstprivate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -891,18 +1176,31 @@ acc.parallel firstprivate(@privatization_f32 -> %a : f32) {
 }
 ```
 """
-function firstprivate_recipe(; sym_name, type, initRegion::Region, copyRegion::Region, destroyRegion::Region, location=Location())
+function firstprivate_recipe(;
+    sym_name,
+    type,
+    initRegion::Region,
+    copyRegion::Region,
+    destroyRegion::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[initRegion, copyRegion, destroyRegion, ]
+    owned_regions = Region[initRegion, copyRegion, destroyRegion]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    
-    IR.create_operation(
-        "acc.firstprivate.recipe", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+
+    return IR.create_operation(
+        "acc.firstprivate.recipe",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -934,24 +1232,38 @@ that is any of the valid `mlir::acc::DataClause` entries.
     done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
     - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function getdeviceptr(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function getdeviceptr(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.getdeviceptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.getdeviceptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -979,15 +1291,19 @@ acc.global_ctor @acc_constructor {
 function global_ctor(; sym_name, region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "acc.global_ctor", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "acc.global_ctor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1016,15 +1332,19 @@ acc.global_dtor @acc_destructor {
 function global_dtor(; sym_name, region::Region, location=Location())
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[region, ]
+    owned_regions = Region[region,]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), ]
-    
-    IR.create_operation(
-        "acc.global_dtor", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name),]
+
+    return IR.create_operation(
+        "acc.global_dtor",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1042,21 +1362,34 @@ acc.host_data dataOperands(%0 : !llvm.ptr) {
 }
 ```
 """
-function host_data(ifCond=nothing::Union{Nothing, Value}; dataClauseOperands::Vector{Value}, ifPresent=nothing, region::Region, location=Location())
+function host_data(
+    ifCond=nothing::Union{Nothing,Value};
+    dataClauseOperands::Vector{Value},
+    ifPresent=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[dataClauseOperands...,]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(ifCond)), length(dataClauseOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([Int(!isnothing(ifCond)), length(dataClauseOperands)]),
+    )
     !isnothing(ifPresent) && push!(attributes, NamedAttribute("ifPresent", ifPresent))
-    
-    IR.create_operation(
-        "acc.host_data", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.host_data",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1073,7 +1406,12 @@ acc.init
 acc.init device_num(%dev1 : i32)
 ```
 """
-function init(deviceNumOperand=nothing::Union{Nothing, Value}; ifCond=nothing::Union{Nothing, Value}, device_types=nothing, location=Location())
+function init(
+    deviceNumOperand=nothing::Union{Nothing,Value};
+    ifCond=nothing::Union{Nothing,Value},
+    device_types=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
@@ -1081,14 +1419,22 @@ function init(deviceNumOperand=nothing::Union{Nothing, Value}; ifCond=nothing::U
     attributes = NamedAttribute[]
     !isnothing(deviceNumOperand) && push!(operands, deviceNumOperand)
     !isnothing(ifCond) && push!(operands, ifCond)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(deviceNumOperand)), Int(!isnothing(ifCond)), ]))
-    !isnothing(device_types) && push!(attributes, NamedAttribute("device_types", device_types))
-    
-    IR.create_operation(
-        "acc.init", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([Int(!isnothing(deviceNumOperand)), Int(!isnothing(ifCond))]),
+    )
+    !isnothing(device_types) &&
+        push!(attributes, NamedAttribute("device_types", device_types))
+
+    return IR.create_operation(
+        "acc.init",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1108,32 +1454,84 @@ acc.kernels num_gangs(%c10) num_workers(%c10)
 }
 ```
 """
-function kernels(async::Vector{Value}, waitOperands::Vector{Value}, numGangs::Vector{Value}, numWorkers::Vector{Value}, vectorLength::Vector{Value}, ifCond=nothing::Union{Nothing, Value}; selfCond=nothing::Union{Nothing, Value}, dataClauseOperands::Vector{Value}, asyncDeviceType=nothing, asyncOnly=nothing, waitOperandsSegments=nothing, waitOperandsDeviceType=nothing, waitOnly=nothing, numGangsSegments=nothing, numGangsDeviceType=nothing, numWorkersDeviceType=nothing, vectorLengthDeviceType=nothing, selfAttr=nothing, defaultAttr=nothing, region::Region, location=Location())
+function kernels(
+    async::Vector{Value},
+    waitOperands::Vector{Value},
+    numGangs::Vector{Value},
+    numWorkers::Vector{Value},
+    vectorLength::Vector{Value},
+    ifCond=nothing::Union{Nothing,Value};
+    selfCond=nothing::Union{Nothing,Value},
+    dataClauseOperands::Vector{Value},
+    asyncDeviceType=nothing,
+    asyncOnly=nothing,
+    waitOperandsSegments=nothing,
+    waitOperandsDeviceType=nothing,
+    waitOnly=nothing,
+    numGangsSegments=nothing,
+    numGangsDeviceType=nothing,
+    numWorkersDeviceType=nothing,
+    vectorLengthDeviceType=nothing,
+    selfAttr=nothing,
+    defaultAttr=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[async..., waitOperands..., numGangs..., numWorkers..., vectorLength..., dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        async...,
+        waitOperands...,
+        numGangs...,
+        numWorkers...,
+        vectorLength...,
+        dataClauseOperands...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(selfCond) && push!(operands, selfCond)
-    push!(attributes, operandsegmentsizes([length(async), length(waitOperands), length(numGangs), length(numWorkers), length(vectorLength), Int(!isnothing(ifCond)), Int(!isnothing(selfCond)), length(dataClauseOperands), ]))
-    !isnothing(asyncDeviceType) && push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(async),
+            length(waitOperands),
+            length(numGangs),
+            length(numWorkers),
+            length(vectorLength),
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(selfCond)),
+            length(dataClauseOperands),
+        ]),
+    )
+    !isnothing(asyncDeviceType) &&
+        push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
     !isnothing(asyncOnly) && push!(attributes, NamedAttribute("asyncOnly", asyncOnly))
-    !isnothing(waitOperandsSegments) && push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
-    !isnothing(waitOperandsDeviceType) && push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
+    !isnothing(waitOperandsSegments) &&
+        push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
+    !isnothing(waitOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
     !isnothing(waitOnly) && push!(attributes, NamedAttribute("waitOnly", waitOnly))
-    !isnothing(numGangsSegments) && push!(attributes, NamedAttribute("numGangsSegments", numGangsSegments))
-    !isnothing(numGangsDeviceType) && push!(attributes, NamedAttribute("numGangsDeviceType", numGangsDeviceType))
-    !isnothing(numWorkersDeviceType) && push!(attributes, NamedAttribute("numWorkersDeviceType", numWorkersDeviceType))
-    !isnothing(vectorLengthDeviceType) && push!(attributes, NamedAttribute("vectorLengthDeviceType", vectorLengthDeviceType))
+    !isnothing(numGangsSegments) &&
+        push!(attributes, NamedAttribute("numGangsSegments", numGangsSegments))
+    !isnothing(numGangsDeviceType) &&
+        push!(attributes, NamedAttribute("numGangsDeviceType", numGangsDeviceType))
+    !isnothing(numWorkersDeviceType) &&
+        push!(attributes, NamedAttribute("numWorkersDeviceType", numWorkersDeviceType))
+    !isnothing(vectorLengthDeviceType) &&
+        push!(attributes, NamedAttribute("vectorLengthDeviceType", vectorLengthDeviceType))
     !isnothing(selfAttr) && push!(attributes, NamedAttribute("selfAttr", selfAttr))
     !isnothing(defaultAttr) && push!(attributes, NamedAttribute("defaultAttr", defaultAttr))
-    
-    IR.create_operation(
-        "acc.kernels", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.kernels",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1157,37 +1555,112 @@ acc.loop gang() vector() (%arg3 : index, %arg4 : index, %arg5 : index) =
 } attributes { collapse = [3] }
 ```
 """
-function loop(lowerbound::Vector{Value}, upperbound::Vector{Value}, step::Vector{Value}, gangOperands::Vector{Value}, workerNumOperands::Vector{Value}, vectorOperands::Vector{Value}, tileOperands::Vector{Value}, cacheOperands::Vector{Value}, privateOperands::Vector{Value}, reductionOperands::Vector{Value}; results::Vector{IR.Type}, inclusiveUpperbound=nothing, collapse=nothing, collapseDeviceType=nothing, gangOperandsArgType=nothing, gangOperandsSegments=nothing, gangOperandsDeviceType=nothing, workerNumOperandsDeviceType=nothing, vectorOperandsDeviceType=nothing, seq=nothing, independent=nothing, auto_=nothing, gang=nothing, worker=nothing, vector=nothing, tileOperandsSegments=nothing, tileOperandsDeviceType=nothing, privatizations=nothing, reductionRecipes=nothing, region::Region, location=Location())
-    op_ty_results = IR.Type[results..., ]
-    operands = Value[lowerbound..., upperbound..., step..., gangOperands..., workerNumOperands..., vectorOperands..., tileOperands..., cacheOperands..., privateOperands..., reductionOperands..., ]
-    owned_regions = Region[region, ]
+function loop(
+    lowerbound::Vector{Value},
+    upperbound::Vector{Value},
+    step::Vector{Value},
+    gangOperands::Vector{Value},
+    workerNumOperands::Vector{Value},
+    vectorOperands::Vector{Value},
+    tileOperands::Vector{Value},
+    cacheOperands::Vector{Value},
+    privateOperands::Vector{Value},
+    reductionOperands::Vector{Value};
+    results::Vector{IR.Type},
+    inclusiveUpperbound=nothing,
+    collapse=nothing,
+    collapseDeviceType=nothing,
+    gangOperandsArgType=nothing,
+    gangOperandsSegments=nothing,
+    gangOperandsDeviceType=nothing,
+    workerNumOperandsDeviceType=nothing,
+    vectorOperandsDeviceType=nothing,
+    seq=nothing,
+    independent=nothing,
+    auto_=nothing,
+    gang=nothing,
+    worker=nothing,
+    vector=nothing,
+    tileOperandsSegments=nothing,
+    tileOperandsDeviceType=nothing,
+    privatizations=nothing,
+    reductionRecipes=nothing,
+    region::Region,
+    location=Location(),
+)
+    op_ty_results = IR.Type[results...,]
+    operands = Value[
+        lowerbound...,
+        upperbound...,
+        step...,
+        gangOperands...,
+        workerNumOperands...,
+        vectorOperands...,
+        tileOperands...,
+        cacheOperands...,
+        privateOperands...,
+        reductionOperands...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
-    push!(attributes, operandsegmentsizes([length(lowerbound), length(upperbound), length(step), length(gangOperands), length(workerNumOperands), length(vectorOperands), length(tileOperands), length(cacheOperands), length(privateOperands), length(reductionOperands), ]))
-    !isnothing(inclusiveUpperbound) && push!(attributes, NamedAttribute("inclusiveUpperbound", inclusiveUpperbound))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(lowerbound),
+            length(upperbound),
+            length(step),
+            length(gangOperands),
+            length(workerNumOperands),
+            length(vectorOperands),
+            length(tileOperands),
+            length(cacheOperands),
+            length(privateOperands),
+            length(reductionOperands),
+        ]),
+    )
+    !isnothing(inclusiveUpperbound) &&
+        push!(attributes, NamedAttribute("inclusiveUpperbound", inclusiveUpperbound))
     !isnothing(collapse) && push!(attributes, NamedAttribute("collapse", collapse))
-    !isnothing(collapseDeviceType) && push!(attributes, NamedAttribute("collapseDeviceType", collapseDeviceType))
-    !isnothing(gangOperandsArgType) && push!(attributes, NamedAttribute("gangOperandsArgType", gangOperandsArgType))
-    !isnothing(gangOperandsSegments) && push!(attributes, NamedAttribute("gangOperandsSegments", gangOperandsSegments))
-    !isnothing(gangOperandsDeviceType) && push!(attributes, NamedAttribute("gangOperandsDeviceType", gangOperandsDeviceType))
-    !isnothing(workerNumOperandsDeviceType) && push!(attributes, NamedAttribute("workerNumOperandsDeviceType", workerNumOperandsDeviceType))
-    !isnothing(vectorOperandsDeviceType) && push!(attributes, NamedAttribute("vectorOperandsDeviceType", vectorOperandsDeviceType))
+    !isnothing(collapseDeviceType) &&
+        push!(attributes, NamedAttribute("collapseDeviceType", collapseDeviceType))
+    !isnothing(gangOperandsArgType) &&
+        push!(attributes, NamedAttribute("gangOperandsArgType", gangOperandsArgType))
+    !isnothing(gangOperandsSegments) &&
+        push!(attributes, NamedAttribute("gangOperandsSegments", gangOperandsSegments))
+    !isnothing(gangOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("gangOperandsDeviceType", gangOperandsDeviceType))
+    !isnothing(workerNumOperandsDeviceType) && push!(
+        attributes,
+        NamedAttribute("workerNumOperandsDeviceType", workerNumOperandsDeviceType),
+    )
+    !isnothing(vectorOperandsDeviceType) && push!(
+        attributes, NamedAttribute("vectorOperandsDeviceType", vectorOperandsDeviceType)
+    )
     !isnothing(seq) && push!(attributes, NamedAttribute("seq", seq))
     !isnothing(independent) && push!(attributes, NamedAttribute("independent", independent))
     !isnothing(auto_) && push!(attributes, NamedAttribute("auto_", auto_))
     !isnothing(gang) && push!(attributes, NamedAttribute("gang", gang))
     !isnothing(worker) && push!(attributes, NamedAttribute("worker", worker))
     !isnothing(vector) && push!(attributes, NamedAttribute("vector", vector))
-    !isnothing(tileOperandsSegments) && push!(attributes, NamedAttribute("tileOperandsSegments", tileOperandsSegments))
-    !isnothing(tileOperandsDeviceType) && push!(attributes, NamedAttribute("tileOperandsDeviceType", tileOperandsDeviceType))
-    !isnothing(privatizations) && push!(attributes, NamedAttribute("privatizations", privatizations))
-    !isnothing(reductionRecipes) && push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
-    
-    IR.create_operation(
-        "acc.loop", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(tileOperandsSegments) &&
+        push!(attributes, NamedAttribute("tileOperandsSegments", tileOperandsSegments))
+    !isnothing(tileOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("tileOperandsDeviceType", tileOperandsDeviceType))
+    !isnothing(privatizations) &&
+        push!(attributes, NamedAttribute("privatizations", privatizations))
+    !isnothing(reductionRecipes) &&
+        push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
+
+    return IR.create_operation(
+        "acc.loop",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1213,24 +1686,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function nocreate(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function nocreate(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.nocreate", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.nocreate",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1249,35 +1736,102 @@ acc.parallel num_gangs(%c10) num_workers(%c10)
 }
 ```
 """
-function parallel(async::Vector{Value}, waitOperands::Vector{Value}, numGangs::Vector{Value}, numWorkers::Vector{Value}, vectorLength::Vector{Value}, ifCond=nothing::Union{Nothing, Value}; selfCond=nothing::Union{Nothing, Value}, reductionOperands::Vector{Value}, gangPrivateOperands::Vector{Value}, gangFirstPrivateOperands::Vector{Value}, dataClauseOperands::Vector{Value}, asyncDeviceType=nothing, asyncOnly=nothing, waitOperandsSegments=nothing, waitOperandsDeviceType=nothing, waitOnly=nothing, numGangsSegments=nothing, numGangsDeviceType=nothing, numWorkersDeviceType=nothing, vectorLengthDeviceType=nothing, selfAttr=nothing, reductionRecipes=nothing, privatizations=nothing, firstprivatizations=nothing, defaultAttr=nothing, region::Region, location=Location())
+function parallel(
+    async::Vector{Value},
+    waitOperands::Vector{Value},
+    numGangs::Vector{Value},
+    numWorkers::Vector{Value},
+    vectorLength::Vector{Value},
+    ifCond=nothing::Union{Nothing,Value};
+    selfCond=nothing::Union{Nothing,Value},
+    reductionOperands::Vector{Value},
+    gangPrivateOperands::Vector{Value},
+    gangFirstPrivateOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    asyncDeviceType=nothing,
+    asyncOnly=nothing,
+    waitOperandsSegments=nothing,
+    waitOperandsDeviceType=nothing,
+    waitOnly=nothing,
+    numGangsSegments=nothing,
+    numGangsDeviceType=nothing,
+    numWorkersDeviceType=nothing,
+    vectorLengthDeviceType=nothing,
+    selfAttr=nothing,
+    reductionRecipes=nothing,
+    privatizations=nothing,
+    firstprivatizations=nothing,
+    defaultAttr=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[async..., waitOperands..., numGangs..., numWorkers..., vectorLength..., reductionOperands..., gangPrivateOperands..., gangFirstPrivateOperands..., dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        async...,
+        waitOperands...,
+        numGangs...,
+        numWorkers...,
+        vectorLength...,
+        reductionOperands...,
+        gangPrivateOperands...,
+        gangFirstPrivateOperands...,
+        dataClauseOperands...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(selfCond) && push!(operands, selfCond)
-    push!(attributes, operandsegmentsizes([length(async), length(waitOperands), length(numGangs), length(numWorkers), length(vectorLength), Int(!isnothing(ifCond)), Int(!isnothing(selfCond)), length(reductionOperands), length(gangPrivateOperands), length(gangFirstPrivateOperands), length(dataClauseOperands), ]))
-    !isnothing(asyncDeviceType) && push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(async),
+            length(waitOperands),
+            length(numGangs),
+            length(numWorkers),
+            length(vectorLength),
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(selfCond)),
+            length(reductionOperands),
+            length(gangPrivateOperands),
+            length(gangFirstPrivateOperands),
+            length(dataClauseOperands),
+        ]),
+    )
+    !isnothing(asyncDeviceType) &&
+        push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
     !isnothing(asyncOnly) && push!(attributes, NamedAttribute("asyncOnly", asyncOnly))
-    !isnothing(waitOperandsSegments) && push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
-    !isnothing(waitOperandsDeviceType) && push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
+    !isnothing(waitOperandsSegments) &&
+        push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
+    !isnothing(waitOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
     !isnothing(waitOnly) && push!(attributes, NamedAttribute("waitOnly", waitOnly))
-    !isnothing(numGangsSegments) && push!(attributes, NamedAttribute("numGangsSegments", numGangsSegments))
-    !isnothing(numGangsDeviceType) && push!(attributes, NamedAttribute("numGangsDeviceType", numGangsDeviceType))
-    !isnothing(numWorkersDeviceType) && push!(attributes, NamedAttribute("numWorkersDeviceType", numWorkersDeviceType))
-    !isnothing(vectorLengthDeviceType) && push!(attributes, NamedAttribute("vectorLengthDeviceType", vectorLengthDeviceType))
+    !isnothing(numGangsSegments) &&
+        push!(attributes, NamedAttribute("numGangsSegments", numGangsSegments))
+    !isnothing(numGangsDeviceType) &&
+        push!(attributes, NamedAttribute("numGangsDeviceType", numGangsDeviceType))
+    !isnothing(numWorkersDeviceType) &&
+        push!(attributes, NamedAttribute("numWorkersDeviceType", numWorkersDeviceType))
+    !isnothing(vectorLengthDeviceType) &&
+        push!(attributes, NamedAttribute("vectorLengthDeviceType", vectorLengthDeviceType))
     !isnothing(selfAttr) && push!(attributes, NamedAttribute("selfAttr", selfAttr))
-    !isnothing(reductionRecipes) && push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
-    !isnothing(privatizations) && push!(attributes, NamedAttribute("privatizations", privatizations))
-    !isnothing(firstprivatizations) && push!(attributes, NamedAttribute("firstprivatizations", firstprivatizations))
+    !isnothing(reductionRecipes) &&
+        push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
+    !isnothing(privatizations) &&
+        push!(attributes, NamedAttribute("privatizations", privatizations))
+    !isnothing(firstprivatizations) &&
+        push!(attributes, NamedAttribute("firstprivatizations", firstprivatizations))
     !isnothing(defaultAttr) && push!(attributes, NamedAttribute("defaultAttr", defaultAttr))
-    
-    IR.create_operation(
-        "acc.parallel", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.parallel",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1303,24 +1857,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function present(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function present(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.present", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.present",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1346,24 +1914,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function private(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function private(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.private", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.private",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1403,18 +1985,26 @@ acc.parallel private(@privatization_f32 -> %a : f32) {
 }
 ```
 """
-function private_recipe(; sym_name, type, initRegion::Region, destroyRegion::Region, location=Location())
+function private_recipe(;
+    sym_name, type, initRegion::Region, destroyRegion::Region, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[initRegion, destroyRegion, ]
+    owned_regions = Region[initRegion, destroyRegion]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), ]
-    
-    IR.create_operation(
-        "acc.private.recipe", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("type", type)
+    ]
+
+    return IR.create_operation(
+        "acc.private.recipe",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1440,24 +2030,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function reduction(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function reduction(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.reduction", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.reduction",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1519,18 +2123,33 @@ according to OpenACC 3.3:
 |          |            |  .neqv.  |   .false.   |
 -------------------------------------------------|
 """
-function reduction_recipe(; sym_name, type, reductionOperator, initRegion::Region, combinerRegion::Region, location=Location())
+function reduction_recipe(;
+    sym_name,
+    type,
+    reductionOperator,
+    initRegion::Region,
+    combinerRegion::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
-    owned_regions = Region[initRegion, combinerRegion, ]
+    owned_regions = Region[initRegion, combinerRegion]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("type", type), NamedAttribute("reductionOperator", reductionOperator), ]
-    
-    IR.create_operation(
-        "acc.reduction.recipe", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name),
+        NamedAttribute("type", type),
+        NamedAttribute("reductionOperator", reductionOperator),
+    ]
+
+    return IR.create_operation(
+        "acc.reduction.recipe",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1551,14 +2170,31 @@ func.func @acc_func(%a : i64) -> () attributes {acc.routine_info = #acc.routine_
 acc.routine @acc_func_rout1 func(@acc_func) gang
 ```
 """
-function routine(; sym_name, func_name, bindName=nothing, bindNameDeviceType=nothing, worker=nothing, vector=nothing, seq=nothing, nohost=nothing, implicit=nothing, gang=nothing, gangDim=nothing, gangDimDeviceType=nothing, location=Location())
+function routine(;
+    sym_name,
+    func_name,
+    bindName=nothing,
+    bindNameDeviceType=nothing,
+    worker=nothing,
+    vector=nothing,
+    seq=nothing,
+    nohost=nothing,
+    implicit=nothing,
+    gang=nothing,
+    gangDim=nothing,
+    gangDimDeviceType=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("sym_name", sym_name), NamedAttribute("func_name", func_name), ]
+    attributes = NamedAttribute[
+        NamedAttribute("sym_name", sym_name), NamedAttribute("func_name", func_name)
+    ]
     !isnothing(bindName) && push!(attributes, NamedAttribute("bindName", bindName))
-    !isnothing(bindNameDeviceType) && push!(attributes, NamedAttribute("bindNameDeviceType", bindNameDeviceType))
+    !isnothing(bindNameDeviceType) &&
+        push!(attributes, NamedAttribute("bindNameDeviceType", bindNameDeviceType))
     !isnothing(worker) && push!(attributes, NamedAttribute("worker", worker))
     !isnothing(vector) && push!(attributes, NamedAttribute("vector", vector))
     !isnothing(seq) && push!(attributes, NamedAttribute("seq", seq))
@@ -1566,13 +2202,18 @@ function routine(; sym_name, func_name, bindName=nothing, bindNameDeviceType=not
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(gang) && push!(attributes, NamedAttribute("gang", gang))
     !isnothing(gangDim) && push!(attributes, NamedAttribute("gangDim", gangDim))
-    !isnothing(gangDimDeviceType) && push!(attributes, NamedAttribute("gangDimDeviceType", gangDimDeviceType))
-    
-    IR.create_operation(
-        "acc.routine", location;
-        operands, owned_regions, successors, attributes,
+    !isnothing(gangDimDeviceType) &&
+        push!(attributes, NamedAttribute("gangDimDeviceType", gangDimDeviceType))
+
+    return IR.create_operation(
+        "acc.routine",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1590,31 +2231,81 @@ acc.serial private(%c : memref<10xf32>) {
 }
 ```
 """
-function serial(async::Vector{Value}, waitOperands::Vector{Value}, ifCond=nothing::Union{Nothing, Value}; selfCond=nothing::Union{Nothing, Value}, reductionOperands::Vector{Value}, gangPrivateOperands::Vector{Value}, gangFirstPrivateOperands::Vector{Value}, dataClauseOperands::Vector{Value}, asyncDeviceType=nothing, asyncOnly=nothing, waitOperandsSegments=nothing, waitOperandsDeviceType=nothing, waitOnly=nothing, selfAttr=nothing, reductionRecipes=nothing, privatizations=nothing, firstprivatizations=nothing, defaultAttr=nothing, region::Region, location=Location())
+function serial(
+    async::Vector{Value},
+    waitOperands::Vector{Value},
+    ifCond=nothing::Union{Nothing,Value};
+    selfCond=nothing::Union{Nothing,Value},
+    reductionOperands::Vector{Value},
+    gangPrivateOperands::Vector{Value},
+    gangFirstPrivateOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    asyncDeviceType=nothing,
+    asyncOnly=nothing,
+    waitOperandsSegments=nothing,
+    waitOperandsDeviceType=nothing,
+    waitOnly=nothing,
+    selfAttr=nothing,
+    reductionRecipes=nothing,
+    privatizations=nothing,
+    firstprivatizations=nothing,
+    defaultAttr=nothing,
+    region::Region,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[async..., waitOperands..., reductionOperands..., gangPrivateOperands..., gangFirstPrivateOperands..., dataClauseOperands..., ]
-    owned_regions = Region[region, ]
+    operands = Value[
+        async...,
+        waitOperands...,
+        reductionOperands...,
+        gangPrivateOperands...,
+        gangFirstPrivateOperands...,
+        dataClauseOperands...,
+    ]
+    owned_regions = Region[region,]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(selfCond) && push!(operands, selfCond)
-    push!(attributes, operandsegmentsizes([length(async), length(waitOperands), Int(!isnothing(ifCond)), Int(!isnothing(selfCond)), length(reductionOperands), length(gangPrivateOperands), length(gangFirstPrivateOperands), length(dataClauseOperands), ]))
-    !isnothing(asyncDeviceType) && push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(async),
+            length(waitOperands),
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(selfCond)),
+            length(reductionOperands),
+            length(gangPrivateOperands),
+            length(gangFirstPrivateOperands),
+            length(dataClauseOperands),
+        ]),
+    )
+    !isnothing(asyncDeviceType) &&
+        push!(attributes, NamedAttribute("asyncDeviceType", asyncDeviceType))
     !isnothing(asyncOnly) && push!(attributes, NamedAttribute("asyncOnly", asyncOnly))
-    !isnothing(waitOperandsSegments) && push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
-    !isnothing(waitOperandsDeviceType) && push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
+    !isnothing(waitOperandsSegments) &&
+        push!(attributes, NamedAttribute("waitOperandsSegments", waitOperandsSegments))
+    !isnothing(waitOperandsDeviceType) &&
+        push!(attributes, NamedAttribute("waitOperandsDeviceType", waitOperandsDeviceType))
     !isnothing(waitOnly) && push!(attributes, NamedAttribute("waitOnly", waitOnly))
     !isnothing(selfAttr) && push!(attributes, NamedAttribute("selfAttr", selfAttr))
-    !isnothing(reductionRecipes) && push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
-    !isnothing(privatizations) && push!(attributes, NamedAttribute("privatizations", privatizations))
-    !isnothing(firstprivatizations) && push!(attributes, NamedAttribute("firstprivatizations", firstprivatizations))
+    !isnothing(reductionRecipes) &&
+        push!(attributes, NamedAttribute("reductionRecipes", reductionRecipes))
+    !isnothing(privatizations) &&
+        push!(attributes, NamedAttribute("privatizations", privatizations))
+    !isnothing(firstprivatizations) &&
+        push!(attributes, NamedAttribute("firstprivatizations", firstprivatizations))
     !isnothing(defaultAttr) && push!(attributes, NamedAttribute("defaultAttr", defaultAttr))
-    
-    IR.create_operation(
-        "acc.serial", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.serial",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1629,7 +2320,13 @@ The \"acc.set\" operation represents the OpenACC set directive.
 acc.set device_num(%dev1 : i32)
 ```
 """
-function set(defaultAsync=nothing::Union{Nothing, Value}; deviceNum=nothing::Union{Nothing, Value}, ifCond=nothing::Union{Nothing, Value}, device_type=nothing, location=Location())
+function set(
+    defaultAsync=nothing::Union{Nothing,Value};
+    deviceNum=nothing::Union{Nothing,Value},
+    ifCond=nothing::Union{Nothing,Value},
+    device_type=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
@@ -1638,14 +2335,25 @@ function set(defaultAsync=nothing::Union{Nothing, Value}; deviceNum=nothing::Uni
     !isnothing(defaultAsync) && push!(operands, defaultAsync)
     !isnothing(deviceNum) && push!(operands, deviceNum)
     !isnothing(ifCond) && push!(operands, ifCond)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(defaultAsync)), Int(!isnothing(deviceNum)), Int(!isnothing(ifCond)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(defaultAsync)),
+            Int(!isnothing(deviceNum)),
+            Int(!isnothing(ifCond)),
+        ]),
+    )
     !isnothing(device_type) && push!(attributes, NamedAttribute("device_type", device_type))
-    
-    IR.create_operation(
-        "acc.set", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.set",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1662,7 +2370,12 @@ acc.shutdown
 acc.shutdown device_num(%dev1 : i32)
 ```
 """
-function shutdown(deviceNumOperand=nothing::Union{Nothing, Value}; ifCond=nothing::Union{Nothing, Value}, device_types=nothing, location=Location())
+function shutdown(
+    deviceNumOperand=nothing::Union{Nothing,Value};
+    ifCond=nothing::Union{Nothing,Value},
+    device_types=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
@@ -1670,14 +2383,22 @@ function shutdown(deviceNumOperand=nothing::Union{Nothing, Value}; ifCond=nothin
     attributes = NamedAttribute[]
     !isnothing(deviceNumOperand) && push!(operands, deviceNumOperand)
     !isnothing(ifCond) && push!(operands, ifCond)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(deviceNumOperand)), Int(!isnothing(ifCond)), ]))
-    !isnothing(device_types) && push!(attributes, NamedAttribute("device_types", device_types))
-    
-    IR.create_operation(
-        "acc.shutdown", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([Int(!isnothing(deviceNumOperand)), Int(!isnothing(ifCond))]),
+    )
+    !isnothing(device_types) &&
+        push!(attributes, NamedAttribute("device_types", device_types))
+
+    return IR.create_operation(
+        "acc.shutdown",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1695,12 +2416,16 @@ function terminator(; location=Location())
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.terminator", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.terminator",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1726,24 +2451,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function update_device(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function update_device(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.update_device", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.update_device",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1766,9 +2505,18 @@ end
     done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
     - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function update_host(accPtr::Value, varPtr::Value, bounds::Vector{Value}; dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
+function update_host(
+    accPtr::Value,
+    varPtr::Value,
+    bounds::Vector{Value};
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[accPtr, varPtr, bounds..., ]
+    operands = Value[accPtr, varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
@@ -1776,12 +2524,16 @@ function update_host(accPtr::Value, varPtr::Value, bounds::Vector{Value}; dataCl
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.update_host", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.update_host",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1799,26 +2551,51 @@ add to \$hostOperands.
 acc.update device(%d1 : memref<10xf32>) attributes {async}
 ```
 """
-function update(ifCond=nothing::Union{Nothing, Value}; asyncOperand=nothing::Union{Nothing, Value}, waitDevnum=nothing::Union{Nothing, Value}, waitOperands::Vector{Value}, dataClauseOperands::Vector{Value}, async=nothing, wait=nothing, device_types=nothing, ifPresent=nothing, location=Location())
+function update(
+    ifCond=nothing::Union{Nothing,Value};
+    asyncOperand=nothing::Union{Nothing,Value},
+    waitDevnum=nothing::Union{Nothing,Value},
+    waitOperands::Vector{Value},
+    dataClauseOperands::Vector{Value},
+    async=nothing,
+    wait=nothing,
+    device_types=nothing,
+    ifPresent=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[waitOperands..., dataClauseOperands..., ]
+    operands = Value[waitOperands..., dataClauseOperands...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(ifCond) && push!(operands, ifCond)
     !isnothing(asyncOperand) && push!(operands, asyncOperand)
     !isnothing(waitDevnum) && push!(operands, waitDevnum)
-    push!(attributes, operandsegmentsizes([Int(!isnothing(ifCond)), Int(!isnothing(asyncOperand)), Int(!isnothing(waitDevnum)), length(waitOperands), length(dataClauseOperands), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            Int(!isnothing(ifCond)),
+            Int(!isnothing(asyncOperand)),
+            Int(!isnothing(waitDevnum)),
+            length(waitOperands),
+            length(dataClauseOperands),
+        ]),
+    )
     !isnothing(async) && push!(attributes, NamedAttribute("async", async))
     !isnothing(wait) && push!(attributes, NamedAttribute("wait", wait))
-    !isnothing(device_types) && push!(attributes, NamedAttribute("device_types", device_types))
+    !isnothing(device_types) &&
+        push!(attributes, NamedAttribute("device_types", device_types))
     !isnothing(ifPresent) && push!(attributes, NamedAttribute("ifPresent", ifPresent))
-    
-    IR.create_operation(
-        "acc.update", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.update",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1844,24 +2621,38 @@ counters (2.6.7).
 done to satisfy \"Variables with Implicitly Determined Data Attributes\" in 2.6.2.
 - `name`: Holds the name of variable as specified in user clause (including bounds).
 """
-function use_device(varPtr::Value, varPtrPtr=nothing::Union{Nothing, Value}; bounds::Vector{Value}, accPtr::IR.Type, dataClause=nothing, structured=nothing, implicit=nothing, name=nothing, location=Location())
-    op_ty_results = IR.Type[accPtr, ]
-    operands = Value[varPtr, bounds..., ]
+function use_device(
+    varPtr::Value,
+    varPtrPtr=nothing::Union{Nothing,Value};
+    bounds::Vector{Value},
+    accPtr::IR.Type,
+    dataClause=nothing,
+    structured=nothing,
+    implicit=nothing,
+    name=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[accPtr,]
+    operands = Value[varPtr, bounds...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(varPtrPtr) && push!(operands, varPtrPtr)
-    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds), ]))
+    push!(attributes, operandsegmentsizes([1, Int(!isnothing(varPtrPtr)), length(bounds)]))
     !isnothing(dataClause) && push!(attributes, NamedAttribute("dataClause", dataClause))
     !isnothing(structured) && push!(attributes, NamedAttribute("structured", structured))
     !isnothing(implicit) && push!(attributes, NamedAttribute("implicit", implicit))
     !isnothing(name) && push!(attributes, NamedAttribute("name", name))
-    
-    IR.create_operation(
-        "acc.use_device", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.use_device",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1878,23 +2669,42 @@ acc.wait(%value1: index)
 acc.wait() async(%async1: i32)
 ```
 """
-function wait(waitOperands::Vector{Value}, asyncOperand=nothing::Union{Nothing, Value}; waitDevnum=nothing::Union{Nothing, Value}, ifCond=nothing::Union{Nothing, Value}, async=nothing, location=Location())
+function wait(
+    waitOperands::Vector{Value},
+    asyncOperand=nothing::Union{Nothing,Value};
+    waitDevnum=nothing::Union{Nothing,Value},
+    ifCond=nothing::Union{Nothing,Value},
+    async=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[waitOperands..., ]
+    operands = Value[waitOperands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(asyncOperand) && push!(operands, asyncOperand)
     !isnothing(waitDevnum) && push!(operands, waitDevnum)
     !isnothing(ifCond) && push!(operands, ifCond)
-    push!(attributes, operandsegmentsizes([length(waitOperands), Int(!isnothing(asyncOperand)), Int(!isnothing(waitDevnum)), Int(!isnothing(ifCond)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            length(waitOperands),
+            Int(!isnothing(asyncOperand)),
+            Int(!isnothing(waitDevnum)),
+            Int(!isnothing(ifCond)),
+        ]),
+    )
     !isnothing(async) && push!(attributes, NamedAttribute("async", async))
-    
-    IR.create_operation(
-        "acc.wait", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.wait",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1907,16 +2717,20 @@ to the immediately enclosing acc op.
 """
 function yield(operands::Vector{Value}; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[operands..., ]
+    operands = Value[operands...,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "acc.yield", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "acc.yield",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # acc

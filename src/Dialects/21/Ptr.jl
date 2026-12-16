@@ -1,6 +1,7 @@
 module ptr
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -25,19 +26,25 @@ that might be required to perform the cast.
 %memref = ptr.from_ptr %ptr : !ptr.ptr<#ptr.generic_space> -> memref<f32, #ptr.generic_space>
 ```
 """
-function from_ptr(ptr::Value, metadata=nothing::Union{Nothing, Value}; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[ptr, ]
+function from_ptr(
+    ptr::Value, metadata=nothing::Union{Nothing,Value}; result::IR.Type, location=Location()
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(metadata) && push!(operands, metadata)
-    
-    IR.create_operation(
-        "ptr.from_ptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "ptr.from_ptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -54,17 +61,21 @@ metadata of the ptr-like type.
 ```
 """
 function get_metadata(ptr::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[ptr, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "ptr.get_metadata", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "ptr.get_metadata",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -82,17 +93,21 @@ pointer. The input and output pointer types are always the same.
 ```
 """
 function ptr_add(base::Value, offset::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, offset, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, offset]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "ptr.ptr_add", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "ptr.ptr_add",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -113,17 +128,21 @@ important to note that:
 ```
 """
 function to_ptr(ptr::Value; result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[ptr, ]
+    op_ty_results = IR.Type[result,]
+    operands = Value[ptr,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "ptr.to_ptr", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "ptr.to_ptr",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -144,17 +163,21 @@ element of the given type.
 ```
 """
 function type_offset(; result::IR.Type, elementType, location=Location())
-    op_ty_results = IR.Type[result, ]
+    op_ty_results = IR.Type[result,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("elementType", elementType), ]
-    
-    IR.create_operation(
-        "ptr.type_offset", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("elementType", elementType),]
+
+    return IR.create_operation(
+        "ptr.type_offset",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # ptr

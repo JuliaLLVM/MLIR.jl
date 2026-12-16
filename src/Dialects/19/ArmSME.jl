@@ -1,6 +1,7 @@
 module arm_sme
 
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -15,19 +16,23 @@ primarily intended to be used to normalize the IR prior to tile allocation.
 %copy = arm_sme.copy_tile %tile : vector<[4]x[4]xf32>
 ```
 """
-function copy_tile(tile::Value; result=nothing::Union{Nothing, IR.Type}, location=Location())
+function copy_tile(tile::Value; result=nothing::Union{Nothing,IR.Type}, location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[tile, ]
+    operands = Value[tile,]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
-    
-    IR.create_operation(
-        "arm_sme.copy_tile", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.copy_tile",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -134,22 +139,39 @@ This is implemented in the `-arm-sme-outer-product-fusion` pass.
 
 [1] https://developer.arm.com/documentation/ddi0616
 """
-function fmopa_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function fmopa_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.fmopa_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.fmopa_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -178,22 +200,39 @@ description of 2-way outer products.
 | [FMOPS (widening, 2-way, FP16 to FP32)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/FMOPS--widening---Half-precision-floating-point-sum-of-outer-products-and-subtract-) | +sme |
 | [BFMOPS (widening, 2-way, BF16 to FP32)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/BMOPS--Bitwise-exclusive-NOR-population-count-outer-product-and-subtract-) | +sme |
 """
-function fmops_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function fmops_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.fmops_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.fmops_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -225,17 +264,21 @@ Example 3:
 ```
 """
 function get_tile(; tile::IR.Type, location=Location())
-    op_ty_results = IR.Type[tile, ]
+    op_ty_results = IR.Type[tile,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.get_tile", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.get_tile",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -272,20 +315,33 @@ Example 3: Load a vector<[1]xi128> tile slice from memory into tile vertically a
 %tile_update = arm_sme.load_tile_slice %base[%c0], %mask, %tile, %tile_slice_index layout<vertical> : memref<?x?xi128>, vector<[1]xi1>, vector<[1]x[1]xi128>
 ```
 """
-function load_tile_slice(base::Value, mask::Value, tile::Value, indices::Vector{Value}, tile_slice_index::Value; result=nothing::Union{Nothing, IR.Type}, layout=nothing, location=Location())
+function load_tile_slice(
+    base::Value,
+    mask::Value,
+    tile::Value,
+    indices::Vector{Value},
+    tile_slice_index::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    layout=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[base, mask, tile, indices..., tile_slice_index, ]
+    operands = Value[base, mask, tile, indices..., tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.load_tile_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.load_tile_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -309,20 +365,30 @@ Example 2: Extract `vector<[2]xf64>` from tile vertically at the given index.
 %slice = arm_sme.move_tile_slice_to_vector %tile[%tile_slice_index] layout<vertical> : vector<[2]xf64> from vector<[2]x[2]xf64>
 ```
 """
-function move_tile_slice_to_vector(tile::Value, tile_slice_index::Value; result=nothing::Union{Nothing, IR.Type}, layout=nothing, location=Location())
+function move_tile_slice_to_vector(
+    tile::Value,
+    tile_slice_index::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    layout=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tile, tile_slice_index, ]
+    operands = Value[tile, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.move_tile_slice_to_vector", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.move_tile_slice_to_vector",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -348,20 +414,31 @@ Example 2: Move a vector<[2]xf64> into tile vertically at given index.
 %tile_update = arm_sme.move_vector_to_tile_slice %vector, %tile, %tile_slice_index layout<vertical> : vector<[2]xf64> into vector<[2]x[2]xf64>
 ```
 """
-function move_vector_to_tile_slice(vector::Value, tile::Value, tile_slice_index::Value; result=nothing::Union{Nothing, IR.Type}, layout=nothing, location=Location())
+function move_vector_to_tile_slice(
+    vector::Value,
+    tile::Value,
+    tile_slice_index::Value;
+    result=nothing::Union{Nothing,IR.Type},
+    layout=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[vector, tile, tile_slice_index, ]
+    operands = Value[vector, tile, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.move_vector_to_tile_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.move_vector_to_tile_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -397,24 +474,42 @@ Example 4: Masked outerproduct (with accumulator)
             : vector<[4]xf32>, vector<[4]xf32>
 ```
 """
-function outerproduct(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result=nothing::Union{Nothing, IR.Type}, kind=nothing, location=Location())
+function outerproduct(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result=nothing::Union{Nothing,IR.Type},
+    kind=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs, rhs, ]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
     !isnothing(result) && push!(op_ty_results, result)
     !isnothing(kind) && push!(attributes, NamedAttribute("kind", kind))
-    
-    IR.create_operation(
-        "arm_sme.outerproduct", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.outerproduct",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -434,22 +529,39 @@ description of 2-way outer products.
 | ---- | -------- |
 | [SMOPA (2-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SMOPA--2-way---Signed-integer-sum-of-outer-products-and-accumulate-) | +sme2 |
 """
-function smopa_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function smopa_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.smopa_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.smopa_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -581,22 +693,39 @@ This is implemented in the `-arm-sme-outer-product-fusion` pass.
 | ---- | -------- |
 | [SMOPA (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SMOPA--4-way---Signed-integer-sum-of-outer-products-and-accumulate-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function smopa_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function smopa_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.smopa_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.smopa_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -616,22 +745,39 @@ description of 2-way outer products.
 | ---- | -------- |
 | [SMOPS (2-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SMOPS--2-way---Signed-integer-sum-of-outer-products-and-subtract-) | +sme2 |
 """
-function smops_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function smops_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.smops_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.smops_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -658,22 +804,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [SMOPS (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SMOPS--4-way---Signed-integer-sum-of-outer-products-and-subtract-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function smops_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function smops_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.smops_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.smops_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -710,19 +873,31 @@ Example 3: Store a vector<[1]xi128> vertical tile slice from tile at given index
 arm_sme.store_tile_slice %tile, %tile_slice_index, %mask, %base[%c0] layout<vertical> : vector<[1]x[1]xi128>, vector<[1]xi1>, memref<?x?xi128>
 ```
 """
-function store_tile_slice(tile::Value, tile_slice_index::Value, mask::Value, base::Value, indices::Vector{Value}; layout=nothing, location=Location())
+function store_tile_slice(
+    tile::Value,
+    tile_slice_index::Value,
+    mask::Value,
+    base::Value,
+    indices::Vector{Value};
+    layout=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[tile, tile_slice_index, mask, base, indices..., ]
+    operands = Value[tile, tile_slice_index, mask, base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.store_tile_slice", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.store_tile_slice",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -746,19 +921,25 @@ streaming mode.
 %svl_d = arm_sme.streaming_vl <double>
 ```
 """
-function streaming_vl(; result_0=nothing::Union{Nothing, IR.Type}, type_size, location=Location())
+function streaming_vl(;
+    result_0=nothing::Union{Nothing,IR.Type}, type_size, location=Location()
+)
     op_ty_results = IR.Type[]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("type_size", type_size), ]
+    attributes = NamedAttribute[NamedAttribute("type_size", type_size),]
     !isnothing(result_0) && push!(op_ty_results, result_0)
-    
-    IR.create_operation(
-        "arm_sme.streaming_vl", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.streaming_vl",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=(length(op_ty_results) == 0 ? nothing : op_ty_results),
-        result_inference=(length(op_ty_results) == 0 ? true : false)
+        result_inference=(length(op_ty_results) == 0 ? true : false),
     )
 end
 
@@ -782,22 +963,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [SUMOPA (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SUMOPA--Signed-by-unsigned-integer-sum-of-outer-products-and-accumulate-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function sumopa_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function sumopa_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.sumopa_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.sumopa_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -821,22 +1019,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [SUMOPS (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/SUMOPS--Signed-by-unsigned-integer-sum-of-outer-products-and-subtract-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function sumops_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function sumops_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.sumops_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.sumops_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -881,22 +1096,39 @@ Example 4: Masked load of int 32-bit element ZA tile with horizontal layout (def
 %tile = arm_sme.tile_load %base[%c0, %c0], %pad, %mask : memref<?x?xf32>, vector<[4]x[4]xf32>
 ```
 """
-function tile_load(base::Value, indices::Vector{Value}, padding=nothing::Union{Nothing, Value}; mask=nothing::Union{Nothing, Value}, result::IR.Type, layout=nothing, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[base, indices..., ]
+function tile_load(
+    base::Value,
+    indices::Vector{Value},
+    padding=nothing::Union{Nothing,Value};
+    mask=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    layout=nothing,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(padding) && push!(operands, padding)
     !isnothing(mask) && push!(operands, mask)
-    push!(attributes, operandsegmentsizes([1, length(indices), Int(!isnothing(padding)), Int(!isnothing(mask)), ]))
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, length(indices), Int(!isnothing(padding)), Int(!isnothing(mask))
+        ]),
+    )
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.tile_load", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.tile_load",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -934,21 +1166,32 @@ Example 4: Masked store a int 32-bit element ZA tile with vertical layout to mem
 arm_sme.tile_store %tile, %base[%c0, %c0], %mask layout<vertical> : vector<[4]x[4]xf32>, memref<?x?xf32>
 ```
 """
-function tile_store(valueToStore::Value, base::Value, indices::Vector{Value}, mask=nothing::Union{Nothing, Value}; layout=nothing, location=Location())
+function tile_store(
+    valueToStore::Value,
+    base::Value,
+    indices::Vector{Value},
+    mask=nothing::Union{Nothing,Value};
+    layout=nothing,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[valueToStore, base, indices..., ]
+    operands = Value[valueToStore, base, indices...]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(mask) && push!(operands, mask)
-    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(mask)), ]))
+    push!(attributes, operandsegmentsizes([1, 1, length(indices), Int(!isnothing(mask))]))
     !isnothing(layout) && push!(attributes, NamedAttribute("layout", layout))
-    
-    IR.create_operation(
-        "arm_sme.tile_store", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.tile_store",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -968,22 +1211,39 @@ description of 2-way outer products.
 | ---- | -------- |
 | [UMOPA (2-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/UMOPA--2-way---Unsigned-integer-sum-of-outer-products-and-accumulate-) | +sme2 |
 """
-function umopa_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function umopa_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.umopa_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.umopa_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1007,22 +1267,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [UMOPA (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/UMOPA--4-way---Unsigned-integer-sum-of-outer-products-and-accumulate-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function umopa_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function umopa_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.umopa_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.umopa_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1042,22 +1319,39 @@ description of 2-way outer products.
 | ---- | -------- |
 | [UMOPS (2-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/UMOPS--2-way---Unsigned-integer-sum-of-outer-products-and-subtract-) | +sme2 |
 """
-function umops_2way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function umops_2way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.umops_2way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.umops_2way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1081,22 +1375,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [UMOPS (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/UMOPS--4-way---Unsigned-integer-sum-of-outer-products-and-subtract-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function umops_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function umops_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.umops_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.umops_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1120,22 +1431,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [USMOPA (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/USMOPA--Unsigned-by-signed-integer-sum-of-outer-products-and-accumulate-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function usmopa_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function usmopa_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.usmopa_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.usmopa_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1159,22 +1487,39 @@ detailed description of 4-way outer products.
 | ---- | -------- |
 | [USMOPS (4-way)](https://developer.arm.com/documentation/ddi0602/2023-09/SME-Instructions/USMOPS--Unsigned-by-signed-integer-sum-of-outer-products-and-subtract-) | +sme (32-bit), +sme-i16i64 (64-bit)|
 """
-function usmops_4way(lhs::Value, rhs::Value, lhsMask=nothing::Union{Nothing, Value}; rhsMask=nothing::Union{Nothing, Value}, acc=nothing::Union{Nothing, Value}, result::IR.Type, location=Location())
-    op_ty_results = IR.Type[result, ]
-    operands = Value[lhs, rhs, ]
+function usmops_4way(
+    lhs::Value,
+    rhs::Value,
+    lhsMask=nothing::Union{Nothing,Value};
+    rhsMask=nothing::Union{Nothing,Value},
+    acc=nothing::Union{Nothing,Value},
+    result::IR.Type,
+    location=Location(),
+)
+    op_ty_results = IR.Type[result,]
+    operands = Value[lhs, rhs]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
     !isnothing(lhsMask) && push!(operands, lhsMask)
     !isnothing(rhsMask) && push!(operands, rhsMask)
     !isnothing(acc) && push!(operands, acc)
-    push!(attributes, operandsegmentsizes([1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc)), ]))
-    
-    IR.create_operation(
-        "arm_sme.usmops_4way", location;
-        operands, owned_regions, successors, attributes,
+    push!(
+        attributes,
+        operandsegmentsizes([
+            1, 1, Int(!isnothing(lhsMask)), Int(!isnothing(rhsMask)), Int(!isnothing(acc))
+        ]),
+    )
+
+    return IR.create_operation(
+        "arm_sme.usmops_4way",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1197,20 +1542,25 @@ Example 2: Zero a 64-bit element ZA tile.
 ```
 """
 function zero(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.zero", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.zero",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
-import ...IR: IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
+import ...IR:
+    IR, NamedAttribute, Value, Location, Block, Region, Attribute, context, IndexType
 import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
@@ -1218,17 +1568,21 @@ import ..Dialects: operandsegmentsizes, resultsegmentsizes
 
 """
 function intr_cntsb(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.cntsb", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.cntsb",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1237,17 +1591,21 @@ end
 
 """
 function intr_cntsd(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.cntsd", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.cntsd",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1256,17 +1614,21 @@ end
 
 """
 function intr_cntsh(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.cntsh", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.cntsh",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1275,17 +1637,21 @@ end
 
 """
 function intr_cntsw(; res::IR.Type, location=Location())
-    op_ty_results = IR.Type[res, ]
+    op_ty_results = IR.Type[res,]
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.cntsw", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.cntsw",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1293,18 +1659,28 @@ end
 `intr_ld1b_horiz`
 
 """
-function intr_ld1b_horiz(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1b_horiz(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1b.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1b.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1312,18 +1688,28 @@ end
 `intr_ld1b_vert`
 
 """
-function intr_ld1b_vert(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1b_vert(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1b.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1b.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1331,18 +1717,28 @@ end
 `intr_ld1d_horiz`
 
 """
-function intr_ld1d_horiz(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1d_horiz(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1d.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1d.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1350,18 +1746,28 @@ end
 `intr_ld1d_vert`
 
 """
-function intr_ld1d_vert(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1d_vert(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1d.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1d.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1369,18 +1775,28 @@ end
 `intr_ld1h_horiz`
 
 """
-function intr_ld1h_horiz(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1h_horiz(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1h.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1h.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1388,18 +1804,28 @@ end
 `intr_ld1h_vert`
 
 """
-function intr_ld1h_vert(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1h_vert(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1h.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1h.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1407,18 +1833,28 @@ end
 `intr_ld1q_horiz`
 
 """
-function intr_ld1q_horiz(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1q_horiz(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1q.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1q.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1426,18 +1862,28 @@ end
 `intr_ld1q_vert`
 
 """
-function intr_ld1q_vert(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1q_vert(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1q.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1q.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1445,18 +1891,28 @@ end
 `intr_ld1w_horiz`
 
 """
-function intr_ld1w_horiz(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1w_horiz(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1w.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1w.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1464,18 +1920,28 @@ end
 `intr_ld1w_vert`
 
 """
-function intr_ld1w_vert(predicate::Value, load_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_ld1w_vert(
+    predicate::Value,
+    load_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, load_address, tile_slice_index, ]
+    operands = Value[predicate, load_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.ld1w.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.ld1w.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1483,18 +1949,29 @@ end
 `intr_mopa`
 
 """
-function intr_mopa(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_mopa(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.mopa", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.mopa",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1502,18 +1979,29 @@ end
 `intr_mopa_wide`
 
 """
-function intr_mopa_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_mopa_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.mopa.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.mopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1521,18 +2009,29 @@ end
 `intr_mops`
 
 """
-function intr_mops(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_mops(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.mops", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.mops",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1540,18 +2039,29 @@ end
 `intr_mops_wide`
 
 """
-function intr_mops_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_mops_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.mops.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.mops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1559,18 +2069,29 @@ end
 `intr_read_horiz`
 
 """
-function intr_read_horiz(vector::Value, predicate::Value, tile_slice_index::Value; res::IR.Type, tile_id, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[vector, predicate, tile_slice_index, ]
+function intr_read_horiz(
+    vector::Value,
+    predicate::Value,
+    tile_slice_index::Value;
+    res::IR.Type,
+    tile_id,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[vector, predicate, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.read.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.read.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1578,18 +2099,29 @@ end
 `intr_read_vert`
 
 """
-function intr_read_vert(vector::Value, predicate::Value, tile_slice_index::Value; res::IR.Type, tile_id, location=Location())
-    op_ty_results = IR.Type[res, ]
-    operands = Value[vector, predicate, tile_slice_index, ]
+function intr_read_vert(
+    vector::Value,
+    predicate::Value,
+    tile_slice_index::Value;
+    res::IR.Type,
+    tile_id,
+    location=Location(),
+)
+    op_ty_results = IR.Type[res,]
+    operands = Value[vector, predicate, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.read.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.read.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1597,18 +2129,29 @@ end
 `intr_smopa_wide`
 
 """
-function intr_smopa_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_smopa_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.smopa.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.smopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1616,18 +2159,29 @@ end
 `intr_smopa_za32`
 
 """
-function intr_smopa_za32(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_smopa_za32(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.smopa.za32", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.smopa.za32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1635,18 +2189,29 @@ end
 `intr_smops_wide`
 
 """
-function intr_smops_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_smops_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.smops.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.smops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1654,18 +2219,29 @@ end
 `intr_smops_za32`
 
 """
-function intr_smops_za32(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_smops_za32(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.smops.za32", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.smops.za32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1673,18 +2249,28 @@ end
 `intr_st1b_horiz`
 
 """
-function intr_st1b_horiz(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1b_horiz(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1b.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1b.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1692,18 +2278,28 @@ end
 `intr_st1b_vert`
 
 """
-function intr_st1b_vert(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1b_vert(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1b.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1b.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1711,18 +2307,28 @@ end
 `intr_st1d_horiz`
 
 """
-function intr_st1d_horiz(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1d_horiz(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1d.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1d.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1730,18 +2336,28 @@ end
 `intr_st1d_vert`
 
 """
-function intr_st1d_vert(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1d_vert(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1d.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1d.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1749,18 +2365,28 @@ end
 `intr_st1h_horiz`
 
 """
-function intr_st1h_horiz(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1h_horiz(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1h.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1h.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1768,18 +2394,28 @@ end
 `intr_st1h_vert`
 
 """
-function intr_st1h_vert(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1h_vert(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1h.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1h.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1787,18 +2423,28 @@ end
 `intr_st1q_horiz`
 
 """
-function intr_st1q_horiz(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1q_horiz(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1q.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1q.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1806,18 +2452,28 @@ end
 `intr_st1q_vert`
 
 """
-function intr_st1q_vert(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1q_vert(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1q.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1q.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1825,18 +2481,28 @@ end
 `intr_st1w_horiz`
 
 """
-function intr_st1w_horiz(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1w_horiz(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1w.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1w.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1844,18 +2510,28 @@ end
 `intr_st1w_vert`
 
 """
-function intr_st1w_vert(predicate::Value, store_address::Value, tile_slice_index::Value; tile_id, location=Location())
+function intr_st1w_vert(
+    predicate::Value,
+    store_address::Value,
+    tile_slice_index::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[predicate, store_address, tile_slice_index, ]
+    operands = Value[predicate, store_address, tile_slice_index]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.st1w.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.st1w.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1865,16 +2541,20 @@ end
 """
 function intr_str(index::Value, store_address::Value, offset::Value; location=Location())
     op_ty_results = IR.Type[]
-    operands = Value[index, store_address, offset, ]
+    operands = Value[index, store_address, offset]
     owned_regions = Region[]
     successors = Block[]
     attributes = NamedAttribute[]
-    
-    IR.create_operation(
-        "arm_sme.intr.str", location;
-        operands, owned_regions, successors, attributes,
+
+    return IR.create_operation(
+        "arm_sme.intr.str",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1882,18 +2562,29 @@ end
 `intr_sumopa_wide`
 
 """
-function intr_sumopa_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_sumopa_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.sumopa.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.sumopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1901,18 +2592,29 @@ end
 `intr_sumops_wide`
 
 """
-function intr_sumops_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_sumops_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.sumops.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.sumops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1920,18 +2622,29 @@ end
 `intr_umopa_wide`
 
 """
-function intr_umopa_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_umopa_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.umopa.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.umopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1939,18 +2652,29 @@ end
 `intr_umopa_za32`
 
 """
-function intr_umopa_za32(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_umopa_za32(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.umopa.za32", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.umopa.za32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1958,18 +2682,29 @@ end
 `intr_umops_wide`
 
 """
-function intr_umops_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_umops_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.umops.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.umops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1977,18 +2712,29 @@ end
 `intr_umops_za32`
 
 """
-function intr_umops_za32(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_umops_za32(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.umops.za32", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.umops.za32",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -1996,18 +2742,29 @@ end
 `intr_usmopa_wide`
 
 """
-function intr_usmopa_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_usmopa_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.usmopa.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.usmopa.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2015,18 +2772,29 @@ end
 `intr_usmops_wide`
 
 """
-function intr_usmops_wide(lhs_predicate::Value, rhs_predicate::Value, lhs_vector::Value, rhs_vector::Value; tile_id, location=Location())
+function intr_usmops_wide(
+    lhs_predicate::Value,
+    rhs_predicate::Value,
+    lhs_vector::Value,
+    rhs_vector::Value;
+    tile_id,
+    location=Location(),
+)
     op_ty_results = IR.Type[]
-    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector, ]
+    operands = Value[lhs_predicate, rhs_predicate, lhs_vector, rhs_vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.usmops.wide", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.usmops.wide",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2034,18 +2802,24 @@ end
 `intr_write_horiz`
 
 """
-function intr_write_horiz(tile_slice_index::Value, predicate::Value, vector::Value; tile_id, location=Location())
+function intr_write_horiz(
+    tile_slice_index::Value, predicate::Value, vector::Value; tile_id, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tile_slice_index, predicate, vector, ]
+    operands = Value[tile_slice_index, predicate, vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.write.horiz", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.write.horiz",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2053,18 +2827,24 @@ end
 `intr_write_vert`
 
 """
-function intr_write_vert(tile_slice_index::Value, predicate::Value, vector::Value; tile_id, location=Location())
+function intr_write_vert(
+    tile_slice_index::Value, predicate::Value, vector::Value; tile_id, location=Location()
+)
     op_ty_results = IR.Type[]
-    operands = Value[tile_slice_index, predicate, vector, ]
+    operands = Value[tile_slice_index, predicate, vector]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.write.vert", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_id", tile_id),]
+
+    return IR.create_operation(
+        "arm_sme.intr.write.vert",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 
@@ -2077,13 +2857,17 @@ function intr_zero(; tile_mask, location=Location())
     operands = Value[]
     owned_regions = Region[]
     successors = Block[]
-    attributes = NamedAttribute[NamedAttribute("tile_mask", tile_mask), ]
-    
-    IR.create_operation(
-        "arm_sme.intr.zero", location;
-        operands, owned_regions, successors, attributes,
+    attributes = NamedAttribute[NamedAttribute("tile_mask", tile_mask),]
+
+    return IR.create_operation(
+        "arm_sme.intr.zero",
+        location;
+        operands,
+        owned_regions,
+        successors,
+        attributes,
         results=op_ty_results,
-        result_inference=false
+        result_inference=false,
     )
 end
 end # arm_sme
