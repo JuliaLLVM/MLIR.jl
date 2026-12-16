@@ -39,7 +39,14 @@ function Base.show(io::IO, operation::Operation)
 
     flags = API.mlirOpPrintingFlagsCreate()
 
-    API.mlirOpPrintingFlagsEnableDebugInfo(flags, get(io, :debug, false), false)
+    if get(io, :debug, false)
+        # MLIR 16 added whether to enable it, as the first argument
+        if MLIR_VERSION >= v"16"
+            API.mlirOpPrintingFlagsEnableDebugInfo(flags, true, false)
+        else
+            API.mlirOpPrintingFlagsEnableDebugInfo(flags, false)
+        end
+    end
     API.mlirOperationPrintWithFlags(operation, flags, c_print_callback, ref)
     API.mlirOpPrintingFlagsDestroy(flags)
 
